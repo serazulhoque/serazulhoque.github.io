@@ -1,13 +1,9 @@
-
 name: Deploy Portfolio
-# Refresh GitHub Pages build after the About Me journey update.
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Republish the stable, crawler-visible favicon and social photos hourly.
-  # Google may still take days or weeks to refresh its cached search icon.
   schedule:
     - cron: "17 * * * *"
 
@@ -21,40 +17,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - run: npm install --no-audit --no-fund
 
-      - name: Test public content loading
-        run: npm test
+      - run: npm test
 
-      - name: Build website
-        run: npm run build
+      - run: npm run build
 
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v5
 
-      - name: Upload website
-        uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+          name: github-pages
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
-  
-
+        with:
+          artifact_name: github-pages
