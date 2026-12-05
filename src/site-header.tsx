@@ -41,6 +41,8 @@ export default function SiteHeader() {
   const [dark, setDark] = useState(false);
   const [ready, setReady] = useState(false);
   const [themeFade, setThemeFade] = useState(0);
+  const [islandState, setIslandState] = useState<"top" | "compact" | "rebound">("top");
+  const [islandScrolling, setIslandScrolling] = useState(false);
   // Avoid displaying an outdated static photo while the current selection loads.
   const [profilePhoto, setProfilePhoto] = useState("");
 
@@ -122,15 +124,24 @@ export default function SiteHeader() {
   </a></>;
 
   useEffect(() => {
-    let frame = 0;
-    const update = () => {
+    let frame = 0; let lastY = window.scrollY; let idleTimer: ReturnType<typeof setTimeout> | null = null;
+    const update = (fromScroll = false) => {
       frame = 0;
-      setThemeFade(Math.min(1, Math.max(0, window.scrollY / 160)));
+      const y = window.scrollY; const dy = y - lastY; lastY = y;
+      setThemeFade(Math.min(1, Math.max(0, y / 160)));
+      if (y <= 16) setIslandState("top");
+      else if (!fromScroll || dy > 3) setIslandState("compact");
+      else if (dy < -3) setIslandState("rebound");
+      if (fromScroll && y > 4) {
+        setIslandScrolling(true);
+        if (idleTimer) clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => setIslandScrolling(false), 180);
+      }
     };
-    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
-    update();
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(() => update(true)); };
+    update(false);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); if (frame) window.cancelAnimationFrame(frame); };
+    return () => { window.removeEventListener("scroll", onScroll); if (frame) window.cancelAnimationFrame(frame); if (idleTimer) clearTimeout(idleTimer); };
   }, []);
 
   useEffect(() => {
@@ -243,7 +254,7 @@ export default function SiteHeader() {
 
   return <>
     <header className={`site-header wrap${isAboutPage ? " about-page-header" : ""}`}>
-      <div className="wordmark">{brand()}</div>
+      <div className={`wordmark site-island${islandState === "compact" ? " is-compact" : islandState === "rebound" ? " is-rebound" : ""}${islandScrolling ? " is-scrolling" : ""}`}>{brand()}</div>
       <div className="header-actions"><nav className="desktop-nav" aria-label="Main navigation">
         <a href="/" onClick={follow}>Home</a><a href="/aboutme">About me</a><a href="/get-in-touch" onClick={follow}>Get in touch</a><a href="/blog">Blog</a><a href="/gallery">Gallery</a>
       </nav><ThemeToggle dark={dark} ready={ready} onToggle={toggleTheme} fade={themeFade} /></div>

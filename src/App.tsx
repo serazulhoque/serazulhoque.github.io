@@ -73,7 +73,7 @@ function ArticleDocument({ content, layout, articleId }: { content: unknown;layo
   useEffect(() => {
     if (!container.current) return;
     const tags = new Set(["p", "div", "span", "strong", "b", "em", "i", "br", "ul", "ol", "li", "h2", "h3", "blockquote"]);
-    const fonts = ["system-ui, sans-serif", "Arial, sans-serif", "Georgia, serif", "Times New Roman, serif", "Verdana, sans-serif", "Courier New, monospace", "Inter, system-ui, sans-serif", "Roboto, Arial, sans-serif", "Playfair Display, Georgia, serif", "Open Sans, Arial, sans-serif", "Montserrat, Arial, sans-serif", "Cardo, Georgia, serif"];
+    const fonts = ["system-ui, sans-serif", "Arial, sans-serif", "Georgia, serif", "Times New Roman, serif", "Verdana, sans-serif", "Courier New, monospace", "Inter, system-ui, sans-serif", "Roboto, Arial, sans-serif", "Playfair Display, Georgia, serif", "Open Sans, Arial, sans-serif", "Montserrat, Arial, sans-serif", "Cardo, Georgia, serif", "Bricolage Grotesque, sans-serif", "IBM Plex Mono, monospace"];
     const normalize = (value: string) => value.replace(/["'\s]/g, "").toLowerCase();
     let nodes = 0, characters = 0;
     function append(parent: Node, item: unknown, depth: number) {
@@ -207,34 +207,34 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
   return <section ref={sectionRef} id="articles" className="published-articles wrap section-space" aria-labelledby="articles-title" tabIndex={-1}>
     <style>{`
       .published-articles{border-top:1px solid var(--line)}
-      .published-articles>h2{font-family:var(--font-display);font-size:clamp(36px,5vw,58px);font-weight:400;line-height:1.15;margin:24px 0 12px}
-      .published-articles-intro{color:var(--muted);font-size:17px;line-height:1.6;margin-bottom:30px}
+      .published-articles>h2{font-family:var(--font-display);font-size:clamp(36px,5vw,58px);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin:24px 0 12px}
+      .published-articles-intro{color:var(--muted);font-size:16px;line-height:1.55;margin-bottom:30px}
       .published-articles-list{display:grid;gap:0}
       .published-article-title{display:flex;width:100%;align-items:center;justify-content:space-between;gap:20px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:inherit;padding:22px 4px;cursor:pointer}
       .published-article-title:first-child{border-top:1px solid var(--line)}
       .published-article-title:hover,.published-article-title:focus-visible{color:var(--accent)}
-      .published-article-title strong{font-family:var(--font-display);font-size:clamp(21px,2.8vw,30px);font-weight:400;overflow-wrap:anywhere}
-      .published-article-title small{display:block;color:var(--muted);font-size:12px;margin-top:7px}
+      .published-article-title strong{font-family:var(--font-display);font-size:clamp(21px,2.8vw,30px);font-weight:600;overflow-wrap:anywhere}
+      .published-article-title small{display:block;font-family:var(--font-label);color:var(--muted);font-size:12px;margin-top:7px}
       .published-article{min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
       .published-article-heading{padding:24px clamp(18px,4vw,32px)}
-      .published-article-heading h3{font-family:var(--font-display);font-size:clamp(26px,3vw,36px);font-weight:400;line-height:1.25;overflow-wrap:anywhere}
-      .published-article-heading time{display:block;font-size:12px;color:var(--muted);margin-top:10px}
-      .published-article-body{padding:24px clamp(18px,4vw,32px);background:#fffdf6;color:#20251e;font:17px/1.7 Georgia,serif;overflow-wrap:anywhere;white-space:pre-wrap}
+      .published-article-heading h3{font-family:var(--font-display);font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+      .published-article-heading time{display:block;font-family:var(--font-label);font-size:12px;color:var(--muted);margin-top:10px}
+      .published-article-body{padding:24px clamp(18px,4vw,32px);background:#fffdf6;color:#20251e;font:400 16px/1.55 var(--font-body);overflow-wrap:anywhere;white-space:pre-wrap}
       .published-article-body p,.published-article-body div{margin:0 0 12px}
       .published-article-body>:last-child{margin-bottom:0}
       .published-article-body ul{list-style:disc;padding-left:1.5em}
       .published-article-body ol{list-style:decimal;padding-left:1.5em}
-      .published-article-body strong,.published-article-body b{font-weight:700}
+      .published-article-body strong,.published-article-body b{font-weight:600}
       .published-article-body em,.published-article-body i{font-style:italic}
-      .published-article-body h2{font-size:1.5em;margin:16px 0 10px}
-      .published-article-body h3{font-size:1.25em;margin:16px 0 10px}
+      .published-article-body h2{font-size:1.5em;font-weight:600;margin:16px 0 10px}
+      .published-article-body h3{font-size:1.25em;font-weight:600;margin:16px 0 10px}
       .published-article-body blockquote{border-left:3px solid #a6be79;padding-left:16px;margin:16px 0}
-      .published-articles-status{padding:20px 0;color:var(--muted);line-height:1.6}
+      .published-articles-status{padding:20px 0;color:var(--muted);line-height:1.55}
       .published-reader-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
       .published-reader-navigation{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px}
       .published-reader-navigation button:disabled{opacity:.4;cursor:default}
-      .published-reader-hint{font-size:12px;color:var(--muted)}
-      .post-share{border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:600 12px var(--font-body);padding:7px 14px;cursor:pointer}
+      .published-reader-hint{font-family:var(--font-label);font-size:12px;color:var(--muted)}
+      .post-share{border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:600 12px var(--font-label);padding:7px 14px;cursor:pointer}
       .post-share:hover{background:var(--lime);color:#202b26}
       .post-share-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 0}
       .post-share-status{font-size:12px;color:var(--muted);overflow-wrap:anywhere}

@@ -11,6 +11,7 @@ body{transition:background-color .25s ease-in-out,color .25s ease-in-out}
 html[data-theme="dark"]{--paper:#151e1a;--ink:#f0f1e7;--muted:#b6c1b0;--line:#35463a;--surface:#1b271f;--raised:#28382c;--accent-text:#c6df97;color-scheme:dark}
 [data-theme="dark"] .theme-toggle{background:#28382c;color:var(--lime);border-color:#526548}
 [data-theme="dark"] .theme-toggle:hover{background:var(--lime);border-color:var(--lime);color:#202b26}
+[data-theme="dark"] .site-header .site-island{background:rgba(17,24,21,.5);border-color:rgba(213,237,156,.3);box-shadow:0 10px 30px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.16)}
 [data-theme="dark"] .hero-intro,[data-theme="dark"] .about-columns p,[data-theme="dark"] .focus-heading p,[data-theme="dark"] .focus-list p,[data-theme="dark"] .closing-section>p:not(.eyebrow),[data-theme="dark"] .brief-lead,[data-theme="dark"] .brief-block p{color:var(--muted)}
 [data-theme="dark"] .intro-strip>span:first-child,[data-theme="dark"] .about-signature>span:last-child,[data-theme="dark"] .focus-index,[data-theme="dark"] .closing-section .eyebrow,[data-theme="dark"] .footer-name span,[data-theme="dark"] .site-footer>span,[data-theme="dark"] .back-top,[data-theme="dark"] .brief-footnote,[data-theme="dark"] .brief-header .eyebrow{color:#a7b79b}
 [data-theme="dark"] .intro-strip p em,[data-theme="dark"] .about-main h2 em,[data-theme="dark"] .focus-heading h2 em,[data-theme="dark"] .closing-section h2 em,[data-theme="dark"] .brief-dialog h2 em{color:#b5cb98}
@@ -34,6 +35,8 @@ html[data-theme="dark"]{--paper:#151e1a;--ink:#f0f1e7;--muted:#b6c1b0;--line:#35
 [data-theme="dark"] button:focus-visible,[data-theme="dark"] a:focus-visible,[data-theme="dark"] [tabindex="0"]:focus-visible{outline-color:var(--lime)}
 [data-theme="dark"] ::selection{background:#d5ed9c;color:#202b26}
 @media(max-width:1000px){.header-actions{gap:0}.header-actions>.theme-toggle{position:fixed;z-index:15;top:100px;right:30px}.site-header{padding-right:86px}}
+@media(max-width:600px){.header-actions>.theme-toggle{top:calc(max(14px,env(safe-area-inset-top)) + 52px);right:13px;width:40px;height:40px}.site-header{padding-right:60px}}
+@media(max-width:380px){.header-actions>.theme-toggle{top:calc(max(12px,env(safe-area-inset-top)) + 46px);right:10px;width:38px;height:38px}.site-header{padding-right:52px}}
 @media(prefers-reduced-motion:reduce){body,.theme-toggle,.theme-symbol{transition:none!important}}
 
 

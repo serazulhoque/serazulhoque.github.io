@@ -1,13 +1,13 @@
 /* Messenger-style portfolio conversation. Visual treatment only: original answers remain unchanged. */
 .portfolio-assistant{
   position:fixed;z-index:45;right:clamp(12px,3vw,28px);bottom:clamp(12px,3vw,28px);
-  font-family:var(--font-body,Lato,Arial,sans-serif);
+  font-family:var(--font-body,"Bricolage Grotesque",sans-serif);
 }
 .assistant-launch{
   display:flex;align-items:center;gap:9px;margin-left:auto;
   border:1px solid #b5cc88;border-radius:999px;padding:12px 18px;
   background:#21332c;color:#f7f6ef;box-shadow:0 7px 25px #12251c40;
-  font-size:14px;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .2s;
+  font-size:14px;font-weight:600;cursor:pointer;transition:transform .2s,box-shadow .2s;
 }
 .assistant-launch:hover{transform:translateY(-3px);box-shadow:0 10px 28px #12251c50}
 .assistant-launch span:first-child{color:#d5ed9c;font-size:20px;line-height:1}
@@ -32,7 +32,7 @@
 .assistant-icon-button:hover{background:#f0efff}
 .assistant-close{font-size:32px;font-weight:300;line-height:1;color:#8a8992;flex-basis:27px;width:27px}
 .assistant-heading{flex:1;min-width:0}
-.assistant-heading strong{display:block;font:700 16px/1.25 var(--font-body,Lato,Arial,sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.assistant-heading strong{display:block;font:600 16px/1.25 var(--font-body,"Bricolage Grotesque",sans-serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .assistant-heading small{display:block;color:#777b83;font-size:11px;margin-top:4px}
 .assistant-avatar{
   display:grid;place-items:center;position:relative;flex:none;
@@ -41,7 +41,7 @@
 .assistant-avatar-small{width:29px;height:29px}
 .assistant-avatar-large{width:43px;height:43px}
 .assistant-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
-.assistant-avatar-placeholder{font-family:var(--font-display,Georgia,serif);font-size:20px}
+.assistant-avatar-placeholder{font-family:var(--font-display,"Bricolage Grotesque",sans-serif);font-size:20px}
 .assistant-status-dot{position:absolute;right:-1px;bottom:0;width:12px;height:12px;background:#29a945;border:2px solid #fff;border-radius:50%}
 .assistant-info{background:#f5f5fc;border-bottom:1px solid #ededf2;padding:12px 16px;color:#5a5b64;font-size:12px;line-height:1.6}
 .assistant-messages{
@@ -52,7 +52,7 @@
 .assistant-row-visitor{justify-content:flex-end}
 .assistant-message{
   min-width:0;max-width:83%;margin:0;padding:10px 13px;
-  font:400 14px/1.47 var(--font-body,Lato,Arial,sans-serif);
+  font:400 14px/1.5 var(--font-body,"Bricolage Grotesque",sans-serif);
   border-radius:19px;white-space:pre-wrap;overflow-wrap:anywhere;
 }
 .assistant-guide{background:#f0f1f4;color:#24262b;border-bottom-left-radius:7px}
@@ -74,7 +74,7 @@
 .assistant-form:focus-within{border-color:#bfb4ff}
 .assistant-form input{
   min-width:0;width:100%;border:0;outline:0;background:transparent;
-  color:#24262a;font:15px var(--font-body,Lato,Arial,sans-serif);
+  color:#24262a;font:16px var(--font-body,"Bricolage Grotesque",sans-serif);
 }
 .assistant-form input::placeholder{color:#838790}
 .assistant-form button{
@@ -107,7 +107,7 @@
 
 
 /* Clearly identified research sources; the original chat layout stays intact. */
-.assistant-research-link{display:block;margin-top:9px;padding-top:8px;border-top:1px solid #e0e0e8;color:#315aab!important;font-size:12px;font-weight:700;line-height:1.45;text-decoration:underline;overflow-wrap:anywhere}
+.assistant-research-link{display:block;margin-top:9px;padding-top:8px;border-top:1px solid #e0e0e8;color:#315aab!important;font-size:12px;font-weight:600;line-height:1.45;text-decoration:underline;overflow-wrap:anywhere}
 
 
 /* Direct /askme page: reuse the exact chat UI, filling the available screen. */

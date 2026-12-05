@@ -14,9 +14,8 @@
     "test": "node --experimental-strip-types --test test/*.test.js"
   },
   "dependencies": {
-    "@fontsource/cardo": "5.3.0",
-    "@fontsource/lato": "5.3.0",
-    "@fontsource/roboto-mono": "5.3.0",
+    "@fontsource/bricolage-grotesque": "5.3.0",
+    "@fontsource/ibm-plex-mono": "5.3.0",
     "react": "19.2.6",
     "react-dom": "19.2.6"
   },
