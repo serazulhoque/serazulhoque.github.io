@@ -396,8 +396,7 @@ function Home() {
       <div data-custom-section="closing" style={{order:sectionOrder(layout,"closing")}}><section className="closing-section wrap"><div className="closing-star" aria-hidden="true">✳</div><p className="eyebrow" data-edit-key="closing_label">{t("closing_label","STILL EARLY. ALREADY CURIOUS.")}</p><h2 data-edit-key="closing_heading_one" style={styleFor(layout,"closing","title")}>{t("closing_heading_one","Good software begins")}<br /><em data-edit-key="closing_heading_two">{t("closing_heading_two","with a human question.")}</em></h2><p data-edit-key="closing_paragraph_one" style={styleFor(layout,"closing","body")}>{t("closing_paragraph_one","Mine is how to help more people be understood.")}<br /><span data-edit-key="closing_paragraph_two">{t("closing_paragraph_two","This portfolio is a starting point for that journey.")}</span></p><button className="button button-dark" onClick={() => copy(new URL("./", window.location.href).href, "Portfolio link copied.")}>Share this portfolio <Arrow diagonal /></button></section></div>
       </div>
     </main>
-    <SiteFooter home tagline />
-    <DesignerSignature />
+    <SiteFooter home />
     <div className={notice ? "toast visible" : "toast"} role="status" aria-live="polite">{notice}</div>
     <PortfolioAssistant />
   </>;
@@ -454,15 +453,6 @@ function HandwrittenSignature(){
   </button>;
 }
 
-function DesignerSignature() {
-  return <div className="designer-signature wrap" aria-label="Designed by Serazul Hoque">
-    <span className="designer-signature-line" aria-hidden="true" />
-    
-    <span className="designer-signature-label">DESIGNED BY</span>
-    <span className="designer-signature-name">Serazul <em>Hoque</em><span className="designer-signature-dot">.</span></span>
-    <span className="designer-signature-line" aria-hidden="true" />
-  </div>;
-}
 
 const journeyMilestones = [
   {
@@ -573,8 +563,7 @@ export function AboutPage() {
       <AboutContent items={items} entriesLoaded={entriesLoaded} labels={labels} labelsLoaded={labelsLoaded} layout={layout} copy={copy} />
       <div className="journey-return wrap"><a className="subtle-link" href="/">← Back to homepage</a></div>
     </main>
-    <SiteFooter tagline />
-    <DesignerSignature />
+    <SiteFooter />
     <PortfolioAssistant />
   </>;
 }
@@ -606,7 +595,6 @@ export function ContactPage() {
       <div className="journey-return wrap"><a className="subtle-link" href="/">← Back to homepage</a></div>
     </main>
     <SiteFooter />
-    <DesignerSignature />
     <PortfolioAssistant />
   </>;
 }
