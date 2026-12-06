@@ -57,10 +57,6 @@ export default function Gallery(){
           writePublicSession("gallery",fresh);
           setItems(fresh);
         }
-      }catch{return null;}
-        }));
-        if(rows.length>0 && images.every(item=>item===null))throw new Error("Gallery media unavailable");
-        if(!controller.signal.aborted)setItems(images.filter(item=>item!==null));
       }catch{if(!controller.signal.aborted&&!usable.length)setError(true);}
       finally{if(!controller.signal.aborted)setBusy(false);}
     }

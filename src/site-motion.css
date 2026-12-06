@@ -78,3 +78,5 @@
   .published-article-title::after,.published-article-title>span{transition:none!important}
   .published-article-title:hover>span{transform:none!important}
 }
+
+@media(prefers-reduced-motion:no-preference){.site-motion-enter{animation:portfolio-text-enter .6s ease-out both}@keyframes portfolio-text-enter{from{opacity:.65;transform:translateY(12px)}to{opacity:1;transform:none}}}

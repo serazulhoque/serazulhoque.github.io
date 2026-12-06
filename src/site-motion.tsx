@@ -33,7 +33,7 @@ export default function SiteMotion() {
         // Already visible content must never disappear on hydration.
         const bounds = el.getBoundingClientRect();
         const visible = bounds.top < window.innerHeight && bounds.bottom > 0;
-        if (visible) el.classList.add("site-motion-visible");
+        if (visible) { el.classList.add("site-motion-visible"); if (el.matches("h1,h2,.about-columns p")) el.classList.add("site-motion-enter"); }
         el.classList.add("site-motion-item");
         if (!visible) intersection?.observe(el);
       });
@@ -79,7 +79,7 @@ export default function SiteMotion() {
         const target = event.target;
         if (!(target instanceof Element)) return;
         const anchor = target.closest<HTMLAnchorElement>("a[href]");
-        if (!anchor || anchor.origin !== location.origin || !/^\\/(?:aboutme|blog|gallery|get-in-touch|askme)?\\/?$/.test(anchor.pathname) || anchor.search || anchor.hash || anchor.pathname === location.pathname || prepared.has(anchor.href)) return;
+        if (!anchor || anchor.origin !== location.origin || !["/","/aboutme","/blog","/gallery","/get-in-touch","/askme"].includes(anchor.pathname.replace(/\/$/, "") || "/") || anchor.search || anchor.hash || anchor.pathname === location.pathname || prepared.has(anchor.href)) return;
         prepared.add(anchor.href);
         const link = document.createElement("link");
         link.rel = "prefetch"; link.href = anchor.href;
