@@ -252,6 +252,13 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       @media(max-width:600px){.published-articles-intro{margin-bottom:14px}.published-articles-list .published-article-title{padding:9px 5px;min-height:56px}.published-article-title strong{font-size:19px}.published-article-title>span:last-child{width:30px;height:30px;flex-basis:30px}}
       @media(prefers-reduced-motion:reduce){.published-articles-list .published-article-title,.published-article-title>span:last-child,.published-all-link a,.published-all-link a span{transition:none!important;transform:none!important}}
       .published-reader{min-width:0;max-width:760px}
+      @media(prefers-reduced-motion:no-preference){
+        .published-reader{animation:post-reader-open .38s cubic-bezier(.16,1,.3,1) both}
+        .published-reader .published-article-heading{animation:none}
+        .published-articles-list{animation:post-list-return .25s ease-out both}
+        @keyframes post-reader-open{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+        @keyframes post-list-return{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
+      }
       .published-article{min-width:0;padding:clamp(22px,3.5vw,32px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
       .published-article-heading{padding:0 0 clamp(18px,3vw,24px)}
       .published-article-heading h3{font-family:var(--font-display);font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
@@ -300,7 +307,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
         </a>)}
       </div>}
       {!standalone&&!loading&&<p className="published-all-link"><a href="/blog">See all blog posts <span aria-hidden="true">→</span></a></p>}
-      {!loading && !error && current && <div className="published-reader">
+      {!loading && !error && current && <div key={current.id} className="published-reader">
         <div className="published-reader-controls">
           <button type="button" className="button button-dark" onClick={backToPosts}>← All posts</button>
           <span className="published-reader-hint">Post {selected! + 1} of {articles.length}</span>
