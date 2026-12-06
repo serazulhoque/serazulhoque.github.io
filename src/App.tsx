@@ -361,7 +361,6 @@ function Home() {
       <div className="customizable-home-layout">
       <div data-custom-section="explorations" style={{order:sectionOrder(layout,"explorations")}} id="explorations"><ContentStories items={items} section="exploring" layout={layout} /></div>
       <div data-custom-section="home_stories" style={{order:sectionOrder(layout,"home_stories")}}><ContentStories items={items} section="home" layout={layout} /></div>
-      {layout.home_blog&&<div data-custom-section="blog" style={{order:sectionOrder(layout,"blog")}}><PublishedArticles labels={labels} limit={layout.home_blog_limit} layout={layout} /></div>}
       {layout.publications_home&&<div data-custom-section="publications" style={{order:sectionOrder(layout,"publications")}}><ContentStories items={items} section="publications" layout={layout} page="home" /></div>}
       <div data-custom-section="contact" style={{order:sectionOrder(layout,"contact")}}><ContactSection labels={labels} labelsLoaded={labelsLoaded} layout={layout} pageCopy={pageCopy} />
       <ContentStories items={items} section="contact" layout={layout} /></div>
@@ -528,6 +527,7 @@ function AboutContent({items,entriesLoaded,labels,labelsLoaded,layout,copy,home=
       {home&&<div className="home-about-portrait wrap"><HeroPhoto /></div>}
       <ContentStories items={items} section="about" layout={layout} />
       <JourneyTimeline entries={items} entriesLoaded={entriesLoaded} labels={labels} kind="timeline" layout={layout} />
+      {home&&layout.home_blog&&<div data-custom-section="blog"><PublishedArticles labels={labels} limit={layout.home_blog_limit} layout={layout} /></div>}
       <JourneyTimeline entries={items} entriesLoaded={entriesLoaded} labels={labels} kind="experience" layout={layout} />
   </>;
 }

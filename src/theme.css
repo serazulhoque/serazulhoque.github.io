@@ -83,3 +83,19 @@ html[data-theme="dark"] .closing-section>p:not(.eyebrow){
 .blog-page-main .published-articles{border-top:0}
 .customize-preview [data-edit-key]{cursor:crosshair!important}
 .customize-preview [data-edit-key]:hover{outline:2px dashed #80ad58!important;outline-offset:5px}
+
+/* Reduce only the initial page-content spacing below the floating header. */
+.blog-page-main{padding-top:clamp(16.5px,3vw,40.5px)}
+#main.blog-page-main>.section-space:first-child,
+#main.about-page-main>.about-section:first-child,
+#main.contact-page-main>.contact-section:first-child,
+#main.gallery-page.section-space{padding-top:calc(74.25px * var(--site-section-spacing,1))}
+#main .home-about-content>.about-section:first-child{padding-top:clamp(22.5px,3.75vw,52.5px)}
+@media(max-width:600px){
+  #main.blog-page-main>.section-space:first-child,
+  #main.about-page-main>.about-section:first-child,
+  #main.contact-page-main>.contact-section:first-child,
+  #main.gallery-page.section-space{padding-top:calc(42px * var(--site-section-spacing,1))}
+  #main.askme-page{padding-top:31.5px}
+}
+@media(max-width:380px){#main.askme-page{padding-top:30px}}

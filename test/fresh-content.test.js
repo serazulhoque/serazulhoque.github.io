@@ -67,3 +67,13 @@ test("blog posts flow directly on the page without a card box or separate backgr
   assert.ok(!theme.includes("background:var(--surface,#1b271f)"));
   assert.ok(!theme.includes("background:var(--raised,#28382c)"));
 });
+
+test("home blog follows education and precedes experience without duplication", async () => {
+  const app = await source("src/App.tsx");
+  const about = app.slice(app.indexOf("function AboutContent("), app.indexOf("export function AboutPage("));
+  const education = about.indexOf('kind="timeline"');
+  const blog = about.indexOf('home&&layout.home_blog');
+  const experience = about.indexOf('kind="experience"');
+  assert.ok(education >= 0 && education < blog && blog < experience);
+  assert.equal((app.match(/data-custom-section="blog"/g) || []).length, 1);
+});
