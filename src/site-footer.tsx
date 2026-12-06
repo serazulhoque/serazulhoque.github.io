@@ -16,8 +16,8 @@ export default function SiteFooter({home=false}:{home?:boolean;tagline?:boolean}
   const {labels,settings}=useLiveSite();
   const email=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.contact_email)?settings.contact_email:"hello@serazulh.com";
   return <footer className="social-footer wrap">
-    <a className="social-footer-name" href={home?"#home":"/"}>Serazul Hoque</a>
-    <span className="social-footer-tagline" data-edit-key="footer_tagline">BS, Software Engineering. TECH ENTHUSIAST.</span>
+    <a className="social-footer-name" href={home?"#home":"/"}>SERAZUL HOQUE</a>
+    <span className="social-footer-tagline" data-edit-key="footer_tagline">BS, Software Engineering. Tech Enthusiast.</span>
     <nav className="social-footer-icons" aria-label="Social media and email">
       {socials.map(item=><a key={item.key} href={safeLink(textValue(labels,item.key,item.fallback),item.fallback)} target="_blank" rel="noopener noreferrer" aria-label={item.label} title={item.label}><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d={item.path}/></svg></a>)}
       <a href={"mailto:"+email} aria-label="Email" title="Email"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><path d="m3.5 6 8.5 7 8.5-7"/></svg></a>
