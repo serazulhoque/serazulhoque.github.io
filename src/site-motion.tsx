@@ -9,8 +9,8 @@ export default function SiteMotion() {
     const reduced = safeMatchMedia("(prefers-reduced-motion: reduce)");
     const selector = [
       ".about-main :is(h1,h2)", ".about-columns p", ".journey-intro",
-      ".journey-entry", ".extra-story", ".published-article-title",
-      ".gallery-tile", ".closing-section",
+      ".journey-entry", ".extra-story",
+      ".closing-section",
       ".published-articles > h2", ".published-articles-intro", ".gallery-page > h1", ".contact-section > h2",
     ].join(",");
     let intersection: IntersectionObserver | null = null;
