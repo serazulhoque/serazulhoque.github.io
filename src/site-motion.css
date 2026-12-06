@@ -54,11 +54,7 @@
 /* Native same-origin page transitions: no JS routing or artificial delays. */
 @view-transition { navigation: auto; }
 #main{view-transition-name:portfolio-content}
-.site-header{view-transition-name:portfolio-header}
-::view-transition-old(root),::view-transition-new(root),::view-transition-old(portfolio-header),::view-transition-new(portfolio-header){animation:none}
-::view-transition-group(portfolio-header){animation:none;z-index:2}
-::view-transition-old(portfolio-header){opacity:0}
-::view-transition-new(portfolio-header){opacity:1}
+::view-transition-old(root),::view-transition-new(root){animation:none}
 ::view-transition-old(portfolio-content){animation:portfolio-page-out .12s ease-out both}
 ::view-transition-new(portfolio-content){animation:portfolio-page-in .32s cubic-bezier(.16,1,.3,1) both}
 @keyframes portfolio-page-in{from{opacity:.55;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -97,9 +93,13 @@
 }
 
 
-/* Keep navigation above animated page content at every viewport width,
-   including phones rotated into landscape (601–1000px). */
-.site-header { position: relative; z-index: 50; }
-#main { isolation: isolate; }
-::view-transition-group(portfolio-header) { z-index: 50; }
-::view-transition-group(portfolio-content) { z-index: 0; }
+/* Keep the fixed navigation out of named view-transition layers. */
+.site-header { position: relative; z-index: 1000; view-transition-name: none; }
+#main { position: relative; z-index: 0; isolation: isolate; }
+.site-header .site-island, .site-header .site-island.is-expanded { z-index: 1001; }
+/* Avoid stale Chromium compositor layers on short touch landscape viewports. */
+@media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
+  @view-transition { navigation: none; }
+  #main { view-transition-name: none; }
+  .site-header .site-island { backdrop-filter: none; -webkit-backdrop-filter: none; background-color: #28342e; }
+}
