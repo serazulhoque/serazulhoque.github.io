@@ -2,24 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Qwigley&display=swap" rel="stylesheet" />
-<script>document.documentElement.dataset.siteFresh="loading";</script>
-<style>
-html[data-site-fresh="loading"] #root,
-html[data-site-fresh="error"] #root{visibility:hidden}
-#site-content-error{display:none}
-html[data-site-fresh="error"] #site-content-error{
-  display:block;position:fixed;z-index:999;top:36%;left:50%;transform:translateX(-50%);
-  width:min(90vw,480px);box-sizing:border-box;padding:24px;
-  background:var(--paper,#fffefa);color:var(--ink,#21332c);
-  font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif;text-align:center;border-radius:8px;border:1px solid #d7dfd2
-}
-#site-content-error a{display:inline-block;margin-top:12px;color:inherit;text-decoration:underline}
-</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, user-scalable=yes" />
-  
+
 <!-- this is SEO title -->
 <title>Serazul Hoque | Software Engineering Student &amp; AI Enthusiast</title>
 
@@ -35,24 +19,33 @@ html[data-site-fresh="error"] #site-content-error{
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:image" content="https://serazul-backend.vercel.app/api/public/profile-image.png?size=600" />
 <meta name="twitter:image:alt" content="Portrait of Serazul Hoque" />
-<link rel="preconnect" href="https://serazul-backend.vercel.app" crossorigin />
 <link rel="preconnect" href="https://krtnmzfucyfgalxvnuwj.supabase.co" crossorigin />
 <script>
-window.__portfolioFreshRequest=fetch(
-  "https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1/rpc/get_portfolio_public_content",
-  {headers:{apikey:"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N"},cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(7000)}
-).then(response=>response.ok?response.json():null).catch(()=>null);
+(function(){
+  try{
+    var u=new URL(window.location.href);
+    if(u.searchParams.has("utm_source")){
+      u.searchParams.delete("utm_source");
+      window.history.replaceState({},"",u.toString());
+    }
+  }catch(e){}
+  try{
+    var ctrl=typeof AbortController==="function"?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},7000):0;
+    window.__portfolioFreshRequest=fetch(
+      "https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1/rpc/get_portfolio_public_content",
+      {headers:{apikey:"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N"},cache:"no-store",credentials:"omit",signal:ctrl?ctrl.signal:undefined}
+    ).then(function(r){return r.ok?r.json():null;})
+     .catch(function(){return null;})
+     .finally(function(){if(timer)clearTimeout(timer);});
+  }catch(e){
+    window.__portfolioFreshRequest=Promise.resolve(null);
+  }
+})();
 </script>
-<script>try{var t=localStorage.getItem("serazul-theme");document.documentElement.dataset.theme=t==="dark"||t==="light"?t:matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}</script>
-
-<script>
-  const url = new URL(window.location.href);
-  url.searchParams.delete('utm_source');
-  window.history.replaceState({}, '', url.toString());
-</script>
+<script>try{var d=typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches,t=localStorage.getItem("serazul-theme");document.documentElement.dataset.theme=t==="dark"||t==="light"?t:d?"dark":"light"}catch(e){document.documentElement.dataset.theme=typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}</script>
 </head>
 <body>
-<div id="site-content-error" role="alert">Website content is temporarily unavailable. <a href="">Try again</a>.</div>
 <div id="root"></div>
 <script type="module" src="/src/main.tsx"></script>
 </body>

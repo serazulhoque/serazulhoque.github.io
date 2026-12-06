@@ -56,6 +56,97 @@ export function writeCache(key: string, value: unknown): void {
   }
 }
 
+/** Generate a UUID without requiring crypto.randomUUID in older WebViews. */
+export function randomId(): string {
+  try {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+    if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+      const bytes = new Uint8Array(16);
+      crypto.getRandomValues(bytes);
+      bytes[6] = (bytes[6] & 0x0f) | 0x40;
+      bytes[8] = (bytes[8] & 0x3f) | 0x80;
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+      return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+    }
+  } catch {
+    /* Fall through to Math.random when WebView crypto is restricted. */
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === "x" ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
+/** Timeout signal compatible with WebViews lacking AbortSignal.timeout. */
+export function createTimeoutSignal(ms: number): {
+  signal?: AbortSignal;
+  cleanup: () => void;
+} {
+  if (typeof AbortController !== "function") {
+    return { signal: undefined, cleanup: () => {} };
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(
+    () => controller.abort(new Error("The connection timed out. Please try again later.")),
+    ms,
+  );
+  return {
+    signal: controller.signal,
+    cleanup: () => clearTimeout(timer),
+  };
+}
+
+/** Verify cached signed storage URLs have not expired before reusing them. */
+export function isCachedImageUrlValid(url: unknown): url is string {
+  if (typeof url !== "string" || !/^https:\/\//.test(url)) return false;
+  try {
+    const parsed = new URL(url);
+    const token = parsed.searchParams.get("token");
+    if (!token) return true;
+    const parts = token.split(".");
+    if (parts.length < 2) return false;
+    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const payload = JSON.parse(atob(base64)) as { exp?: unknown };
+    if (typeof payload.exp === "number") {
+      return payload.exp * 1000 > Date.now() + 60_000;
+    }
+  } catch {
+    return false;
+  }
+  return true;
+}
+
+/** Safely query a CSS media feature in older or restricted WebViews. */
+export function safeMatchMedia(query: string): MediaQueryList | null {
+  try {
+    if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+      return window.matchMedia(query);
+    }
+  } catch {
+    /* Older or restricted WebViews may lack matchMedia. */
+  }
+  return null;
+}
+
+/** Subscribe to MediaQueryList changes with legacy addListener fallback. */
+export function onMediaQueryChange(
+  media: MediaQueryList | null | undefined,
+  handler: () => void,
+): () => void {
+  if (!media) return () => {};
+  if (typeof media.addEventListener === "function") {
+    media.addEventListener("change", handler);
+    return () => media.removeEventListener("change", handler);
+  }
+  if (typeof media.addListener === "function") {
+    media.addListener(handler);
+    return () => media.removeListener(handler);
+  }
+  return () => {};
+}
+
 // Keep background content updates from competing with the initial page render.
 // The published snapshot is already visible in HTML, even on slow connections.
 export function refreshAfterFirstPaint(work: () => void, signal: AbortSignal): void {

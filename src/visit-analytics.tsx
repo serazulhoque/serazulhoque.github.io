@@ -1,4 +1,5 @@
 import {useEffect} from "react";
+import {randomId} from "./public-api";
 
 /* Lightweight visit counter: no cookies, fingerprinting, IP or full referrer URLs. */
 export default function VisitAnalytics() {
@@ -10,10 +11,10 @@ export default function VisitAnalytics() {
     try {
       sessionId=sessionStorage.getItem("portfolio-visit-session")||"";
       if(!/^[0-9a-f-]{36}$/i.test(sessionId)) {
-        sessionId=crypto.randomUUID();
+        sessionId=randomId();
         sessionStorage.setItem("portfolio-visit-session",sessionId);
       }
-    }catch { sessionId=crypto.randomUUID(); }
+    }catch { sessionId=randomId(); }
     const device=window.innerWidth<640?"mobile":window.innerWidth<1024?"tablet":"desktop";
     let referrer="direct";
     try {

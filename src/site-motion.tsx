@@ -1,11 +1,12 @@
 "use client";
 
 import {useEffect} from "react";
+import {onMediaQueryChange, safeMatchMedia} from "./public-api";
 
 /** Adds motion only after hydration. Nothing is hidden without JavaScript. */
 export default function SiteMotion() {
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const reduced = safeMatchMedia("(prefers-reduced-motion: reduce)");
     const selector = [
       ".about-main", ".about-columns p", ".journey-intro",
       ".journey-entry", ".extra-story", ".published-article-title",
@@ -26,7 +27,7 @@ export default function SiteMotion() {
 
     const scan = () => {
       frame = 0;
-      if (reduced.matches || !intersection) return;
+      if (reduced?.matches || !intersection) return;
       document.querySelectorAll<HTMLElement>(selector).forEach(el => {
         if (el.classList.contains("site-motion-item")) return;
         // Already visible content must never disappear on hydration.
@@ -44,7 +45,7 @@ export default function SiteMotion() {
 
     const setup = () => {
       clear();
-      if (reduced.matches || !("IntersectionObserver" in window)) return;
+      if (reduced?.matches || !("IntersectionObserver" in window)) return;
       intersection = new IntersectionObserver(entries => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
@@ -58,11 +59,11 @@ export default function SiteMotion() {
     setup();
     mutation = new MutationObserver(queueScan);
     mutation.observe(document.getElementById("root") ?? document.body, {childList: true, subtree: true});
-    reduced.addEventListener("change", setup);
+    const stopMedia = onMediaQueryChange(reduced, setup);
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
       mutation?.disconnect();
-      reduced.removeEventListener("change", setup);
+      stopMedia();
       clear();
     };
   }, []);

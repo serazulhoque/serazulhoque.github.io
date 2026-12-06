@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./portfolio-assistant.css";
 import { getProfilePhoto } from "./profile-photo";
+import { createTimeoutSignal, randomId } from "./public-api";
 
 type Message = { role: "visitor" | "guide"; text: string; id?: string; sources?: {title:string;url:string}[] };
 type PreparedAnswer = {
@@ -15,7 +16,7 @@ const AI_URL = "https://serazul-backend.vercel.app/api/public/ask-ai";
 export default function PortfolioAssistant({standalone=false}:{standalone?:boolean}) {
   const [open, setOpen] = useState(standalone);
   const conversationId=useRef<string>("");
-  if(!conversationId.current)conversationId.current=crypto.randomUUID();
+  if(!conversationId.current)conversationId.current=randomId();
   const [profilePhoto,setProfilePhoto] = useState("");
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
@@ -65,16 +66,17 @@ export default function PortfolioAssistant({standalone=false}:{standalone?:boole
     if(!question||thinking)return;
     setInput("");
     setThinking(true);
-    const id=crypto.randomUUID();
+    const id=randomId();
     setMessages(old=>[...old,{role:"visitor",text:question},{role:"guide",id,text:"Thinking…"}]);
     let answer=fallback;
     let sources:{title:string;url:string}[]=[];
+    const timeout=createTimeoutSignal(60000);
     try {
       const response=await fetch(AI_URL,{
         method:"POST",credentials:"omit",cache:"no-store",
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify({question,history:messages.filter(message=>message.role==="visitor" || (message.role==="guide" && message.text!=="Thinking…" && message.text!==welcome)).slice(-8).map(message=>({role:message.role,text:message.text.slice(0,700)}))}),
-        signal:AbortSignal.timeout(60000)
+        signal:timeout.signal
       });
       if(!response.ok)throw new Error("Model unavailable");
       const data=await response.json();
@@ -87,6 +89,7 @@ export default function PortfolioAssistant({standalone=false}:{standalone?:boole
           &&(/^https:\/\/(?:rohingyaresearch\.org\/|en\.wikipedia\.org\/)/.test(item.url));
       }).slice(0,2);
     }catch{/* Preserve email fallback if inference is unavailable. */}
+    finally{timeout.cleanup();}
     setMessages(old=>old.map(message=>message.id===id?{...message,text:answer,sources}:message));
     recordQuestion(question,answer===fallback?fallback+"EMAIL":answer+(sources.length?" Source: "+sources[0].url:""),answer===fallback);
     setThinking(false);

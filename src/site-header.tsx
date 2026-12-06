@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./profile-photo-viewer.css";
-import { getProfilePhoto } from "./profile-photo";
+import { getCachedProfilePhoto, getProfilePhoto } from "./profile-photo";
+import { onMediaQueryChange, safeMatchMedia } from "./public-api";
 
 function CloseIcon() {
   return <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M8 8 20 20M20 8 8 20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>;
@@ -27,9 +28,11 @@ export default function SiteHeader() {
 
   useEffect(() => {
     let active = true;
+    const cached = getCachedProfilePhoto();
+    if (cached) setProfilePhoto(cached);
     const refresh = (force = false) => {
       void getProfilePhoto(force).then(url => {
-        if (active) setProfilePhoto(url || "");
+        if (active && url) setProfilePhoto(url);
       });
     };
     refresh();
@@ -46,7 +49,8 @@ export default function SiteHeader() {
   const isAboutPage = typeof window !== "undefined" && ["/aboutme","/aboutme/"].includes(window.location.pathname);
 
   function openPhoto() {
-    if (!profilePhoto || !photoDialog.current || photoDialog.current.open) return;
+    if (!profilePhoto || !photoDialog.current || photoDialog.current.open ||
+        typeof photoDialog.current.showModal !== "function") return;
     photoOverflow.current = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     setPhotoError(false);
@@ -141,20 +145,20 @@ export default function SiteHeader() {
   }, []);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const media = safeMatchMedia("(prefers-color-scheme: dark)");
     function syncTheme() {
       let saved: string | null = null;
       try { saved = window.localStorage.getItem("serazul-theme"); } catch { /* Theme still works when storage is unavailable. */ }
-      const next = saved === "dark" || saved === "light" ? saved : media.matches ? "dark" : "light";
+      const next = saved === "dark" || saved === "light" ? saved : media?.matches ? "dark" : "light";
       document.documentElement.dataset.theme = next;
       setDark(next === "dark");
     }
     syncTheme();
     setReady(true);
     const syncStorage = (event: StorageEvent) => { if (event.key === "serazul-theme" || event.key === null) syncTheme(); };
-    media.addEventListener("change", syncTheme);
+    const stopMedia = onMediaQueryChange(media, syncTheme);
     window.addEventListener("storage", syncStorage);
-    return () => { media.removeEventListener("change", syncTheme); window.removeEventListener("storage", syncStorage); };
+    return () => { stopMedia(); window.removeEventListener("storage", syncStorage); };
   }, []);
 
   function toggleTheme() {
@@ -176,7 +180,7 @@ export default function SiteHeader() {
     if (!samePage) return;
     event.preventDefault();
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = Boolean(safeMatchMedia("(prefers-reduced-motion: reduce)")?.matches);
     const behavior = reduced ? "instant" : "smooth";
     const nextUrl = destination.pathname + destination.search + destination.hash;
     if (destination.href !== current.href) window.history.pushState(null, "", nextUrl);
@@ -238,7 +242,7 @@ export default function SiteHeader() {
                     className="island-chip-btn"
                     onClick={() => {
                       setIslandExpanded(false);
-                      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                      const reduced = Boolean(safeMatchMedia("(prefers-reduced-motion: reduce)")?.matches);
                       window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
                     }}
                   >

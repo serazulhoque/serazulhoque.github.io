@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import "./contact-options.css";
 import {useLiveSite} from "./live-site";
+import {createTimeoutSignal} from "./public-api";
 
 
 export default function ContactOptions() {
@@ -37,6 +38,7 @@ export default function ContactOptions() {
     }
     setSending(true);
     setFeedback("");
+    const timeout = createTimeoutSignal(20000);
     try {
       // FormSubmit delivers the email after the address owner activates this
       // endpoint by clicking its one-time confirmation message.
@@ -53,7 +55,7 @@ export default function ContactOptions() {
           _url: "https://serazulh.com/get-in-touch",
           _honey: ""
         }),
-        signal: AbortSignal.timeout(20000)
+        signal: timeout.signal
       });
       const result: unknown = await response.json().catch(() => null);
       if (!response.ok || !result || typeof result !== "object" ||
@@ -70,6 +72,7 @@ export default function ContactOptions() {
     } catch {
       setFeedback("The form could not submit your message. Please try again.");
     } finally {
+      timeout.cleanup();
       setSending(false);
     }
   }
