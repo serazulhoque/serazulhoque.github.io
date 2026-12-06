@@ -1,3 +1,4 @@
+import SiteFooter from "./site-footer";
 import {useEffect,useState} from "react";
 import SiteHeader from "./site-header";
 import PortfolioAssistant from "./portfolio-assistant";
@@ -86,7 +87,7 @@ export default function Gallery(){
         )}</div>}
       <a className="subtle-link" href="/">← Back to homepage</a>
     </main>
-    <footer className="site-footer wrap"><a className="footer-name" href="/">Serazul Hoque</a><a className="back-top" href="/">Back to home ↑</a></footer>
+    <SiteFooter />
     <PortfolioAssistant/>
     {active&&<div className="gallery-lightbox" role="presentation" onClick={()=>setActive(null)}>
       <div className="gallery-lightbox-content" role="dialog" aria-modal="true" aria-label={active.title||"Gallery photo"} onClick={event=>event.stopPropagation()}>
