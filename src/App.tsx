@@ -7,6 +7,7 @@ import {useSiteLayout,sectionOrder,styleFor,type LayoutConfig} from "./site-layo
 import {API_URL,requestJSON} from "./public-api";
 import {readPublicSession,writePublicSession} from "./public-performance";
 import SiteHeader from "./site-header";
+import AboutNeuralNetwork, {AboutTerminal, AboutTechnologyLabels} from "./about-ai";
 import Gallery from "./gallery";
 import SiteDesign from "./site-design";
 import ContactOptions from "./contact-options";
@@ -527,15 +528,18 @@ function AboutContent({items,entriesLoaded,labels,labelsLoaded,layout,copy,home=
   const t=(key:string,fallback:string)=>labelsLoaded?textValue(labels,key,fallback):"";
   const Heading=home?"h1":"h2";
   return <>
-      <section className="about-section wrap section-space" id="about" tabIndex={-1}>
+      <section className="about-section ai-about wrap section-space" id="about" tabIndex={-1}>
         <div className="section-label"><span>{t("about_label","01 / A LITTLE CONTEXT")}</span><span className="small-line" /></div>
         <div className="about-main">
+          <AboutNeuralNetwork />
           <Heading style={styleFor(layout,"about","title")}><span data-edit-key="about_line_one">{copy?.about_line_one}</span><br /><em data-edit-key="about_line_two">{copy?.about_line_two}</em></Heading>
+          <AboutTerminal />
           <div className="about-columns">
             {aboutIntroductionParagraphs(copy).map((paragraph, index) => (
               <p key={index} data-edit-key="about_introduction" style={styleFor(layout,"about","body")}>{paragraph}</p>
             ))}
           </div>
+          <AboutTechnologyLabels />
           <div className="about-signature"><div className="about-signature-stack"><HandwrittenSignature /></div><span>STUDENT · CURIOUS BY DEFAULT</span></div>
         </div>
       </section>
