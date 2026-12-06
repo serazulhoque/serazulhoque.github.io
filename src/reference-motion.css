@@ -429,7 +429,7 @@ html body .hero h1 [data-edit-key="hero_emphasis"]{font-size:inherit!important}
 /* Dynamic Island floating pill & expandable drawer across all screen sizes. */
 .site-header .site-island{
   position:fixed;
-  top:max(14px,env(safe-area-inset-top));
+  top:max(5px,env(safe-area-inset-top));
   left:50%;
   transform:translateX(-50%);
   z-index:18;
@@ -516,7 +516,7 @@ html body .hero h1 [data-edit-key="hero_emphasis"]{font-size:inherit!important}
 
 /* Minimized pill: smooth trailing fade keeps full name legible without hard ellipsis. */
 .site-header .site-island.is-compact:not(.is-expanded){
-  top:max(10px,env(safe-area-inset-top));
+  top:max(4px,env(safe-area-inset-top));
   width:min(176px,calc(100vw - 48px));
   background:linear-gradient(180deg,rgba(18,26,22,.72),rgba(11,17,14,.66));
   box-shadow:0 12px 32px rgba(10,18,14,.3),inset 0 1px 0 rgba(255,255,255,.22);
@@ -538,7 +538,7 @@ html body .hero h1 [data-edit-key="hero_emphasis"]{font-size:inherit!important}
 }
 
 .site-header .site-island.is-rebound:not(.is-expanded){
-  top:max(12px,env(safe-area-inset-top));
+  top:max(5px,env(safe-area-inset-top));
   transform:translateX(-50%) scale(1.018);
 }
 .site-header .site-island.is-scrolling{
@@ -548,7 +548,7 @@ html body .hero h1 [data-edit-key="hero_emphasis"]{font-size:inherit!important}
 
 /* Interactive expanded Dynamic Island quick drawer. */
 .site-header .site-island.is-expanded{
-  top:max(12px,env(safe-area-inset-top));
+  top:max(5px,env(safe-area-inset-top));
   z-index:20;
   width:min(334px,calc(100vw - 24px));
   border-radius:26px;
@@ -673,7 +673,7 @@ html body .hero h1 [data-edit-key="hero_emphasis"]{font-size:inherit!important}
 @media(max-width:380px){
   .site-header{height:60px}
   .site-header .site-island{
-    top:max(13px,env(safe-area-inset-top));
+    top:max(5px,env(safe-area-inset-top));
     width:min(248px,calc(100vw - 24px));
     border-radius:18px;
   }
@@ -687,7 +687,7 @@ html body .hero h1 [data-edit-key="hero_emphasis"]{font-size:inherit!important}
   .site-header .site-island .brand-check{width:14px;height:14px}
   .site-header .site-island .island-toggle{width:16px;height:16px;flex-basis:16px}
   .site-header .site-island.is-compact:not(.is-expanded){
-    top:max(10px,env(safe-area-inset-top));
+    top:max(4px,env(safe-area-inset-top));
     width:min(164px,calc(100vw - 36px));
   }
   .site-header .site-island.is-compact:not(.is-expanded) .site-island-bar{
