@@ -45,6 +45,7 @@
 </script>
 <script>try{var d=typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches,t=localStorage.getItem("serazul-theme");document.documentElement.dataset.theme=t==="dark"||t==="light"?t:d?"dark":"light"}catch(e){document.documentElement.dataset.theme=typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.querySelector('meta[name="theme-color"]').setAttribute("content",document.documentElement.dataset.theme==="dark"?"#151e1a":"#f7f6ef")</script>
 <link rel="preconnect" href="https://serazul-backend.vercel.app" crossorigin />
+<script>if(location.pathname==="/"){window.__homepagePhotoRequest=fetch("https://serazul-backend.vercel.app/api/public/homepage-photo",{credentials:"omit",cache:"no-store"}).then(function(r){if(!r.ok)throw Error("Photo unavailable");return r.json()}).then(function(d){if(d&&typeof d.url==="string"&&d.url.startsWith("https://")){var link=document.createElement("link");link.rel="preload";link.as="image";link.href=d.url;link.referrerPolicy="no-referrer";document.head.appendChild(link);}return d;}).catch(function(){return null;});}</script>
 </head>
 <body>
 <div id="root"></div>
