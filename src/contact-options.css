@@ -74,3 +74,12 @@ html[data-theme="dark"] .engineering-contact [data-network="facebook"] .contact-
 .engineering-contact .contact-engineering-grid{margin-bottom:8px}
 .engineering-contact .contact-interface-foot{padding-top:6px}
 @media(max-width:380px){.contact-section.engineering-contact{padding-bottom:5px}}
+
+/* Two looping effects reuse existing content and divider, with no added height. */
+.engineering-contact .contact-interface-foot{position:relative}
+.engineering-contact .contact-interface-foot::before{content:"";position:absolute;top:-1px;left:0;width:28%;height:1px;background:linear-gradient(90deg,transparent,var(--ct-accent),transparent);pointer-events:none;animation:contact-packet 3.6s linear infinite}
+.engineering-contact .contact-terminal-line{display:flex;align-items:baseline;gap:6px;min-width:0}
+.engineering-contact .contact-terminal-text{min-width:0;animation:contact-type 8s steps(33,end) infinite}
+@keyframes contact-type{0%,4%{clip-path:inset(0 100% 0 0)}48%,85%{clip-path:inset(0 0 0 0)}98%,100%{clip-path:inset(0 100% 0 0)}}
+@keyframes contact-packet{0%{transform:translateX(0);opacity:0}10%,90%{opacity:1}100%{transform:translateX(257%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.engineering-contact .contact-terminal-text{animation:none;clip-path:none}.engineering-contact .contact-interface-foot::before{animation:none;display:none}}
