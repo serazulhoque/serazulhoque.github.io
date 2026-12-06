@@ -54,3 +54,17 @@ html[data-theme="dark"] .engineering-contact [data-network="facebook"] .contact-
 @media(min-width:801px){.contact-section.engineering-contact .contact-engineering-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;column-gap:clamp(20px,4vw,56px)}.engineering-contact .contact-options{grid-column:2;grid-row:1/span 2}.engineering-contact .contact-networks{grid-column:1}.engineering-contact .contact-network-icon{max-width:70px}}
 @media(max-width:380px){.contact-section.engineering-contact{padding:12px}.engineering-contact .contact-options{padding:11px}.engineering-contact .contact-social-links{gap:5px}.engineering-contact .contact-interface-head{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.engineering-contact *{animation:none!important;transition:none!important}.engineering-contact .contact-social-links a:hover,.engineering-contact .contact-option-row .button:hover,.contact-copy:hover{transform:none}}
+
+/* Compact the closed contact interface; leave the expanded form usable. */
+.contact-section.engineering-contact{padding-block:clamp(12px,2.2vw,23px)}
+.engineering-contact .contact-interface-head{padding-bottom:10px}
+.engineering-contact .contact-engineering-grid{row-gap:12px;margin-block:12px}
+.engineering-contact #contact-title{margin-bottom:8px}
+.engineering-contact .contact-intro .contact-ideas{margin-bottom:6px}
+.engineering-contact .contact-options{padding-block:10px}
+.engineering-contact .contact-terminal-head{padding-bottom:9px}
+.engineering-contact .contact-email-row{margin-block:7px}
+.engineering-contact .contact-social-links{margin-top:8px}
+.engineering-contact .contact-social-links a{gap:4px}
+.engineering-contact .contact-interface-foot{padding-top:8px}
+@media(max-width:380px){.contact-section.engineering-contact{padding-block:10px}.engineering-contact .contact-options{padding-block:9px}}
