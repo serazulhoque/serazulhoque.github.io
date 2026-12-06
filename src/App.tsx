@@ -86,6 +86,16 @@ function ArticleDocument({ content, layout, articleId }: { content: unknown;layo
         parent.appendChild(document.createTextNode(text));
         return;
       }
+      if (node.type === "image" && typeof node.media_id === "string" && /^[0-9a-f-]{36}$/i.test(node.media_id)) {
+        const figure=document.createElement("figure");
+        figure.style.cssText="margin:1.5em 0;max-width:100%;text-align:center";
+        const img=document.createElement("img");img.alt="";img.loading="lazy";img.style.cssText="display:block;max-width:100%;height:auto;margin:auto";
+        figure.append(img);
+        if(typeof node.caption==="string" && node.caption.trim()){const caption=document.createElement("figcaption");caption.textContent=node.caption.trim();caption.style.cssText="font:italic 14px/1.5 Cardo,Georgia,serif;color:var(--muted);margin-top:6px";figure.append(caption);}
+        parent.appendChild(figure);
+        fetch(API_URL+"/media/"+encodeURIComponent(node.media_id),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Image unavailable");return r.json()}).then(data=>{if(typeof data.url==="string" && /^https:\/\//.test(data.url)){img.src=data.url;img.alt=typeof data.alt==="string"?data.alt:"";}}).catch(()=>{figure.remove();});
+        return;
+      }
       if (typeof node.type !== "string" || !tags.has(node.type)) return;
       const element = document.createElement(node.type);
       if (node.styles && typeof node.styles === "object" && !Array.isArray(node.styles)) {
