@@ -1,7 +1,6 @@
 import SiteFooter from "./site-footer";
 import {useEffect,useState} from "react";
 import SiteHeader from "./site-header";
-import PortfolioAssistant from "./portfolio-assistant";
 import "./gallery.css";
 import {isCachedImageUrlValid,requestJSON} from "./public-api";
 import {readPublicSession,writePublicSession} from "./public-performance";
@@ -88,7 +87,6 @@ export default function Gallery(){
       <a className="subtle-link" href="/">← Back to homepage</a>
     </main>
     <SiteFooter />
-    <PortfolioAssistant/>
     {active&&<div className="gallery-lightbox" role="presentation" onClick={()=>setActive(null)}>
       <div className="gallery-lightbox-content" role="dialog" aria-modal="true" aria-label={active.title||"Gallery photo"} onClick={event=>event.stopPropagation()}>
         <button className="gallery-lightbox-close" type="button" autoFocus onClick={()=>setActive(null)} aria-label="Close photo">×</button>
