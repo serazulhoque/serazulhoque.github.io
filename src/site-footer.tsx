@@ -24,6 +24,6 @@ export default function SiteFooter({home=false}:{home?:boolean;tagline?:boolean}
       <a href="https://www.github.com/serazulhoque/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.68.08-.68 1.13.08 1.73 1.16 1.73 1.16 1.01 1.72 2.64 1.22 3.29.93.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.15a10.75 10.75 0 0 1 5.62 0c2.14-1.45 3.09-1.15 3.09-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.28-5.14 5.56.4.35.76 1.04.76 2.09v3.07c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z"/></svg></a>
       <a href={home?"#home":"/"} aria-label={home?"Back to top":"Back to home"} title={home?"Back to top":"Back to home"}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={home?"M12 20V4m-6 6 6-6 6 6":"m3 10 9-7 9 7M5 9v12h14V9M10 21v-7h4v7"}/></svg></a>
     </nav>
-    <p className="social-footer-note" data-edit-key="footer_note">{textValue(labels,"footer_note","© 2026 · A WORK IN PROGRESS, WITH INTENTION.")}</p>
+    <p className="social-footer-note" data-edit-key="footer_note">©2026 all right reserved.</p>
   </footer>;
 }
