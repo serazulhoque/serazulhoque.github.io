@@ -19,19 +19,19 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={diagonal ? "M6 18 18 6M6 6h12v12" : "M4 12h15m-6-6 6 6-6 6"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
+type HeroPhotoData = {url:string;alt:string;caption:string};
 function HeroPhoto() {
-  const [photo,setPhoto]=useState<{url:string;alt:string;caption:string}|null>(null);
+  const [photo,setPhoto]=useState<HeroPhotoData|null>(()=>readPublicSession<HeroPhotoData>("homepage-photo"));
   useEffect(()=>{
     const controller=new AbortController();
-    fetch("https://serazul-backend.vercel.app/api/public/homepage-photo",{
-      signal:controller.signal,credentials:"omit",cache:"no-store"
-    }).then(response=>{
-      if(!response.ok)throw new Error("Photo unavailable");
-      return response.json();
-    }).then(data=>{
+    const early=(window as Window & {__homepagePhotoRequest?:Promise<unknown>}).__homepagePhotoRequest;
+    const request=early || fetch(API_URL+"/homepage-photo",{signal:controller.signal,credentials:"omit",cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Photo unavailable");return r.json();});
+    request.then((data:any)=>{
       if(controller.signal.aborted)return;
       if(typeof data?.url==="string" && /^https:\/\//.test(data.url)){
-        setPhoto({url:data.url,alt:typeof data.alt==="string"?data.alt:"Portrait of Serazul Hoque",caption:typeof data.caption==="string"?data.caption.trim():""});
+        const next={url:data.url,alt:typeof data.alt==="string"?data.alt:"Portrait of Serazul Hoque",caption:typeof data.caption==="string"?data.caption.trim():""};
+        writePublicSession("homepage-photo",next);setPhoto(next);
+      }else if(data && data.url===null){setPhoto(null);writePublicSession("homepage-photo",null);
       }
     }).catch(()=>{/* Show the neutral photo placeholder when no image is available. */});
     return ()=>controller.abort();
@@ -93,7 +93,9 @@ function ArticleDocument({ content, layout, articleId }: { content: unknown;layo
         figure.append(img);
         if(typeof node.caption==="string" && node.caption.trim()){const caption=document.createElement("figcaption");caption.textContent=node.caption.trim();caption.style.cssText="font:italic 14px/1.5 Cardo,Georgia,serif;color:var(--muted);margin-top:6px";figure.append(caption);}
         parent.appendChild(figure);
-        fetch(API_URL+"/media/"+encodeURIComponent(node.media_id),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Image unavailable");return r.json()}).then(data=>{if(typeof data.url==="string" && /^https:\/\//.test(data.url)){img.src=data.url;img.alt=typeof data.alt==="string"?data.alt:"";}}).catch(()=>{figure.remove();});
+        const key="blog-media:"+node.media_id;
+        const cached=readPublicSession<{url:string;alt:string}>(key);if(cached){img.src=cached.url;img.alt=cached.alt;}
+        fetch(API_URL+"/media/"+encodeURIComponent(node.media_id),{cache:"default"}).then(r=>{if(!r.ok)throw Error("Image unavailable");return r.json()}).then(data=>{if(typeof data.url==="string" && /^https:\/\//.test(data.url)){const next={url:data.url,alt:typeof data.alt==="string"?data.alt:""};writePublicSession(key,next);img.src=next.url;img.alt=next.alt;}}).catch(()=>{if(!cached)figure.remove();});
         return;
       }
       if (typeof node.type !== "string" || !tags.has(node.type)) return;
