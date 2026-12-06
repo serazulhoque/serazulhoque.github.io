@@ -92,8 +92,11 @@ function ArticleDocument({ content, layout, articleId }: { content: unknown;layo
         const styles = node.styles as Record<string, unknown>;
         // Deliberately copy only these style properties. No raw HTML, CSS or URLs.
         if (typeof styles.fontFamily === "string") {
-          const family = fonts.find(font => normalize(font) === normalize(styles.fontFamily as string));
-          if (family) element.style.fontFamily = family;
+          const normalized = normalize(styles.fontFamily);
+          if (normalized !== "bricolagegrotesque,sans-serif") {
+            const family = fonts.find(font => normalize(font) === normalized);
+            if (family) element.style.fontFamily = family;
+          }
         }
         if (typeof styles.fontSize === "string" && /^\d+(\.\d+)?px$/.test(styles.fontSize) && parseFloat(styles.fontSize) >= 8 && parseFloat(styles.fontSize) <= 96) element.style.fontSize = styles.fontSize;
         if (typeof styles.fontWeight === "string" && ["normal", "bold", "400", "700"].includes(styles.fontWeight)) element.style.fontWeight = styles.fontWeight;
@@ -219,12 +222,12 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       .published-article-heading{padding:24px clamp(18px,4vw,32px)}
       .published-article-heading h3{font-family:var(--font-display);font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
       .published-article-heading time{display:block;font-family:var(--font-label);font-size:12px;color:var(--muted);margin-top:10px}
-      .published-article-body{padding:24px clamp(18px,4vw,32px);background:#fffdf6;color:#20251e;font:400 16px/1.55 var(--font-body);overflow-wrap:anywhere;white-space:pre-wrap}
+      .published-article-body{padding:24px clamp(18px,4vw,32px);background:#fffdf6;color:#20251e;font:400 17px/1.65 var(--font-blog-body);overflow-wrap:anywhere;white-space:pre-wrap}
       .published-article-body p,.published-article-body div{margin:0 0 12px}
       .published-article-body>:last-child{margin-bottom:0}
       .published-article-body ul{list-style:disc;padding-left:1.5em}
       .published-article-body ol{list-style:decimal;padding-left:1.5em}
-      .published-article-body strong,.published-article-body b{font-weight:600}
+      .published-article-body strong,.published-article-body b{font-weight:700}
       .published-article-body em,.published-article-body i{font-style:italic}
       .published-article-body h2{font-size:1.5em;font-weight:600;margin:16px 0 10px}
       .published-article-body h3{font-size:1.25em;font-weight:600;margin:16px 0 10px}
@@ -570,9 +573,13 @@ export function ContactPage() {
 }
 
 export function AskMePage() {
-  return <main className="askme-page" id="main" aria-label="Ask Me chatbot">
-    <PortfolioAssistant standalone />
-  </main>;
+  return <>
+    <a className="skip-link" href="#main">Skip to content</a>
+    <SiteHeader />
+    <main className="askme-page" id="main" aria-label="Ask Me chatbot">
+      <PortfolioAssistant standalone />
+    </main>
+  </>;
 }
 
 export default function App() {
