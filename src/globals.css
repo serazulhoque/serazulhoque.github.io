@@ -167,3 +167,6 @@ html[data-theme="dark"] .handdraw-signature{color:#FFFFFF}
 @media(prefers-reduced-motion:reduce){
   .handdraw-stroke{animation:none!important;stroke-dashoffset:0!important}
 }
+
+/* Compact closing quotation, independent of surrounding sections. */
+.closing-section{padding-top:34px;padding-bottom:30px}.closing-section .closing-star{font-size:28px;margin-bottom:9px}.closing-section h2{font-size:clamp(28px,3.5vw,48px);line-height:1.17;letter-spacing:-.035em;margin:10px auto 0;max-width:850px;text-wrap:balance}.closing-section>p:not(.eyebrow){margin:7px 0 14px;line-height:1.45;font-size:14px}.closing-section .button{margin-top:0}@media(max-width:600px){.closing-section{padding-top:25px;padding-bottom:23px}.closing-section h2{font-size:clamp(25px,7vw,34px)}.closing-section>p:not(.eyebrow){font-size:12px}}
