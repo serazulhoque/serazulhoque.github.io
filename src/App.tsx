@@ -26,7 +26,7 @@ function HeroPhoto() {
     const controller=new AbortController();
     const early=(window as Window & {__homepagePhotoRequest?:Promise<unknown>}).__homepagePhotoRequest;
     const fetchPhoto=()=>requestJSON<HeroPhotoData>(API_URL+"/homepage-photo",{signal:controller.signal},10000);
-    const request=(early || Promise.resolve(null)).catch(()=>null).then(data=>data || fetchPhoto());
+    const request=early ? Promise.race([early.catch(()=>null), new Promise<null>(resolve=>setTimeout(()=>resolve(null),3000))]).then(data=>data || fetchPhoto()) : fetchPhoto();
     request.then((data:any)=>{
       if(controller.signal.aborted)return;
       if(typeof data?.url==="string" && /^https:\/\//.test(data.url)){
@@ -141,19 +141,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
   const [shareNotice, setShareNotice] = useState("");
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
-  const [visible,setVisible] = useState(standalone);
-
   useEffect(() => {
-    if(visible)return;
-    const el=sectionRef.current;
-    if(!el||typeof IntersectionObserver==="undefined"){setVisible(true);return;}
-    const observer=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){setVisible(true);observer.disconnect();}},{rootMargin:"650px"});
-    observer.observe(el);
-    return()=>observer.disconnect();
-  },[visible]);
-
-  useEffect(() => {
-    if(!visible)return;
     const controller = new AbortController();
     const cacheKey = "articles:"+(limit || "all");
     const cached = readPublicSession<PublishedArticle[]>(cacheKey);
@@ -164,9 +152,9 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       try {
         const all: PublishedArticle[] = [];
         for (let page = 1; page <= (limit?1:20); page++) {
-          const data = await requestJSON<{items: Array<PublishedArticle & {status:string}>;total:number}>(`${ARTICLES_API}?page=${page}&limit=${limit?Math.max(1,Math.min(50,limit)):50}`, {
-            signal: controller.signal
-          });
+          const url = `${ARTICLES_API}?page=${page}&limit=${limit?Math.max(1,Math.min(50,limit)):50}`;
+          const options = {signal: controller.signal};
+          const data = await requestJSON<{items: Array<PublishedArticle & {status:string}>;total:number}>(url, options, 10000).catch(error => { if (controller.signal.aborted) throw error; return requestJSON<{items: Array<PublishedArticle & {status:string}>;total:number}>(url, options, 15000); });
           if (!Array.isArray(data.items) || !Number.isInteger(data.total) || data.total < 0)
             throw new Error("Invalid article response");
           for (const item of data.items) {
@@ -189,7 +177,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
     }
     void load();
     return () => controller.abort();
-  }, [retry,limit,visible]);
+  }, [retry,limit]);
 
   useEffect(()=>{
     const sync=()=>setSelected(selectedPostIndex(articles));
