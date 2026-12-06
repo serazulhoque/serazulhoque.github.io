@@ -4,6 +4,7 @@ import {useLivePageCopy} from "./page-copy";
 import {aboutIntroductionParagraphs} from "./page-copy-utils";
 import {useSiteLayout,sectionOrder,styleFor,type LayoutConfig} from "./site-layout";
 import {API_URL,requestJSON} from "./public-api";
+import {readPublicSession,writePublicSession} from "./public-performance";
 import SiteHeader from "./site-header";
 import Gallery from "./gallery";
 import SiteDesign from "./site-design";
@@ -141,7 +142,11 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
   useEffect(() => {
     if(!visible)return;
     const controller = new AbortController();
-    setLoading(true); setError("");
+    const cacheKey = "articles:"+(limit || "all");
+    const cached = readPublicSession<PublishedArticle[]>(cacheKey);
+    const hasCache = Array.isArray(cached);
+    if (hasCache) { setArticles(cached); setSelected(selectedPostIndex(cached)); }
+    setLoading(!hasCache); setError("");
     async function load() {
       try {
         const all: PublishedArticle[] = [];
@@ -158,11 +163,13 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
           if (all.length >= data.total || (limit && all.length >= limit) || data.items.length === 0) break;
         }
         if (!controller.signal.aborted) {
-          setArticles(limit?all.slice(0,limit):all);
-          setSelected(selectedPostIndex(all));
+          const fresh = limit?all.slice(0,limit):all;
+          writePublicSession(cacheKey,fresh);
+          setArticles(fresh);
+          setSelected(selectedPostIndex(fresh));
         }
       } catch {
-        if (!controller.signal.aborted) setError("Posts couldn’t load right now. Please try again.");
+        if (!controller.signal.aborted && !hasCache) setError("Posts couldn’t load right now. Please try again.");
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -260,7 +267,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       {error && <div className="published-articles-status" role="status"><p>{error}</p><button type="button" className="button button-dark" onClick={() => setRetry(value => value + 1)}>Try again</button></div>}
       {!loading && !error && articles.length === 0 && <p className="published-articles-status">No published posts yet.</p>}
       {!loading && !error && selected === null && <div className="published-articles-list">
-        {articles.map((article, index) => <a key={article.id} href={postUrl(article)} className="published-article-title" onClick={event=>{if(standalone){event.preventDefault();openPost(index);}}}>
+        {articles.map((article, index) => <a key={article.id} href={postUrl(article)} className="published-article-title" onClick={event=>{if(standalone&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();openPost(index);}}}>
           <span><strong data-edit-key={"article:"+article.id+":title"} style={layout?styleFor(layout,"article:"+article.id,"title"):undefined}>{article.title}</strong>{displayDate(article.published_at) && <small>{displayDate(article.published_at)}</small>}</span>
           <span aria-hidden="true">↗</span>
         </a>)}

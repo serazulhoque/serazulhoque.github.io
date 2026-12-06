@@ -2,6 +2,8 @@ import {useEffect,useState} from "react";
 import SiteHeader from "./site-header";
 import PortfolioAssistant from "./portfolio-assistant";
 import "./gallery.css";
+import {isCachedImageUrlValid,requestJSON} from "./public-api";
+import {readPublicSession,writePublicSession} from "./public-performance";
 
 const API="https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1/gallery_items";
 const HEADERS={apikey:"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N"};
@@ -17,7 +19,10 @@ export default function Gallery(){
   useEffect(()=>{
     const controller=new AbortController();
     async function load(){
-      setBusy(true);
+      const cached = readPublicSession<GalleryItem[]>("gallery");
+      const usable = Array.isArray(cached) ? cached.filter(item=>isCachedImageUrlValid(item.url)) : [];
+      if (usable.length) setItems(usable);
+      setBusy(!usable.length);
       setError(false);
       try{
         const response=await fetch(API+"?select=id,title,caption,media_id&is_published=eq.true&order=sort_order.asc,created_at.desc&limit=100",{
@@ -26,17 +31,37 @@ export default function Gallery(){
         if(!response.ok)throw new Error("Gallery unavailable");
         const rows=await response.json() as GalleryItem[];
         if(!Array.isArray(rows))throw new Error("Invalid gallery response");
-        const images=await Promise.all(rows.map(async item=>{
-          try{
-            const r=await fetch(MEDIA+encodeURIComponent(item.media_id),{signal:controller.signal,cache:"no-store"});
-            if(!r.ok)return null;
-            const data=await r.json();
-            return typeof data.url==="string"?{...item,url:data.url,alt:data.alt}:null;
-          }catch{return null;}
+        // Resolve the first visible batch before the remainder, and avoid duplicate
+        // media requests when a gallery entry references the same photo.
+        const resolved = new Map<string, Promise<{url?:string;alt?:string}>>();
+        const images = new Map<string,GalleryItem>();
+        for (let offset=0;offset<rows.length;offset+=6) {
+          await Promise.all(rows.slice(offset,offset+6).map(async item=>{
+            try {
+              let task=resolved.get(item.media_id);
+              if (!task) {
+                task=requestJSON<{url?:string;alt?:string}>(MEDIA+encodeURIComponent(item.media_id),{signal:controller.signal},12000);
+                resolved.set(item.media_id,task);
+              }
+              const data=await task;
+              if (isCachedImageUrlValid(data.url)) images.set(item.id,{...item,url:data.url,alt:data.alt});
+            } catch { /* A broken image must not block other images. */ }
+          }));
+          if (controller.signal.aborted) return;
+          const available=rows.map(item=>images.get(item.id)).filter((item):item is GalleryItem=>Boolean(item));
+          if (available.length) { setItems(available); setBusy(false); }
+        }
+        if (rows.length && !images.size) throw new Error("Gallery media unavailable");
+        if (!controller.signal.aborted) {
+          const fresh=rows.map(item=>images.get(item.id)).filter((item):item is GalleryItem=>Boolean(item));
+          writePublicSession("gallery",fresh);
+          setItems(fresh);
+        }
+      }catch{return null;}
         }));
         if(rows.length>0 && images.every(item=>item===null))throw new Error("Gallery media unavailable");
         if(!controller.signal.aborted)setItems(images.filter(item=>item!==null));
-      }catch{if(!controller.signal.aborted)setError(true);}
+      }catch{if(!controller.signal.aborted&&!usable.length)setError(true);}
       finally{if(!controller.signal.aborted)setBusy(false);}
     }
     void load();
@@ -56,10 +81,10 @@ export default function Gallery(){
       <h1>Gallery<span className="green-period">.</span></h1>
       <p className="gallery-intro">Moments, memories, and images worth sharing.</p>
       {busy?<p className="gallery-status" role="status">Loading gallery…</p>:error?<div className="gallery-status" role="status"><p>Gallery couldn’t load right now.</p><button type="button" className="button button-dark" onClick={()=>setRetry(n=>n+1)}>Try again</button></div>:items.length===0?<p className="gallery-status">No photos in the gallery yet.</p>:
-        <div className="gallery-grid">{items.map(item=>
+        <div className="gallery-grid">{items.map((item,index)=>
           <button type="button" key={item.id} className="gallery-tile" onClick={()=>setActive(item)}
             aria-label={"View "+(item.title||item.alt||"gallery photo")}>
-            <img src={item.url} alt={item.alt||item.title||"Gallery photo"} loading="lazy" decoding="async"/>
+            <img src={item.url} alt={item.alt||item.title||"Gallery photo"} loading={index<2?"eager":"lazy"} fetchPriority={index===0?"high":"auto"} decoding="async"/>
             {(item.title||item.caption)&&<span className="gallery-tile-caption"><strong>{item.title}</strong>{item.caption&&<small>{item.caption}</small>}</span>}
           </button>
         )}</div>}

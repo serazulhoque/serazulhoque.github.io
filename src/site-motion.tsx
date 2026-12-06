@@ -72,7 +72,24 @@ export default function SiteMotion() {
     // Native navigation, history, canonical URLs and fresh data checks remain intact.
     const connection = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection;
     if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || "")) return;
-    if (!HTMLScriptElement.supports?.("speculationrules")) return;
+    if (new URLSearchParams(location.search).has("customize-preview")) return;
+    if (!HTMLScriptElement.supports?.("speculationrules")) {
+      const prepared = new Set<string>();
+      const warm = (event: Event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const anchor = target.closest<HTMLAnchorElement>("a[href]");
+        if (!anchor || anchor.origin !== location.origin || !/^\\/(?:aboutme|blog|gallery|get-in-touch|askme)?\\/?$/.test(anchor.pathname) || anchor.search || anchor.hash || anchor.pathname === location.pathname || prepared.has(anchor.href)) return;
+        prepared.add(anchor.href);
+        const link = document.createElement("link");
+        link.rel = "prefetch"; link.href = anchor.href;
+        document.head.appendChild(link);
+      };
+      document.addEventListener("pointerover",warm,{passive:true});
+      document.addEventListener("focusin",warm);
+      document.addEventListener("touchstart",warm,{passive:true});
+      return () => {document.removeEventListener("pointerover",warm);document.removeEventListener("focusin",warm);document.removeEventListener("touchstart",warm);};
+    }
     const rules = document.createElement("script");
     rules.type = "speculationrules";
     rules.textContent = JSON.stringify({prefetch:[{where:{selector_matches:["a[href=\"/\"]","a[href=\"/aboutme\"]","a[href=\"/blog\"]","a[href=\"/gallery\"]","a[href=\"/get-in-touch\"]","a[href=\"/askme\"]"].join(",")},eagerness:"moderate"}]});

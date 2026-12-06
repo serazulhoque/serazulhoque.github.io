@@ -88,3 +88,15 @@ test("motion is progressively enhanced and native navigation remains available",
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /published-article-title::after/);
 });
+
+test("public content uses short-lived session caches and gallery loads in bounded batches", async () => {
+  const blog=await source("src/App.tsx");
+  const gallery=await source("src/gallery.tsx");
+  const cache=await source("src/public-performance.ts");
+  assert.match(blog,/readPublicSession<PublishedArticle\[\]>/);
+  assert.match(blog,/writePublicSession\(cacheKey,fresh\)/);
+  assert.match(gallery,/offset\+=6/);
+  assert.match(gallery,/resolved\.get\(item\.media_id\)/);
+  assert.match(cache,/sessionStorage/);
+  assert.match(cache,/60_000/);
+});
