@@ -529,7 +529,6 @@ function AboutContent({items,entriesLoaded,labels,labelsLoaded,layout,copy,home=
   const Heading=home?"h1":"h2";
   return <>
       <section className="about-section ai-about wrap section-space" id="about" tabIndex={-1}>
-        <div className="section-label"><span>{t("about_label","01 / A LITTLE CONTEXT")}</span><span className="small-line" /></div>
         <div className="about-main">
           <AboutNeuralNetwork />
           <Heading style={styleFor(layout,"about","title")}><span data-edit-key="about_line_one">{copy?.about_line_one}</span><br /><em data-edit-key="about_line_two">{copy?.about_line_two}</em></Heading>
