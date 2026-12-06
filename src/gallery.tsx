@@ -59,7 +59,7 @@ export default function Gallery(){
         <div className="gallery-grid">{items.map(item=>
           <button type="button" key={item.id} className="gallery-tile" onClick={()=>setActive(item)}
             aria-label={"View "+(item.title||item.alt||"gallery photo")}>
-            <img src={item.url} alt={item.alt||item.title||"Gallery photo"} loading="lazy"/>
+            <img src={item.url} alt={item.alt||item.title||"Gallery photo"} loading="lazy" decoding="async"/>
             {(item.title||item.caption)&&<span className="gallery-tile-caption"><strong>{item.title}</strong>{item.caption&&<small>{item.caption}</small>}</span>}
           </button>
         )}</div>}

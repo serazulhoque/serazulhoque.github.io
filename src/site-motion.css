@@ -1,15 +1,15 @@
 /* Progressive enhancement: elements stay readable when JS is unavailable. */
 .site-motion-item{
   opacity:0;
-  transform:translate3d(0,14px,0);
-  transition:opacity .5s ease,transform .5s cubic-bezier(.2,.7,.2,1);
+  transform:translate3d(0,18px,0);
+  transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);
 }
 .site-motion-item.site-motion-visible{opacity:1;transform:none}
 .journey-entry.site-motion-item{transition-duration:.48s}
-.journey-steps{border-left-color:transparent!important}
-.journey-steps::before{
+.journey-steps:has(.site-motion-item){border-left-color:transparent!important}
+.journey-steps:has(.site-motion-item)::before{
   content:"";position:absolute;left:0;top:0;bottom:0;width:1px;
-  background:var(--line);transform:scaleY(0);transform-origin:top;
+  background:var(--accent,var(--line));transform:scaleY(0);transform-origin:top;
   transition:transform 1.1s cubic-bezier(.22,.75,.3,1);
 }
 .journey-steps:has(.journey-entry.site-motion-visible)::before{transform:scaleY(1)}
@@ -48,4 +48,33 @@
   .button,.post-share,.gallery-tile,.published-article-title,.journey-step,
   .profile-photo-button,.gallery-tile img{transition:none!important}
   .button:active,.gallery-tile:active,.journey-step:active{transform:none!important}
+}
+
+/* Native same-origin page transitions: no JS routing or artificial delays. */
+@view-transition { navigation: auto; }
+#main{view-transition-name:portfolio-content}
+.site-header{view-transition-name:portfolio-header}
+::view-transition-old(root),::view-transition-new(root),::view-transition-old(portfolio-header),::view-transition-new(portfolio-header){animation:none}
+::view-transition-group(portfolio-header){animation:none;z-index:2}
+::view-transition-old(portfolio-header){opacity:0}
+::view-transition-new(portfolio-header){opacity:1}
+::view-transition-old(portfolio-content){animation:portfolio-page-out .12s ease-out both}
+::view-transition-new(portfolio-content){animation:portfolio-page-in .25s cubic-bezier(.2,.7,.2,1) both}
+@keyframes portfolio-page-in{from{opacity:.65;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes portfolio-page-out{to{opacity:0}}
+/* Blog list: animate inner text rather than moving the row or changing layout. */
+.published-article-title{position:relative}
+.published-article-title::after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--accent,var(--lime));transform:scaleX(0);transform-origin:left;transition:transform .3s ease;pointer-events:none}
+.published-article-title>span{transition:transform .3s ease}
+.published-article-title:focus-visible::after,.published-article-title:active::after{transform:scaleX(1)}
+@media(hover:hover) and (pointer:fine){
+  .published-article-title:hover{transform:none}
+  .published-article-title:hover::after{transform:scaleX(1)}
+  .published-article-title:hover>span:first-child{transform:translateX(6px)}
+  .published-article-title:hover>span:last-child{transform:translate(3px,-3px)}
+}
+@media(prefers-reduced-motion:reduce){
+  @view-transition{navigation:none}
+  .published-article-title::after,.published-article-title>span{transition:none!important}
+  .published-article-title:hover>span{transform:none!important}
 }

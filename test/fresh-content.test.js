@@ -77,3 +77,14 @@ test("home blog follows education and precedes experience without duplication", 
   assert.ok(education >= 0 && education < blog && blog < experience);
   assert.equal((app.match(/data-custom-section="blog"/g) || []).length, 1);
 });
+
+test("motion is progressively enhanced and native navigation remains available", async () => {
+  const motion = await source("src/site-motion.tsx");
+  const css = await source("src/site-motion.css");
+  assert.match(motion, /IntersectionObserver/);
+  assert.match(motion, /connection\?\.saveData/);
+  assert.match(motion, /speculationrules/);
+  assert.match(css, /@view-transition\s*\{\s*navigation: auto/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /published-article-title::after/);
+});

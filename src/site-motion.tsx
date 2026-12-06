@@ -8,10 +8,10 @@ export default function SiteMotion() {
   useEffect(() => {
     const reduced = safeMatchMedia("(prefers-reduced-motion: reduce)");
     const selector = [
-      ".about-main", ".about-columns p", ".journey-intro",
+      ".about-main > :is(h1,h2)", ".about-columns p", ".journey-intro",
       ".journey-entry", ".extra-story", ".published-article-title",
-      ".gallery-tile", ".contact-section", ".closing-section",
-      ".visitor-wall", ".published-articles-intro",
+      ".gallery-tile", ".closing-section",
+      ".published-articles > h2", ".published-articles-intro", ".gallery-page > h1", ".contact-section > h2",
     ].join(",");
     let intersection: IntersectionObserver | null = null;
     let mutation: MutationObserver | null = null;
@@ -33,9 +33,9 @@ export default function SiteMotion() {
         // Already visible content must never disappear on hydration.
         const bounds = el.getBoundingClientRect();
         const visible = bounds.top < window.innerHeight && bounds.bottom > 0;
-        el.classList.add("site-motion-item");
         if (visible) el.classList.add("site-motion-visible");
-        else intersection?.observe(el);
+        el.classList.add("site-motion-item");
+        if (!visible) intersection?.observe(el);
       });
     };
 
@@ -66,6 +66,18 @@ export default function SiteMotion() {
       stopMedia();
       clear();
     };
+  }, []);
+  useEffect(() => {
+    // Let supporting browsers prefetch only public navigation destinations on intent.
+    // Native navigation, history, canonical URLs and fresh data checks remain intact.
+    const connection = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection;
+    if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType || "")) return;
+    if (!HTMLScriptElement.supports?.("speculationrules")) return;
+    const rules = document.createElement("script");
+    rules.type = "speculationrules";
+    rules.textContent = JSON.stringify({prefetch:[{where:{selector_matches:["a[href=\"/\"]","a[href=\"/aboutme\"]","a[href=\"/blog\"]","a[href=\"/gallery\"]","a[href=\"/get-in-touch\"]","a[href=\"/askme\"]"].join(",")},eagerness:"moderate"}]});
+    document.head.appendChild(rules);
+    return () => rules.remove();
   }, []);
   return null;
 }
