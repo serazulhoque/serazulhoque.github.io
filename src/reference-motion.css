@@ -162,12 +162,14 @@
 }
 
 /* Quiet, custom-designed signature beneath the site footer. */
+.site-footer:has(+ .designer-signature){padding-bottom:10px}
+@media(max-width:600px){.site-footer:has(+ .designer-signature){padding-bottom:8px;row-gap:14px}}
 .designer-signature{
   display:flex;
   align-items:center;
   justify-content:center;
   gap:clamp(8px,2vw,19px);
-  padding:13px 0 34px;
+  padding:4px 0 34px;
   color:var(--ink);
 }
 .designer-signature-line{
