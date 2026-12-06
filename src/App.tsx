@@ -196,10 +196,6 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
   }
   async function sharePost(article:PublishedArticle){
     const url=window.location.origin+postUrl(article);
-    if(navigator.share){
-      try{await navigator.share({title:article.title,text:article.title,url});return;}
-      catch(error){if((error as Error)?.name==="AbortError")return;}
-    }
     try{await navigator.clipboard.writeText(url);setShareNotice("Link copied!");}
     catch{setShareNotice(url);}
   }
@@ -393,7 +389,7 @@ function Home() {
       {layout.publications_home&&<div data-custom-section="publications" style={{order:sectionOrder(layout,"publications")}}><ContentStories items={items} section="publications" layout={layout} page="home" /></div>}
       <div data-custom-section="contact" style={{order:sectionOrder(layout,"contact")}}><ContactSection labels={labels} labelsLoaded={labelsLoaded} layout={layout} pageCopy={pageCopy} />
       <ContentStories items={items} section="contact" layout={layout} /></div>
-      <div data-custom-section="closing" style={{order:sectionOrder(layout,"closing")}}><section className="closing-section wrap"><div className="closing-star" aria-hidden="true">✳</div><p className="eyebrow" data-edit-key="closing_label">{t("closing_label","STILL EARLY. ALREADY CURIOUS.")}</p><h2 data-edit-key="closing_heading_one" style={styleFor(layout,"closing","title")}>{t("closing_heading_one","Good software begins")}<br /><em data-edit-key="closing_heading_two">{t("closing_heading_two","with a human question.")}</em></h2><p data-edit-key="closing_paragraph_one" style={styleFor(layout,"closing","body")}>{t("closing_paragraph_one","Mine is how to help more people be understood.")}<br /><span data-edit-key="closing_paragraph_two">{t("closing_paragraph_two","This portfolio is a starting point for that journey.")}</span></p><button className="button button-dark" onClick={() => copy(new URL("./", window.location.href).href, "Portfolio link copied.")}>Share this portfolio <Arrow diagonal /></button></section></div>
+      <div data-custom-section="closing" style={{order:sectionOrder(layout,"closing")}}><section className="closing-section wrap"><div className="closing-star" aria-hidden="true">✳</div><p className="eyebrow" data-edit-key="closing_label">{t("closing_label","STILL EARLY. ALREADY CURIOUS.")}</p><h2 data-edit-key="closing_heading_one" style={styleFor(layout,"closing","title")}>{textValue(labels,"closing_heading_one","A journey of a thousand miles")}<br /><em data-edit-key="closing_heading_two">{textValue(labels,"closing_heading_two","begins with a single step.")}</em></h2><p data-edit-key="closing_paragraph_one" style={styleFor(layout,"closing","body")}>{textValue(labels,"closing_paragraph_one","")&&<>{textValue(labels,"closing_paragraph_one","")}<br /></>}<span data-edit-key="closing_paragraph_two">{textValue(labels,"closing_paragraph_two","this is just the starting point.")}</span></p><button className="button button-dark" onClick={() => copy(new URL("./", window.location.href).href, "Portfolio link copied.")}>Share this portfolio <Arrow diagonal /></button></section></div>
       </div>
     </main>
     <SiteFooter home />
