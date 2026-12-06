@@ -218,11 +218,12 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       .published-article-title:hover,.published-article-title:focus-visible{color:var(--accent)}
       .published-article-title strong{font-family:var(--font-display);font-size:clamp(21px,2.8vw,30px);font-weight:600;overflow-wrap:anywhere}
       .published-article-title small{display:block;font-family:var(--font-label);color:var(--muted);font-size:12px;margin-top:7px}
-      .published-article{min-width:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
-      .published-article-heading{padding:24px clamp(18px,4vw,32px)}
+      .published-reader{min-width:0;max-width:760px}
+      .published-article{min-width:0;padding:clamp(22px,3.5vw,32px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+      .published-article-heading{padding:0 0 clamp(18px,3vw,24px)}
       .published-article-heading h3{font-family:var(--font-display);font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
       .published-article-heading time{display:block;font-family:var(--font-label);font-size:12px;color:var(--muted);margin-top:10px}
-      .published-article-body{padding:24px clamp(18px,4vw,32px);background:#fffdf6;color:#20251e;font:400 17px/1.65 var(--font-blog-body);overflow-wrap:anywhere;white-space:pre-wrap}
+      .published-article-body{padding:0;background:transparent;color:var(--ink);font:400 17px/1.65 var(--font-blog-body);overflow-wrap:anywhere;white-space:pre-wrap}
       .published-article-body p,.published-article-body div{margin:0 0 12px}
       .published-article-body>:last-child{margin-bottom:0}
       .published-article-body ul{list-style:disc;padding-left:1.5em}
@@ -233,13 +234,13 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       .published-article-body h3{font-size:1.25em;font-weight:600;margin:16px 0 10px}
       .published-article-body blockquote{border-left:3px solid #a6be79;padding-left:16px;margin:16px 0}
       .published-articles-status{padding:20px 0;color:var(--muted);line-height:1.55}
-      .published-reader-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 18px}
-      .published-reader-navigation{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px}
+      .published-reader-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 20px}
+      .published-reader-navigation{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:20px}
       .published-reader-navigation button:disabled{opacity:.4;cursor:default}
       .published-reader-hint{font-family:var(--font-label);font-size:12px;color:var(--muted)}
       .post-share{border:1px solid var(--line);border-radius:999px;background:transparent;color:inherit;font:600 12px var(--font-label);padding:7px 14px;cursor:pointer}
       .post-share:hover{background:var(--lime);color:#202b26}
-      .post-share-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0 0}
+      .post-share-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:24px 0 0}
       .post-share-status{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
     `}</style>
     <div className="section-label"><span>{textValue(labels,"publications_label","03 / NOTES ALONG THE WAY")}</span><span className="small-line" /></div>
@@ -256,7 +257,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
         </a>)}
       </div>}
       {!standalone&&!loading&&<p className="published-all-link"><a href="/blog">See all blog posts →</a></p>}
-      {!loading && !error && current && <div>
+      {!loading && !error && current && <div className="published-reader">
         <div className="published-reader-controls">
           <button type="button" className="button button-dark" onClick={backToPosts}>← All posts</button>
           <span className="published-reader-hint">Post {selected! + 1} of {articles.length}</span>
@@ -276,7 +277,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
             {displayDate(current.published_at) && <time>{displayDate(current.published_at)}</time>}
           </header>
           <ArticleDocument content={current.document} layout={layout} articleId={current.id} />
-          <div className="post-share-row" style={{padding:"0 clamp(18px,4vw,32px) 20px"}}>
+          <div className="post-share-row">
             <button type="button" className="post-share" onClick={()=>void sharePost(current)} aria-label={"Share post: "+current.title}>↗ Share</button>
             {shareNotice&&<span className="post-share-status" role="status">{shareNotice}</span>}
           </div>

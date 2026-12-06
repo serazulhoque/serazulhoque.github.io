@@ -40,3 +40,14 @@ test("desktop About Me introduction is one readable column", async () => {
   assert.ok(css.includes(".about-columns{column-count:1;max-width:760px"));
   assert.ok(!css.includes(".about-columns{column-count:2"));
 });
+
+test("blog posts flow directly on the page without a card box or separate background", async () => {
+  const app = await source("src/App.tsx");
+  const theme = await source("src/theme.css");
+  assert.ok(app.includes(".published-reader{min-width:0;max-width:760px}"));
+  assert.ok(app.includes(".published-article-body{padding:0;background:transparent;color:var(--ink);font:400 17px/1.65 var(--font-blog-body)"));
+  assert.ok(!app.includes("border-radius:14px"));
+  assert.ok(!app.includes("background:#fffdf6"));
+  assert.ok(!theme.includes("background:var(--surface,#1b271f)"));
+  assert.ok(!theme.includes("background:var(--raised,#28382c)"));
+});

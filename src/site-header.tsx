@@ -4,43 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import "./profile-photo-viewer.css";
 import { getProfilePhoto } from "./profile-photo";
 
-function MenuIcon({ close = false }: { close?: boolean }) {
-  return <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d={close ? "M8 8 20 20M20 8 8 20" : "M5 8h18M5 14h18M5 20h18"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>;
-}
-
-function ThemeToggle({ dark, ready, onToggle, inMenu = false, fade = 0 }: { dark: boolean; ready: boolean; onToggle: () => void; inMenu?: boolean; fade?: number }) {
-  const label = dark ? "Switch to light mode" : "Switch to dark mode";
-  const hidden = !inMenu && fade >= 1;
-  return <button type="button" className={`theme-toggle${inMenu ? " theme-toggle-menu" : ""}`} style={!inMenu ? { opacity: ready ? 1 - fade : .65, pointerEvents: hidden ? "none" : undefined } : undefined} inert={hidden} aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined} onClick={onToggle} disabled={!ready} aria-label={label} title={label}>
-    <svg className="theme-symbol theme-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.7 13.2A8.8 8.8 0 0 1 10.8 3.3a8.8 8.8 0 1 0 9.9 9.9Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" /></svg>
-    <svg className="theme-symbol theme-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.6" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-  </button>;
-}
-
-function MenuSymbol({ name }: { name: "about" | "contact" | "publication" | "explore" | "home" }) {
-  const paths = {
-    about: <><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></>,
-    contact: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m4 7 8 6 8-6" /></>,
-    publication: <><path d="M12 6c-3.4-2-6.3-2-9-1v14c3-.9 6-.8 9 1 3-1.8 6-1.9 9-1V5c-2.7-1-5.6-1-9 1Z" /><path d="M12 6v14" /></>,
-    explore: <><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2.5 4.5-4.5 2.5 2.5-4.5 4.5-2.5Z" /></>,
-    home: <><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z" /><path d="M9 21v-8h6v8" /></>
-  };
-  return <svg className="menu-symbol" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
+function CloseIcon() {
+  return <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M8 8 20 20M20 8 8 20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>;
 }
 
 export default function SiteHeader() {
-  const dialog = useRef<HTMLDialogElement>(null);
   const photoDialog = useRef<HTMLDialogElement>(null);
   const photoButton = useRef<HTMLButtonElement>(null);
   const photoOverflow = useRef("");
   const [viewedPhoto, setViewedPhoto] = useState("");
   const [photoError, setPhotoError] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const previousOverflow = useRef("");
-  const [closing, setClosing] = useState(false);
   const [dark, setDark] = useState(false);
   const [ready, setReady] = useState(false);
-  const [themeFade, setThemeFade] = useState(0);
   const [islandState, setIslandState] = useState<"top" | "compact" | "rebound">("top");
   const [islandScrolling, setIslandScrolling] = useState(false);
   const [islandExpanded, setIslandExpanded] = useState(false);
@@ -69,18 +44,9 @@ export default function SiteHeader() {
   }, []);
 
   const isAboutPage = typeof window !== "undefined" && ["/aboutme","/aboutme/"].includes(window.location.pathname);
-  const isGalleryPage = typeof window !== "undefined" && ["/gallery","/gallery/"].includes(window.location.pathname);
-  const isBlogPage = typeof window !== "undefined" && /^\/blog(?:\/|$)/.test(window.location.pathname);
 
   function openPhoto() {
     if (!profilePhoto || !photoDialog.current || photoDialog.current.open) return;
-    // Close the mobile menu first so only one modal owns focus and scrolling.
-    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-    if (dialog.current?.open) {
-      dialog.current.close();
-      document.body.style.overflow = previousOverflow.current;
-      setClosing(false);
-    }
     photoOverflow.current = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     setPhotoError(false);
@@ -99,22 +65,8 @@ export default function SiteHeader() {
     return () => { if (viewer?.open) document.body.style.overflow = photoOverflow.current; };
   }, []);
 
-  // On mobile, returning with the browser Back button can restore a page
-  // from memory with an old modal and body scroll lock. Always clean both.
-  useEffect(() => {
-    const restore = () => {
-      if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-      if (dialog.current?.open) dialog.current.close();
-      if (photoDialog.current?.open) photoDialog.current.close();
-      document.body.style.overflow = "";
-      setClosing(false);
-    };
-    window.addEventListener("pageshow", restore);
-    return () => window.removeEventListener("pageshow", restore);
-  }, []);
-
-  const brand = (inMenu = false) => <>
-    <button type="button" ref={inMenu ? undefined : photoButton}
+  const brand = () => <>
+    <button type="button" ref={photoButton}
       className="brand-mark brand-avatar profile-photo-button" onClick={openPhoto}
       disabled={!profilePhoto} aria-label="View Serazul Hoque’s profile picture"
       aria-haspopup="dialog" aria-controls="profile-photo-viewer">
@@ -129,12 +81,19 @@ export default function SiteHeader() {
 
   useEffect(() => {
     const syncPath = () => setPathname(window.location.pathname || "/");
+    // On mobile, returning with the browser Back button can restore a page
+    // from memory with an open photo modal and body scroll lock. Always clean it.
+    const onPageShow = () => {
+      syncPath();
+      if (photoDialog.current?.open) photoDialog.current.close();
+      document.body.style.overflow = "";
+    };
     syncPath();
     window.addEventListener("popstate", syncPath);
-    window.addEventListener("pageshow", syncPath);
+    window.addEventListener("pageshow", onPageShow);
     return () => {
       window.removeEventListener("popstate", syncPath);
-      window.removeEventListener("pageshow", syncPath);
+      window.removeEventListener("pageshow", onPageShow);
     };
   }, []);
 
@@ -165,7 +124,6 @@ export default function SiteHeader() {
       const progress = maxScroll > 20 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
       islandRef.current?.style.setProperty("--island-progress", progress.toFixed(3));
       setShowTopAction(y > 120);
-      setThemeFade(Math.min(1, Math.max(0, y / 160)));
       if (fromScroll && Math.abs(dy) > 8) setIslandExpanded(false);
       if (y <= 16) setIslandState("top");
       else if (!fromScroll || dy > 3) setIslandState("compact");
@@ -206,52 +164,6 @@ export default function SiteHeader() {
     try { window.localStorage.setItem("serazul-theme", next); } catch { /* Use the chosen theme for this visit. */ }
   }
 
-  function openMenu() {
-    if (!dialog.current || dialog.current.open) return;
-    previousOverflow.current = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    setClosing(false);
-    dialog.current.showModal();
-  }
-
-  function closeMenu() {
-    if (!dialog.current?.open || timer.current) return;
-    setClosing(true);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    timer.current = setTimeout(() => {
-      dialog.current?.close();
-      document.body.style.overflow = previousOverflow.current;
-      setClosing(false);
-      timer.current = null;
-    }, reduced ? 0 : 300);
-  }
-
-  useEffect(() => {
-    // A mobile browser can restore this page from its back/forward cache
-    // with an old modal dialog and body scroll lock still active.
-    function restore(event: PageTransitionEvent) {
-      if (!event.persisted) return;
-      if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-      if (dialog.current?.open) dialog.current.close();
-      if (photoDialog.current?.open) photoDialog.current.close();
-      document.body.style.overflow = previousOverflow.current;
-      setClosing(false);
-    }
-    window.addEventListener("pageshow", restore);
-    return () => window.removeEventListener("pageshow", restore);
-  }, []);
-
-  useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1001px)");
-    const resize = () => { if (desktop.matches && dialog.current?.open) closeMenu(); };
-    desktop.addEventListener("change", resize);
-    return () => {
-      desktop.removeEventListener("change", resize);
-      if (timer.current) clearTimeout(timer.current);
-      if (dialog.current?.open) document.body.style.overflow = previousOverflow.current;
-    };
-  }, []);
-
   function follow(event: React.MouseEvent<HTMLAnchorElement>) {
     // Preserve normal browser behavior for new tabs and modified clicks.
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey ||
@@ -261,33 +173,19 @@ export default function SiteHeader() {
 
     const current = new URL(window.location.href);
     const samePage = destination.pathname === current.pathname && destination.search === current.search;
-    const menuOpen = Boolean(dialog.current?.open);
-    // Desktop cross-page links work as native links; modal links must close
-    // the dialog *before* changing pages or scrolling.
-    if (!menuOpen && !samePage) return;
+    if (!samePage) return;
     event.preventDefault();
 
-    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-    if (menuOpen) {
-      dialog.current?.close();
-      document.body.style.overflow = previousOverflow.current;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior = reduced ? "instant" : "smooth";
+    const nextUrl = destination.pathname + destination.search + destination.hash;
+    if (destination.href !== current.href) window.history.pushState(null, "", nextUrl);
+    if (destination.hash) {
+      const target = document.getElementById(decodeURIComponent(destination.hash.slice(1)));
+      target?.scrollIntoView({ behavior, block: "start" });
+    } else {
+      window.scrollTo({ top: 0, behavior });
     }
-    setClosing(false);
-
-    if (samePage) {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const behavior = reduced ? "instant" : "smooth";
-      const nextUrl = destination.pathname + destination.search + destination.hash;
-      if (destination.href !== current.href) window.history.pushState(null, "", nextUrl);
-      if (destination.hash) {
-        const target = document.getElementById(decodeURIComponent(destination.hash.slice(1)));
-        target?.scrollIntoView({ behavior, block: "start" });
-      } else {
-        window.scrollTo({ top: 0, behavior });
-      }
-      return;
-    }
-    window.location.assign(destination.href);
   }
 
   return <>
@@ -296,7 +194,6 @@ export default function SiteHeader() {
         ref={islandRef}
         className={`wordmark site-island${islandState === "compact" ? " is-compact" : islandState === "rebound" ? " is-rebound" : ""}${islandScrolling ? " is-scrolling" : ""}${islandExpanded ? " is-expanded" : ""}`}
         onClick={event => {
-          if (window.innerWidth > 1000) return;
           const target = event.target as HTMLElement;
           if (target.closest("a, button")) return;
           setIslandExpanded(v => !v);
@@ -352,6 +249,8 @@ export default function SiteHeader() {
                   type="button"
                   className="island-chip-btn"
                   disabled={!ready}
+                  aria-pressed={dark}
+                  title={dark ? "Switch to light mode" : "Switch to dark mode"}
                   onClick={toggleTheme}
                 >
                   {dark ? "Light" : "Dark"}
@@ -393,26 +292,8 @@ export default function SiteHeader() {
       </div>
       <div className="header-actions"><nav className="desktop-nav" aria-label="Main navigation">
         <a href="/" onClick={follow}>Home</a><a href="/aboutme">About me</a><a href="/get-in-touch" onClick={follow}>Get in touch</a><a href="/blog">Blog</a><a href="/gallery">Gallery</a>
-      </nav><ThemeToggle dark={dark} ready={ready} onToggle={toggleTheme} fade={themeFade} /></div>
-      <button className="menu-orb" onClick={openMenu} disabled={!ready} aria-haspopup="dialog" aria-controls="portfolio-menu" aria-label="Open menu"><MenuIcon /></button>
+      </nav></div>
     </header>
-    <dialog ref={dialog} id="portfolio-menu" className={`menu-dialog${closing ? " is-closing" : ""}`} aria-labelledby="menu-title" onCancel={e => { e.preventDefault(); closeMenu(); }}>
-      <div className="menu-panel">
-        <div className="wordmark menu-wordmark">{brand(true)}</div>
-        <button className="menu-orb menu-close" onClick={() => closeMenu()} aria-label="Close menu" autoFocus><MenuIcon close /></button>
-        <ThemeToggle dark={dark} ready={ready} onToggle={toggleTheme} inMenu />
-        <h2 id="menu-title" className="sr-only">Explore Serazul’s portfolio</h2>
-        <nav className="menu-links" aria-label="Portfolio navigation">
-          <a onClick={follow} href="/aboutme"><span className="menu-item-label">About me</span><MenuSymbol name="about" /></a>
-          <a href="/get-in-touch" onClick={follow}><span className="menu-item-label">Get in touch</span><MenuSymbol name="contact" /></a>
-          <a href="/blog" onClick={follow}><span className="menu-item-label">Blog</span><MenuSymbol name="publication" /></a>
-          <a onClick={follow} href="/gallery"><span className="menu-item-label">Gallery</span><MenuSymbol name="explore" /></a>
-          <a href="/" onClick={follow}><span className="menu-item-label">HOME</span><MenuSymbol name="home" /></a>
-          <span className="menu-note">Engineering Student with a purpose.</span>
-        </nav>
-        <span className="menu-watermark" aria-hidden="true">sh.</span>
-      </div>
-    </dialog>
     <dialog ref={photoDialog} id="profile-photo-viewer" className="profile-photo-viewer"
       aria-labelledby="profile-photo-title" onClose={finishPhotoClose}
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
@@ -420,7 +301,7 @@ export default function SiteHeader() {
         <h2 id="profile-photo-title">Serazul Hoque <span>Profile picture</span></h2>
         <button type="button" className="profile-photo-close" autoFocus
           aria-label="Close profile picture" onClick={() => photoDialog.current?.close()}>
-          <MenuIcon close />
+          <CloseIcon />
         </button>
       </div>
       {viewedPhoto && !photoError && <img className="profile-photo-full" src={viewedPhoto}
@@ -430,4 +311,3 @@ export default function SiteHeader() {
     </dialog>
   </>;
 }
-

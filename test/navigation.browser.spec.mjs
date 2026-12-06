@@ -12,8 +12,20 @@ for (const [mode, width, height] of [
   test(mode + ": navigate through all clean portfolio URLs", async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
+    await expect(page.locator(".menu-orb")).toHaveCount(0);
+    await expect(page.locator("#portfolio-menu")).toHaveCount(0);
+    await expect(page.locator(".theme-toggle")).toHaveCount(0);
+
     const nav = page.locator(".desktop-nav");
+    const island = page.locator(".site-island");
     await expect(nav).toBeVisible();
+    await expect(island).toBeVisible();
+
+    const islandBox = await island.boundingBox();
+    const navBox = await nav.boundingBox();
+    expect(islandBox).not.toBeNull();
+    expect(navBox).not.toBeNull();
+    expect(islandBox.x + islandBox.width).toBeLessThan(navBox.x);
 
     for (const destination of ["/aboutme", "/blog", "/gallery", "/get-in-touch"]) {
       await nav.locator('a[href="' + destination + '"]').click();
@@ -25,6 +37,22 @@ for (const [mode, width, height] of [
     await nav.locator('a[href="/"]').click();
     await expect(page).toHaveURL(/\/$/);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(10);
+
+    // Dynamic Island works on desktop too, including theme switching and Ask Me.
+    const toggle = island.locator(".island-toggle");
+    await toggle.click();
+    await expect(island).toHaveClass(/is-expanded/);
+    const drawer = page.locator("#site-island-drawer");
+    await expect(drawer).toBeVisible();
+    for (const href of ["/", "/aboutme", "/blog", "/gallery", "/get-in-touch", "/askme"]) {
+      await expect(drawer.locator('a[href="' + href + '"]')).toBeVisible();
+    }
+
+    const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme);
+    const expectedNext = initialTheme === "dark" ? "light" : "dark";
+    await drawer.locator(".island-utility-actions button", { hasText: /^(Light|Dark)$/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", expectedNext);
+    await expect.poll(() => page.evaluate(() => window.localStorage.getItem("serazul-theme"))).toBe(expectedNext);
   });
 }
 
@@ -33,31 +61,50 @@ for (const [mode, width, height] of [
   ["small phone", 320, 700],
   ["tablet", 768, 1024]
 ]) {
-  test(mode + ": mobile menu links open and close correctly", async ({ page }) => {
+  test(mode + ": Dynamic Island navigation and theme switching work without old menu", async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
-    const menu = page.locator("#portfolio-menu");
-    for (const route of ["/aboutme", "/blog", "/gallery", "/get-in-touch"]) {
-      await page.getByRole("button", { name: "Open menu" }).click();
-      await expect(menu).toHaveAttribute("open", "");
-      await menu.locator('a[href="' + route + '"]').click();
+    await expect(page.locator(".menu-orb")).toHaveCount(0);
+    await expect(page.locator("#portfolio-menu")).toHaveCount(0);
+    await expect(page.locator(".theme-toggle")).toHaveCount(0);
+
+    const island = page.locator(".site-island");
+    const toggle = island.locator(".island-toggle");
+    const drawer = page.locator("#site-island-drawer");
+    await expect(island).toBeVisible();
+
+    for (const route of ["/aboutme", "/blog", "/gallery", "/get-in-touch", "/askme"]) {
+      await toggle.click();
+      await expect(island).toHaveClass(/is-expanded/);
+      await drawer.locator('a[href="' + route + '"]').click();
       await expect(page).toHaveURL(new RegExp(route + "/?$"));
       await expect(page.locator("#main")).toBeVisible();
 
-      // Same-route taps must close the dialog without leaving an overlay.
-      await page.getByRole("button", { name: "Open menu" }).click();
-      await menu.locator('a[href="' + route + '"]').click();
-      await expect(menu).not.toHaveAttribute("open", "");
+      // Same-route taps must collapse the Dynamic Island drawer cleanly.
+      await toggle.click();
+      await expect(island).toHaveClass(/is-expanded/);
+      await drawer.locator('a[href="' + route + '"]').click();
+      await expect(island).not.toHaveClass(/is-expanded/);
 
-      await page.getByRole("button", { name: "Open menu" }).click();
-      await menu.locator('a[href="/"]').last().click();
+      await toggle.click();
+      await drawer.locator('a[href="/"]').click();
       await expect(page).toHaveURL(/\/$/);
-      await expect(menu).not.toHaveAttribute("open", "");
+      await expect(island).not.toHaveClass(/is-expanded/);
     }
-    await page.getByRole("button", { name: "Open menu" }).click();
-    await menu.locator('a[href="/"]').last().click();
-    await expect(menu).not.toHaveAttribute("open", "");
+
+    await toggle.click();
+    await drawer.locator('a[href="/"]').click();
+    await expect(island).not.toHaveClass(/is-expanded/);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(10);
+
+    // Light/dark mode toggle works from Dynamic Island and persists across reload.
+    await toggle.click();
+    const initialTheme = await page.evaluate(() => document.documentElement.dataset.theme);
+    const nextTheme = initialTheme === "dark" ? "light" : "dark";
+    await drawer.locator(".island-utility-actions button", { hasText: /^(Light|Dark)$/ }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", nextTheme);
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", nextTheme);
   });
 }
 
