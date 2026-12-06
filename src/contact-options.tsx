@@ -11,6 +11,8 @@ export default function ContactOptions() {
     ? settings.contact_email : "hello@serazulh.com";
   const formEndpoint = "https://formsubmit.co/ajax/" + encodeURIComponent(contactEmail);
   const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  useEffect(()=>{if(!copied)return;const timer=setTimeout(()=>setCopied(false),1800);return ()=>clearTimeout(timer);},[copied]);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
@@ -78,10 +80,12 @@ export default function ContactOptions() {
   }
 
   return <div className="contact-options">
+    <div className="contact-terminal-head"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg> INITIALIZE_CONNECTION</span><svg className="contact-signal" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="1.5"/><path d="M8 8a6 6 0 0 0 0 8m8-8a6 6 0 0 1 0 8M4 4a11 11 0 0 0 0 16m16-16a11 11 0 0 1 0 16"/></svg></div>
+    <div className="contact-email-row"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg><a href={"mailto:"+contactEmail}>{contactEmail}</a><button className="contact-copy" type="button" aria-label={copied?"Email copied":"Copy email address"} title={copied?"Copied":"Copy email"} onClick={async()=>{try{await navigator.clipboard.writeText(contactEmail);setCopied(true);}catch{setCopied(false);}}}>{copied?"✓":<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="7" y="7" width="13" height="13" rx="3"/><path d="M16 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/></svg>}</button></div>
     <div className="contact-option-row">
       <button type="button" className="button button-dark" aria-expanded={open}
         aria-controls="contact-mail-panel" onClick={() => {setOpen(current => !current);setFeedback("");}}>
-        SEND TO ME
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m3 10 18-7-7 18-4-8-7-3Zm7 3 11-10"/></svg><span>{open?"Close message form":"Send a message"}</span><span aria-hidden="true">↗</span>
       </button>
     </div>
     {open && <div className="contact-mail-panel" id="contact-mail-panel">
