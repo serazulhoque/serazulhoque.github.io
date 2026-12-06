@@ -151,6 +151,7 @@ export default function SiteHeader() {
       try { saved = window.localStorage.getItem("serazul-theme"); } catch { /* Theme still works when storage is unavailable. */ }
       const next = saved === "dark" || saved === "light" ? saved : media?.matches ? "dark" : "light";
       document.documentElement.dataset.theme = next;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#151e1a" : "#f7f6ef");
       setDark(next === "dark");
     }
     syncTheme();
@@ -164,6 +165,7 @@ export default function SiteHeader() {
   function toggleTheme() {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#151e1a" : "#f7f6ef");
     setDark(next === "dark");
     try { window.localStorage.setItem("serazul-theme", next); } catch { /* Use the chosen theme for this visit. */ }
   }
