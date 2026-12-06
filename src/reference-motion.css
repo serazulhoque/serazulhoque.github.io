@@ -423,7 +423,9 @@ html body .hero h1 [data-edit-key="hero_emphasis"]{font-size:inherit!important}
 /* Home leads with the same About Me content and retains the existing portrait. */
 .home-about-content .about-section{padding-top:clamp(30px,5vw,70px);padding-bottom:clamp(30px,5vw,65px)}
 .home-about-portrait{display:flex;justify-content:center;padding-bottom:clamp(32px,5vw,70px)}
-.home-about-portrait .hero-photo{width:min(100%,470px);height:440px;min-height:0;flex:0 1 470px}
+.home-about-portrait > figure{width:min(100%,470px);flex:0 1 470px;min-width:0}
+.home-about-portrait .hero-photo{width:100%;height:440px;min-height:0}
+:root[data-site-show-home-photo="false"] .home-about-portrait{display:none!important}
 @media(max-width:600px){
   .home-about-portrait .hero-photo{height:min(115vw,490px);min-height:300px}
 }
