@@ -20,7 +20,7 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
 }
 
 function HeroPhoto() {
-  const [photo,setPhoto]=useState<{url:string;alt:string}|null>(null);
+  const [photo,setPhoto]=useState<{url:string;alt:string;caption:string}|null>(null);
   useEffect(()=>{
     const controller=new AbortController();
     fetch("https://serazul-backend.vercel.app/api/public/homepage-photo",{
@@ -31,19 +31,19 @@ function HeroPhoto() {
     }).then(data=>{
       if(controller.signal.aborted)return;
       if(typeof data?.url==="string" && /^https:\/\//.test(data.url)){
-        setPhoto({url:data.url,alt:typeof data.alt==="string"?data.alt:"Portrait of Serazul Hoque"});
+        setPhoto({url:data.url,alt:typeof data.alt==="string"?data.alt:"Portrait of Serazul Hoque",caption:typeof data.caption==="string"?data.caption.trim():""});
       }
     }).catch(()=>{/* Show the neutral photo placeholder when no image is available. */});
     return ()=>controller.abort();
   },[]);
-  return <div className="hero-photo" data-reveal>
+  return <figure style={{margin:0,minWidth:0}}><div className="hero-photo" data-reveal>
     {photo
       ? <img src={photo.url} alt={photo.alt} decoding="async" fetchPriority="high" referrerPolicy="no-referrer" onError={()=>setPhoto(null)} />
       : <div className="hero-photo-placeholder" role="img" aria-label="A personal photo will appear here">
           <span className="hero-photo-placeholder-mark" aria-hidden="true">SH.</span>
           <span className="hero-photo-placeholder-note">A PERSONAL PORTRAIT</span>
         </div>}
-  </div>;
+  </div>{photo?.caption&&<figcaption style={{font:"italic 14px/1.5 Cardo, Georgia, serif",color:"var(--muted)",textAlign:"center",marginTop:6}}>{photo.caption}</figcaption>}</figure>;
 }
 
 // Public content needs no password, Supabase key or admin token.
