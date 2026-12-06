@@ -1,0 +1,33 @@
+/* AI-inspired decoration: no changes to navigation, photo or timelines. */
+.ai-about{--ai-accent:#53783c;--ai-line:#b6c8ae;--ai-glow:#8ab467}
+html[data-theme="dark"] .ai-about{--ai-accent:#b6e697;--ai-line:#45614c;--ai-glow:#a9de82}
+.ai-about .about-neural{position:relative;width:min(100%,560px);margin:0 0 16px;isolation:isolate;border-radius:16px;background:radial-gradient(ellipse at 50% 50%,#80ad6520,transparent 72%);overflow:hidden}
+.about-neural svg{display:block;width:100%;height:auto;max-height:172px}
+.about-neural-edges{fill:none;stroke:var(--ai-line);stroke-width:1}
+.about-neural-signals{fill:none;stroke:var(--ai-accent);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:4 96}
+.about-neural-signals path{animation:ai-flow 4s linear infinite}
+.about-neural-signals path:nth-child(2){animation-delay:-1.4s}
+.about-neural-signals path:nth-child(3){animation-delay:-2.7s}
+.about-neural-nodes{fill:var(--paper);stroke:var(--ai-accent);stroke-width:1.2}
+.about-neural-cores{fill:var(--ai-accent);animation:ai-pulse 3s ease-in-out infinite}
+.about-neural-labels{font:8px var(--font-label);fill:var(--muted);text-anchor:middle}
+.ai-about .about-main :is(h1,h2) em{color:var(--ai-accent)}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){.ai-about .about-main :is(h1,h2) em:not([style]){background:linear-gradient(100deg,var(--ai-accent),var(--muted),var(--ai-accent));background-size:220% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:ai-heading 10s ease infinite}}
+.about-ai-terminal{display:flex;align-items:center;gap:6px;margin-top:14px;color:var(--ai-accent);font:500 12px/1.5 var(--font-label)}
+.about-ai-terminal-words{display:grid;width:12ch}
+.about-ai-terminal-words>span{grid-area:1/1;white-space:nowrap;opacity:0;animation:ai-word 12s steps(12,end) infinite}
+.about-ai-terminal-words>span:nth-child(2){animation-delay:4s}
+.about-ai-terminal-words>span:nth-child(3){animation-delay:8s}
+.about-ai-cursor{animation:ai-pulse 1.3s steps(2,end) infinite}
+.about-ai-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.about-ai-tags{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 18px}
+.about-ai-tags span{border:1px solid var(--ai-line);color:var(--ai-accent);background:var(--paper);border-radius:99px;padding:5px 9px;font:400 10px/1.5 var(--font-label);transition:transform .2s,border-color .2s}
+@media(hover:hover){.about-ai-tags span:hover{transform:translateY(-2px);border-color:var(--ai-accent)}}
+@supports(animation-timeline:view()){.ai-about .about-columns p{animation:ai-paragraph linear both;animation-timeline:view();animation-range:entry 0% entry 25%}}
+@keyframes ai-paragraph{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes ai-flow{to{stroke-dashoffset:-100}}
+@keyframes ai-pulse{50%{opacity:.45}}
+@keyframes ai-heading{50%{background-position:100% 50%}}
+@keyframes ai-word{0%{opacity:1;clip-path:inset(0 100% 0 0)}12%,25%{opacity:1;clip-path:inset(0)}30%{opacity:1;clip-path:inset(0 100% 0 0)}31%,100%{opacity:0}}
+@media(max-width:600px){.ai-about .about-neural{margin-bottom:12px}.about-neural svg{max-height:140px}.about-ai-terminal{font-size:11px;margin-top:10px}.about-ai-tags{gap:5px}}
+@media(prefers-reduced-motion:reduce){.ai-about *{animation:none!important;transition:none!important}.ai-about .about-main :is(h1,h2) em:not([style]){color:var(--ai-accent);background:none}.about-ai-terminal-words>span:first-child{opacity:1;clip-path:none}.ai-about .about-columns p{opacity:1;transform:none}}
