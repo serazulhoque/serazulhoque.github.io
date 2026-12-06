@@ -8,7 +8,7 @@ export default function SiteMotion() {
   useEffect(() => {
     const reduced = safeMatchMedia("(prefers-reduced-motion: reduce)");
     const selector = [
-      ".about-main > :is(h1,h2)", ".about-columns p", ".journey-intro",
+      ".about-main :is(h1,h2)", ".about-columns p", ".journey-intro",
       ".journey-entry", ".extra-story", ".published-article-title",
       ".gallery-tile", ".closing-section",
       ".published-articles > h2", ".published-articles-intro", ".gallery-page > h1", ".contact-section > h2",
@@ -21,7 +21,7 @@ export default function SiteMotion() {
       intersection?.disconnect();
       intersection = null;
       document.querySelectorAll<HTMLElement>(".site-motion-item").forEach(el => {
-        el.classList.remove("site-motion-item", "site-motion-visible");
+        el.classList.remove("site-motion-item", "site-motion-visible", "site-motion-enter");
       });
     };
 
@@ -33,7 +33,11 @@ export default function SiteMotion() {
         // Already visible content must never disappear on hydration.
         const bounds = el.getBoundingClientRect();
         const visible = bounds.top < window.innerHeight && bounds.bottom > 0;
-        if (visible) { el.classList.add("site-motion-visible"); if (el.matches("h1,h2,.about-columns p")) el.classList.add("site-motion-enter"); }
+        if (visible) { el.classList.add("site-motion-visible"); if (el.matches("h1,h2,.about-columns p,.journey-entry,.published-article-title,.gallery-tile")) el.classList.add("site-motion-enter"); }
+        if (el.matches(".journey-entry,.published-article-title,.gallery-tile,.about-columns p")) {
+          const index = Array.prototype.indexOf.call(el.parentElement?.children ?? [], el);
+          el.style.setProperty("--motion-delay", `${Math.min(Math.max(index,0),3)*45}ms`);
+        }
         el.classList.add("site-motion-item");
         if (!visible) intersection?.observe(el);
       });
