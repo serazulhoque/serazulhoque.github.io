@@ -1,1 +1,107 @@
-{"pageCopy":{"id":1,"about_line_one":"Learning the craft.","about_line_two":"Keeping people in mind.","about_paragraph_one":"I’m pursuing software engineering because I want to turn ideas into things people can use. Right now, that means learning the foundations, asking questions, and connecting the small steps to a bigger goal.","about_paragraph_two":"I’m Serazul Hoque, from Myanmar. I am studying at Istanbul Sabahattin Zaim University, in Istanbul, Turkey. I’ve always been curious about technology and how things work. As I’m a Rohingya, for us a good internet connection is rarely something you can count on, so studying higher education in my own country was restricted. Being able to study it here is something I’m really grateful for.\n\nMy goal is to become an AI engineer. I like building things. I’m still at the beginning, but I’m excited to learn, meet new people, and see where this goes.","contact_heading":"Let’s Connect.","contact_paragraph":"Have a question, idea, or something you’d like to discuss with me? I’d love to get back to you...","version":10,"updated_at":"2026-11-12T23:38:16.967873+00:00","hero_line_one":"Engineering","hero_line_two":"Student","hero_phrase":"With A","hero_emphasis":"Purpose","hero_intro":"Hello 👋🏼\n\nI’m Serazul Hoque, from Myanmar. I am studying Software Engineering at Istanbul Sabahattin Zaim University, in Istanbul, Turkey. I’ve always been curious about technology and how things work. As I’m a Rohingya, for us a good internet connection is rarely something you can count on, so studying higher education in my own country was restricted. Being able to study it here is something I’m really grateful for.\n\nMy goal is to become an AI engineer. I like building things. I’m still at the beginning, but I’m excited to learn, meet new people, and see where this goes.\n\nYours,\nSerazul"},"labels":{"hero_eyebrow":"LEARNING. EXPLORING. BUILDING A DIRECTION.","intro_label":"A PERSONAL CORNER OF THE INTERNET","intro_second":"Purpose in the bigger picture.","exploring_heading_one":"Small steps.","exploring_heading_two":"A bigger direction.","exploring_intro":"The things I’m learning and the questions I want to keep exploring.","exploring_label":"02 / BUILDING THE FOUNDATIONS","contact_label":"04 / GET IN TOUCH","closing_label":"STILL EARLY. ALREADY CURIOUS.","closing_heading_one":"Good software begins","closing_heading_two":"with a human question.","closing_paragraph_two":"This portfolio is a starting point for that journey.","journey_label":"02 / THE PATH SO FAR","journey_eyebrow":"A JOURNEY STILL UNFOLDING","journey_heading_one":"Every step","journey_heading_two":"has a story.","journey_intro":"No perfect straight line. Just curiosity, choices, lessons, and a direction worth following.","about_label":"01 / A LITTLE CONTEXT","social_facebook":"https://www.facebook.com/iamserazulhoque","social_linkedin":"https://www.linkedin.com/in/iamserazulhoque","social_x":"https://www.x.com/Serazul_Hoque","social_instagram":"https://www.instagram.com/iamserazulhoque","publications_intro":"Thoughts, discoveries, and things I’m learning.","publications_label":"03 / NOTES ALONG THE WAY","footer_note":"© 2026","footer_tagline":"TECH ENTHUSIAST. STUDENT.","publications_heading":"Thoughts","blog_title":"Posts","closing_paragraph_one":"","intro_first":"Curiosity by default."},"items":[{"id":"2d7681ba-ed75-4890-9397-9f694d2a3dc5","section":"about","kind":"timeline","title":"BS, Software Engineering","subtitle":"Turning curiosity into a craft","body":"I chose software engineering as the place to turn ideas into working tools. My focus is not just learning how to code, but understanding how to solve problems thoughtfully.","date_label":"Istanbul Sabahattin Zaim University","sort_order":20},{"id":"fb442a67-100e-408f-bbcf-90c8b0270800","section":"about","kind":"timeline","title":"BA, English Literature","subtitle":"","body":"I studied Bachelor of Arts in English Literature in Sittwe University. That helped me build strong foundation in English Literature and Communications.","date_label":"Sittwe University","sort_order":100}],"layout":{"styles":{"field:hero_phrase":{"titleSize":34,"titleColor":"#21332c"},"field:hero_emphasis":{"titleSize":34,"titleColor":"#21332c"},"field:hero_line_one":{"titleSize":34,"titleColor":"#21332c"},"field:hero_line_two":{"titleSize":34,"titleColor":"#21332c"}},"blog_page":true,"home_blog":true,"content_pages":{},"home_sections":["explorations","home_stories","blog","contact","publications","visitor_wall","closing"],"home_blog_limit":3,"publications_home":true,"publications_page":true}}
+{
+  "pageCopy": {
+    "id": 1,
+    "about_line_one": "Learning the craft.",
+    "about_line_two": "Keeping people in mind.",
+    "about_paragraph_one": "I’m pursuing software engineering because I want to turn ideas into things people can use. Right now, that means learning the foundations, asking questions, and connecting the small steps to a bigger goal.",
+    "about_paragraph_two": "I’m Serazul Hoque, from Myanmar. I am studying at Istanbul Sabahattin Zaim University, in Istanbul, Turkey. I’ve always been curious about technology and how things work. As I’m a Rohingya, for us a good internet connection is rarely something you can count on, so studying higher education in my own country was restricted. Being able to study it here is something I’m really grateful for.\n\nMy goal is to become an AI engineer. I like building things. I’m still at the beginning, but I’m excited to learn, meet new people, and see where this goes.",
+    "contact_heading": "Let’s Connect.",
+    "contact_paragraph": "Have a question, idea, or something you’d like to discuss with me? I’d love to get back to you...",
+    "version": 10,
+    "updated_at": "2026-11-12T23:38:16.967873+00:00",
+    "hero_line_one": "Engineering",
+    "hero_line_two": "Student",
+    "hero_phrase": "With A",
+    "hero_emphasis": "Purpose",
+    "hero_intro": "Hello 👋🏼\n\nI’m Serazul Hoque, from Myanmar. I am studying Software Engineering at Istanbul Sabahattin Zaim University, in Istanbul, Turkey. I’ve always been curious about technology and how things work. As I’m a Rohingya, for us a good internet connection is rarely something you can count on, so studying higher education in my own country was restricted. Being able to study it here is something I’m really grateful for.\n\nMy goal is to become an AI engineer. I like building things. I’m still at the beginning, but I’m excited to learn, meet new people, and see where this goes.\n\nYours,\nSerazul"
+  },
+  "labels": {
+    "hero_eyebrow": "LEARNING. EXPLORING. BUILDING A DIRECTION.",
+    "intro_label": "A PERSONAL CORNER OF THE INTERNET",
+    "intro_second": "Purpose in the bigger picture.",
+    "exploring_heading_one": "Small steps.",
+    "exploring_heading_two": "A bigger direction.",
+    "exploring_intro": "The things I’m learning and the questions I want to keep exploring.",
+    "exploring_label": "02 / BUILDING THE FOUNDATIONS",
+    "contact_label": "04 / GET IN TOUCH",
+    "closing_label": "STILL EARLY. ALREADY CURIOUS.",
+    "closing_heading_one": "A journey of a thousand miles",
+    "closing_heading_two": "begins with a single step.",
+    "closing_paragraph_two": "this is just the starting point.",
+    "journey_label": "02 / THE PATH SO FAR",
+    "journey_eyebrow": "A JOURNEY STILL UNFOLDING",
+    "journey_heading_one": "Every step",
+    "journey_heading_two": "has a story.",
+    "journey_intro": "No perfect straight line. Just curiosity, choices, lessons, and a direction worth following.",
+    "about_label": "01 / A LITTLE CONTEXT",
+    "social_facebook": "https://www.facebook.com/iamserazulhoque",
+    "social_linkedin": "https://www.linkedin.com/in/iamserazulhoque",
+    "social_x": "https://www.x.com/Serazul_Hoque",
+    "social_instagram": "https://www.instagram.com/iamserazulhoque",
+    "publications_intro": "Thoughts, discoveries, and things I’m learning.",
+    "publications_label": "03 / NOTES ALONG THE WAY",
+    "footer_note": "© 2026",
+    "footer_tagline": "TECH ENTHUSIAST. STUDENT.",
+    "publications_heading": "Thoughts",
+    "blog_title": "Posts",
+    "closing_paragraph_one": "",
+    "intro_first": "Curiosity by default."
+  },
+  "items": [
+    {
+      "id": "2d7681ba-ed75-4890-9397-9f694d2a3dc5",
+      "section": "about",
+      "kind": "timeline",
+      "title": "BS, Software Engineering",
+      "subtitle": "Turning curiosity into a craft",
+      "body": "I chose software engineering as the place to turn ideas into working tools. My focus is not just learning how to code, but understanding how to solve problems thoughtfully.",
+      "date_label": "Istanbul Sabahattin Zaim University",
+      "sort_order": 20
+    },
+    {
+      "id": "fb442a67-100e-408f-bbcf-90c8b0270800",
+      "section": "about",
+      "kind": "timeline",
+      "title": "BA, English Literature",
+      "subtitle": "",
+      "body": "I studied Bachelor of Arts in English Literature in Sittwe University. That helped me build strong foundation in English Literature and Communications.",
+      "date_label": "Sittwe University",
+      "sort_order": 100
+    }
+  ],
+  "layout": {
+    "styles": {
+      "field:hero_phrase": {
+        "titleSize": 34,
+        "titleColor": "#21332c"
+      },
+      "field:hero_emphasis": {
+        "titleSize": 34,
+        "titleColor": "#21332c"
+      },
+      "field:hero_line_one": {
+        "titleSize": 34,
+        "titleColor": "#21332c"
+      },
+      "field:hero_line_two": {
+        "titleSize": 34,
+        "titleColor": "#21332c"
+      }
+    },
+    "blog_page": true,
+    "home_blog": true,
+    "content_pages": {},
+    "home_sections": [
+      "explorations",
+      "home_stories",
+      "blog",
+      "contact",
+      "publications",
+      "visitor_wall",
+      "closing"
+    ],
+    "home_blog_limit": 3,
+    "publications_home": true,
+    "publications_page": true
+  }
+}
