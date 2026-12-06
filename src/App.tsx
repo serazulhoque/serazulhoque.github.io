@@ -10,6 +10,7 @@ import SiteHeader from "./site-header";
 import Gallery from "./gallery";
 import SiteDesign from "./site-design";
 import ContactOptions from "./contact-options";
+import ContactSocials from "./contact-socials";
 import VisitAnalytics from "./visit-analytics";
 import {useSiteContent,textValue,ContentStories,type SiteEntry} from "./site-content";
 import {LiveSiteProvider} from "./live-site";
@@ -329,20 +330,22 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
 
 
 function ContactSection({labels,labelsLoaded,layout,pageCopy}:{labels:Record<string,string>;labelsLoaded:boolean;layout:LayoutConfig;pageCopy:ReturnType<typeof useLivePageCopy>}) {
-  const t=(key:string,fallback:string)=>labelsLoaded?textValue(labels,key,fallback):"";
-  return <section id="contact" className="contact-section wrap section-space" tabIndex={-1} aria-labelledby="contact-title">
-        <div className="section-label"><span data-edit-key="contact_label">{t("contact_label","04 / GET IN TOUCH")}</span><span className="small-line" /></div>
-        <h2 id="contact-title" data-edit-key="contact_heading" style={styleFor(layout,"contact","title")}>{pageCopy?.contact_heading}</h2>
-        <p data-edit-key="contact_paragraph" style={styleFor(layout,"contact","body")}>{pageCopy?.contact_paragraph}</p>
-        <ContactOptions />
-        <p className="contact-follow-label">FOLLOW ME</p>
-        <nav id="contact-social-links" className="contact-social-links" aria-label="My social media profiles">
-          <a href={t("social_facebook","https://www.facebook.com/iamserazulhoque")} target="_blank" rel="noopener noreferrer">Facebook <Arrow diagonal /></a>
-          <a href={t("social_linkedin","https://www.linkedin.com/in/iamserazulhoque")} target="_blank" rel="noopener noreferrer">LinkedIn <Arrow diagonal /></a>
-          <a href={t("social_x","https://www.x.com/Serazul_Hoque")} target="_blank" rel="noopener noreferrer">X (Twitter) <Arrow diagonal /></a>
-          <a href={t("social_instagram","https://www.instagram.com/iamserazulhoque")} target="_blank" rel="noopener noreferrer">Instagram <Arrow diagonal /></a>
-        </nav>
-      </section>;
+  return <section id="contact" className="contact-section engineering-contact wrap section-space" tabIndex={-1} aria-labelledby="contact-title">
+    <div className="contact-interface-head"><span data-edit-key="contact_label">{labelsLoaded?textValue(labels,"contact_label","04 / CONTACT_INTERFACE").replace("GET IN TOUCH","CONTACT_INTERFACE"):"04 / CONTACT_INTERFACE"}</span><span className="contact-online"><i aria-hidden="true"/>ONLINE</span></div>
+    <div className="contact-engineering-grid">
+      <div className="contact-intro">
+        <h2 id="contact-title" data-edit-key="contact_heading" style={styleFor(layout,"contact","title")}>{pageCopy?.contact_heading||"Let's connect."}</h2>
+        <p className="contact-ideas">Ideas. Technology. Possibilities.</p>
+        <p data-edit-key="contact_paragraph" style={styleFor(layout,"contact","body")}>{pageCopy?.contact_paragraph||"Great things often begin with a conversation. Have something in mind?"}</p>
+      </div>
+      <ContactOptions />
+      <div className="contact-networks">
+        <p className="contact-follow-label">01 — SOCIAL NETWORKS</p>
+        <ContactSocials labels={labels}/>
+      </div>
+    </div>
+    <div className="contact-interface-foot"><span><span aria-hidden="true">‹/›</span> Always learning. Always building.</span><span className="contact-cursor" aria-hidden="true">_</span></div>
+  </section>;
 }
 
 function Home() {
