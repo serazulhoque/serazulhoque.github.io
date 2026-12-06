@@ -97,10 +97,9 @@
 }
 
 
-/* Keep desktop navigation above animated page content at all scroll positions. */
-@media (min-width: 1001px) {
-  .site-header { position: relative; z-index: 50; }
-  #main { isolation: isolate; }
-  ::view-transition-group(portfolio-header) { z-index: 50; }
-  ::view-transition-group(portfolio-content) { z-index: 0; }
-}
+/* Keep navigation above animated page content at every viewport width,
+   including phones rotated into landscape (601–1000px). */
+.site-header { position: relative; z-index: 50; }
+#main { isolation: isolate; }
+::view-transition-group(portfolio-header) { z-index: 50; }
+::view-transition-group(portfolio-content) { z-index: 0; }
