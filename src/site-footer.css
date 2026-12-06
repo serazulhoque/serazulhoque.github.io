@@ -14,3 +14,7 @@ html[data-theme="dark"] .social-footer{background:linear-gradient(110deg,rgba(60
 .social-footer-icons a:nth-child(2){color:#2862b4}.social-footer-icons a:nth-child(3){color:#a84979}.social-footer-icons a:nth-child(4){color:#166b9a}.social-footer-icons a:nth-child(5){color:#447c58}
 html[data-theme="dark"] .social-footer-icons a:nth-child(2){color:#91b9ff}html[data-theme="dark"] .social-footer-icons a:nth-child(3){color:#f4a1c4}html[data-theme="dark"] .social-footer-icons a:nth-child(4){color:#8ccdec}html[data-theme="dark"] .social-footer-icons a:nth-child(5){color:#b9dfa5}
 .social-footer .social-footer-icons a:hover,.social-footer .social-footer-icons a:focus-visible{color:var(--paper)}
+
+/* Fit seven uniformly spaced icons without changing the compact mobile footer. */
+@media(min-width:801px){.social-footer.wrap{max-width:680px;width:calc(100% - 48px);margin-inline:auto}.social-footer-icons{gap:16px}}
+@media(max-width:600px){.social-footer-icons{flex-wrap:nowrap;width:100%;max-width:320px;gap:clamp(3px,2vw,10px)}.social-footer-icons a{flex:0 1 34px;min-width:0}}
