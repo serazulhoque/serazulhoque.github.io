@@ -31,3 +31,16 @@ html[data-theme="dark"] .ai-about{--ai-accent:#b6e697;--ai-line:#45614c;--ai-glo
 @keyframes ai-word{0%{opacity:1;clip-path:inset(0 100% 0 0)}12%,25%{opacity:1;clip-path:inset(0)}30%{opacity:1;clip-path:inset(0 100% 0 0)}31%,100%{opacity:0}}
 @media(max-width:600px){.ai-about .about-neural{margin-bottom:12px}.about-neural svg{max-height:140px}.about-ai-terminal{font-size:11px;margin-top:10px}.about-ai-tags{gap:5px}}
 @media(prefers-reduced-motion:reduce){.ai-about *{animation:none!important;transition:none!important}.ai-about .about-main :is(h1,h2) em:not([style]){color:var(--ai-accent);background:none}.about-ai-terminal-words>span:first-child{opacity:1;clip-path:none}.ai-about .about-columns p{opacity:1;transform:none}}
+
+/* Compact About layout without modifying the Dynamic Island. */
+.ai-about.about-section{display:block;padding-top:8px;margin-top:0}
+.ai-about .about-main{margin-top:0}
+.ai-about .about-neural{--ai-accent:#436ac4;--ai-line:#c3cce4;--ai-orb:#7655bd;width:min(100%,620px);margin:0 0 12px;background:radial-gradient(ellipse at 25% 40%,#699dff19,transparent 65%),radial-gradient(ellipse at 75% 60%,#9774ee18,transparent 65%)}
+html[data-theme="dark"] .ai-about .about-neural{--ai-accent:#91c9ff;--ai-line:#465477;--ai-orb:#c0a7ff}
+.about-neural svg{max-height:190px}
+.about-neural-signals path:nth-child(even){stroke:var(--ai-orb)}
+.about-neural-signals path:nth-child(4){animation-delay:-.7s}.about-neural-signals path:nth-child(5){animation-delay:-2.1s}.about-neural-signals path:nth-child(6){animation-delay:-3.4s}
+.about-neural-cores{fill:var(--ai-orb);animation:none}.about-neural-cores circle{animation:ai-pulse 2.8s ease-in-out infinite}.about-neural-cores circle:nth-child(3n){animation-delay:-.9s}.about-neural-cores circle:nth-child(3n+1){animation-delay:-1.8s}
+.about-neural-ring{fill:none;stroke:var(--ai-orb);stroke-width:1;transform-origin:385px 85px;animation:ai-ring 3s ease-out infinite}
+@keyframes ai-ring{0%{transform:scale(.75);opacity:.8}100%{transform:scale(1.65);opacity:0}}
+@media(max-width:600px){.ai-about.about-section{padding-top:4px}.about-neural svg{max-height:165px}}
