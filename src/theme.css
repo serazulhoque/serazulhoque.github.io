@@ -84,18 +84,45 @@ html[data-theme="dark"] .closing-section>p:not(.eyebrow){
 .customize-preview [data-edit-key]{cursor:crosshair!important}
 .customize-preview [data-edit-key]:hover{outline:2px dashed #80ad58!important;outline-offset:5px}
 
-/* Reduce only the initial page-content spacing below the floating header. */
-.blog-page-main{padding-top:clamp(16.5px,3vw,40.5px)}
+/* Consistent starting position for the main editorial title on every page.
+   Keep inner sections and the dedicated chat interface independent. */
+:root{--page-heading-top:clamp(30px,4vw,54px);--page-heading-label-height:16px;--page-heading-label-gap:18px}
+#main.blog-page-main{padding-top:0}
 #main.blog-page-main>.section-space:first-child,
 #main.about-page-main>.about-section:first-child,
 #main.contact-page-main>.contact-section:first-child,
-#main.gallery-page.section-space{padding-top:calc(74.25px * var(--site-section-spacing,1))}
-#main .home-about-content>.about-section:first-child{padding-top:clamp(22.5px,3.75vw,52.5px)}
-@media(max-width:600px){
-  #main.blog-page-main>.section-space:first-child,
-  #main.about-page-main>.about-section:first-child,
-  #main.contact-page-main>.contact-section:first-child,
-  #main.gallery-page.section-space{padding-top:calc(42px * var(--site-section-spacing,1))}
-  #main.askme-page{padding-top:31.5px}
+#main.gallery-page.section-space,
+#main .home-about-content>.about-section:first-child{
+  padding-top:var(--page-heading-top);
 }
-@media(max-width:380px){#main.askme-page{padding-top:30px}}
+#main.about-page-main>.about-section:first-child,
+#main .home-about-content>.about-section:first-child{
+  display:block;
+}
+#main.blog-page-main>.published-articles>.section-label,
+#main.about-page-main>.about-section:first-child>.section-label,
+#main.contact-page-main>.contact-section:first-child>.section-label,
+#main .home-about-content>.about-section:first-child>.section-label,
+#main.gallery-page>.eyebrow{
+  min-height:var(--page-heading-label-height);
+  padding-top:0;
+  margin:0 0 var(--page-heading-label-gap);
+  line-height:var(--page-heading-label-height);
+}
+#main.blog-page-main>.published-articles>h2,
+#main.blog-page-main>.section-space:first-child>h1,
+#main.about-page-main>.about-section:first-child .about-main>h2,
+#main .home-about-content>.about-section:first-child .about-main>h1,
+#main.contact-page-main>.contact-section:first-child>h2,
+#main.gallery-page>h1{
+  margin-top:0;
+}
+#main.contact-page-main>.contact-section:first-child{border-top:0}
+#main.blog-page-main>.section-space:first-child:not(.published-articles)>h1{margin-top:calc(var(--page-heading-label-height) + var(--page-heading-label-gap))}
+@media(max-width:600px){:root{--page-heading-top:24px;--page-heading-label-gap:14px}}
+/* The chat page has a conversation header rather than an editorial title. */
+#main.askme-page{align-items:flex-start;padding-top:var(--page-heading-top)}
+#main.askme-page .portfolio-assistant--standalone .assistant-panel{height:calc(100dvh - 104px - var(--page-heading-top) - 16px)}
+@media(max-width:1000px){#main.askme-page .portfolio-assistant--standalone .assistant-panel{height:calc(100dvh - 76px - var(--page-heading-top) - 16px)}}
+@media(max-width:600px){#main.askme-page .portfolio-assistant--standalone .assistant-panel{height:calc(100dvh - 68px - var(--page-heading-top))}}
+@media(max-width:380px){#main.askme-page .portfolio-assistant--standalone .assistant-panel{height:calc(100dvh - 60px - var(--page-heading-top))}}
