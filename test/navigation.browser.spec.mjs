@@ -236,3 +236,27 @@ test("email form reports delivery-service failure without claiming success",asyn
   await expect(page.getByLabel("Message")).toHaveValue("A note for testing.");
   expect(received).toBe(true);
 });
+
+
+test("Dynamic Island stays above contact button after phone rotation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const island = page.locator(".site-island");
+  const button = page.locator("#contact").getByRole("button", { name: "SEND TO ME" });
+  for (const size of [{ width: 844, height: 390 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size);
+    await button.evaluate(el => {
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollBy(0, el.getBoundingClientRect().top - 12);
+    });
+    await expect(island).toHaveClass(/is-compact/);
+    await expect.poll(() => island.evaluate(el => {
+      const a = el.getBoundingClientRect();
+      const b = document.querySelector("#contact button").getBoundingClientRect();
+      const left = Math.max(a.left, b.left), right = Math.min(a.right, b.right);
+      const top = Math.max(a.top, b.top), bottom = Math.min(a.bottom, b.bottom);
+      if (right <= left || bottom <= top) return false;
+      return el.contains(document.elementFromPoint((left + right) / 2, (top + bottom) / 2));
+    })).toBe(true);
+  }
+});
