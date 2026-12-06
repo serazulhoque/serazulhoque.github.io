@@ -25,7 +25,8 @@ function HeroPhoto() {
   useEffect(()=>{
     const controller=new AbortController();
     const early=(window as Window & {__homepagePhotoRequest?:Promise<unknown>}).__homepagePhotoRequest;
-    const request=early || fetch(API_URL+"/homepage-photo",{signal:controller.signal,credentials:"omit",cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Photo unavailable");return r.json();});
+    const fetchPhoto=()=>requestJSON<HeroPhotoData>(API_URL+"/homepage-photo",{signal:controller.signal},10000);
+    const request=(early || Promise.resolve(null)).catch(()=>null).then(data=>data || fetchPhoto());
     request.then((data:any)=>{
       if(controller.signal.aborted)return;
       if(typeof data?.url==="string" && /^https:\/\//.test(data.url)){
@@ -36,7 +37,7 @@ function HeroPhoto() {
     }).catch(()=>{/* Show the neutral photo placeholder when no image is available. */});
     return ()=>controller.abort();
   },[]);
-  return <figure style={{margin:0,minWidth:0}}><div className="hero-photo" data-reveal>
+  return <figure style={{margin:0,minWidth:0}}><div className="hero-photo">
     {photo
       ? <img src={photo.url} alt={photo.alt} decoding="async" fetchPriority="high" referrerPolicy="no-referrer" onError={()=>setPhoto(null)} />
       : <div className="hero-photo-placeholder" role="img" aria-label="A personal photo will appear here">
