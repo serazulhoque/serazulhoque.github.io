@@ -242,6 +242,16 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       .post-share:hover{background:var(--lime);color:#202b26}
       .post-share-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:24px 0 0}
       .post-share-status{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+      /* Only the standalone post reader: a continuous, unboxed reading surface. */
+      .blog-page-main .published-reader{width:100%;max-width:760px;min-width:0;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0}
+      .blog-page-main .published-reader .published-article{width:100%;background:transparent;border:0;border-radius:0;box-shadow:none;padding:clamp(24px,4vw,44px) 0 0}
+      .blog-page-main .published-reader .published-article-heading{background:transparent;border:0;box-shadow:none;padding:0 0 clamp(24px,4vw,36px)}
+      .blog-page-main .published-reader .published-article-heading h3{font-size:clamp(30px,4vw,44px);line-height:1.18;margin:0}
+      .blog-page-main .published-reader .published-article-body{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;line-height:1.75}
+      .blog-page-main .published-reader .post-share-row{background:transparent;border:0;box-shadow:none;margin:clamp(24px,4vw,40px) 0 0;padding:0}
+      .blog-page-main .published-reader-navigation{margin-top:clamp(28px,5vw,48px)}
+      @media(max-width:600px){.blog-page-main .published-reader-navigation .published-reader-hint{flex-basis:100%;order:2;text-align:center}.blog-page-main .published-reader-navigation{gap:12px}}
+
     `}</style>
     <div className="section-label"><span>{textValue(labels,"publications_label","03 / NOTES ALONG THE WAY")}</span><span className="small-line" /></div>
     <h2 id="articles-title" data-edit-key="blog_title" style={layout?styleFor(layout,"blog","title"):undefined}>{textValue(labels,"blog_title","Posts")}</h2>
