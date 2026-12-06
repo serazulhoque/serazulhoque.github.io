@@ -103,8 +103,11 @@ for (const [mode, width, height] of [
     const nextTheme = initialTheme === "dark" ? "light" : "dark";
     await drawer.locator(".island-utility-actions button", { hasText: /^(Light|Dark)$/ }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", nextTheme);
+    const expectedColor = nextTheme === "dark" ? "#151e1a" : "#f7f6ef";
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", expectedColor);
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", nextTheme);
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", expectedColor);
   });
 }
 
@@ -198,14 +201,14 @@ test("contact page has two side-by-side choices and submits the form to the emai
   await page.getByLabel("Subject").fill("Project enquiry");
   await page.getByLabel("Message").fill("Hello, this is a test message.");
   let received=false;
-  await page.route("https://formsubmit.co/ajax/hello@serazulh.com",async route=>{
+  await page.route("https://formsubmit.co/ajax/hello%40serazulh.com",async route=>{
     const body=route.request().postDataJSON();
     expect(body).toMatchObject({
       name:"Example Visitor",email:"example@example.com",
       subject:"Project enquiry",message:"Hello, this is a test message."
     });
     received=true;
-    await route.fulfill({status:200,contentType:"application/json",body:'{"success":true}'});
+    await route.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:'{"success":true}'});
   });
   await page.getByRole("button",{name:"Send message"}).click();
   await expect(page.getByRole("status")).toContainText("submitted for email delivery");
@@ -228,9 +231,11 @@ test("homepage contact choices use the same visitor note and mail form",async ({
 
 test("email form reports delivery-service failure without claiming success",async ({page})=>{
   await page.goto("/get-in-touch/");
-  await page.route("https://formsubmit.co/ajax/hello@serazulh.com",route =>
-    route.fulfill({status:503,contentType:"application/json",body:'{"success":false}'})
-  );
+  let received=false;
+  await page.route("https://formsubmit.co/ajax/hello%40serazulh.com",route => {
+    received=true;
+    return route.fulfill({status:503,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:'{"success":false}'});
+  });
   await page.getByRole("button",{name:"SEND TO ME"}).click();
   await page.getByLabel("Your name").fill("Example Visitor");
   await page.getByLabel("Your email").fill("example@example.com");
@@ -239,4 +244,5 @@ test("email form reports delivery-service failure without claiming success",asyn
   await page.getByRole("button",{name:"Send message"}).click();
   await expect(page.locator(".contact-mail-feedback")).toContainText("could not submit");
   await expect(page.getByLabel("Message")).toHaveValue("A note for testing.");
+  expect(received).toBe(true);
 });
