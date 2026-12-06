@@ -1,4 +1,5 @@
 "use client";
+import SiteFooter from "./site-footer";
 import { useEffect, useRef, useState } from "react";
 import {useLivePageCopy} from "./page-copy";
 import {aboutIntroductionParagraphs} from "./page-copy-utils";
@@ -395,7 +396,7 @@ function Home() {
       <div data-custom-section="closing" style={{order:sectionOrder(layout,"closing")}}><section className="closing-section wrap"><div className="closing-star" aria-hidden="true">✳</div><p className="eyebrow" data-edit-key="closing_label">{t("closing_label","STILL EARLY. ALREADY CURIOUS.")}</p><h2 data-edit-key="closing_heading_one" style={styleFor(layout,"closing","title")}>{t("closing_heading_one","Good software begins")}<br /><em data-edit-key="closing_heading_two">{t("closing_heading_two","with a human question.")}</em></h2><p data-edit-key="closing_paragraph_one" style={styleFor(layout,"closing","body")}>{t("closing_paragraph_one","Mine is how to help more people be understood.")}<br /><span data-edit-key="closing_paragraph_two">{t("closing_paragraph_two","This portfolio is a starting point for that journey.")}</span></p><button className="button button-dark" onClick={() => copy(new URL("./", window.location.href).href, "Portfolio link copied.")}>Share this portfolio <Arrow diagonal /></button></section></div>
       </div>
     </main>
-    <footer className="site-footer wrap"><a className="footer-name" href="#home">Serazul Hoque<span data-edit-key="footer_tagline">{t("footer_tagline","Engineering Student with a purpose.")}</span></a><span data-edit-key="footer_note">{t("footer_note","© 2026 · A WORK IN PROGRESS, WITH INTENTION.")}</span><a className="back-top" href="#home">Back to top ↑</a></footer>
+    <SiteFooter home tagline />
     <DesignerSignature />
     <div className={notice ? "toast visible" : "toast"} role="status" aria-live="polite">{notice}</div>
     <PortfolioAssistant />
@@ -572,7 +573,7 @@ export function AboutPage() {
       <AboutContent items={items} entriesLoaded={entriesLoaded} labels={labels} labelsLoaded={labelsLoaded} layout={layout} copy={copy} />
       <div className="journey-return wrap"><a className="subtle-link" href="/">← Back to homepage</a></div>
     </main>
-    <footer className="site-footer wrap"><a className="footer-name" href="/">Serazul Hoque<span data-edit-key="footer_tagline">{t("footer_tagline","Engineering Student with a purpose.")}</span></a><span data-edit-key="footer_note">{t("footer_note","© 2026 · A WORK IN PROGRESS, WITH INTENTION.")}</span><a className="back-top" href="/">Back to home ↑</a></footer>
+    <SiteFooter tagline />
     <DesignerSignature />
     <PortfolioAssistant />
   </>;
@@ -587,7 +588,7 @@ export function BlogPage() {
     <main id="main" className="blog-page-main" tabIndex={-1}>
       {layout.blog_page?<><PublishedArticles labels={labels} standalone layout={layout} />{layout.publications_page&&<ContentStories items={items} section="publications" layout={layout} page="blog" />}</>:<section className="wrap section-space"><h1>Blog</h1><p>Blog posts are currently hidden on this page.</p></section>}
     </main>
-    <footer className="site-footer wrap"><a className="footer-name" href="/">Serazul Hoque</a><span>© 2026 · A WORK IN PROGRESS, WITH INTENTION.</span><a className="back-top" href="/">Back to home ↑</a></footer>
+    <SiteFooter />
     <PortfolioAssistant />
   </>;
 }
@@ -604,7 +605,7 @@ export function ContactPage() {
       <ContactSection labels={labels} labelsLoaded={labelsLoaded} layout={layout} pageCopy={pageCopy} />
       <div className="journey-return wrap"><a className="subtle-link" href="/">← Back to homepage</a></div>
     </main>
-    <footer className="site-footer wrap"><a className="footer-name" href="/">Serazul Hoque</a><span>© 2026 · A WORK IN PROGRESS, WITH INTENTION.</span><a className="back-top" href="/">Back to home ↑</a></footer>
+    <SiteFooter />
     <DesignerSignature />
     <PortfolioAssistant />
   </>;
