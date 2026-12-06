@@ -299,9 +299,6 @@ export default function SiteHeader() {
           </div>
         </div>
       </div>
-      <div className="header-actions"><nav className="desktop-nav" aria-label="Main navigation">
-        <a href="/" onClick={follow}>Home</a><a href="/aboutme">About me</a><a href="/get-in-touch" onClick={follow}>Get in touch</a><a href="/blog">Blog</a><a href="/gallery">Gallery</a>
-      </nav></div>
     </header>
     <dialog ref={photoDialog} id="profile-photo-viewer" className="profile-photo-viewer"
       aria-labelledby="profile-photo-title" onClose={finishPhotoClose}
