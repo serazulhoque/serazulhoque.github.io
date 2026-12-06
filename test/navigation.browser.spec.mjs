@@ -16,33 +16,24 @@ for (const [mode, width, height] of [
     await expect(page.locator("#portfolio-menu")).toHaveCount(0);
     await expect(page.locator(".theme-toggle")).toHaveCount(0);
 
-    const nav = page.locator(".desktop-nav");
+    await expect(page.locator(".desktop-nav")).toHaveCount(0);
     const island = page.locator(".site-island");
-    await expect(nav).toBeVisible();
     await expect(island).toBeVisible();
+    const toggle = island.locator(".island-toggle");
+    const drawer = page.locator("#site-island-drawer");
 
-    const islandBox = await island.boundingBox();
-    const navBox = await nav.boundingBox();
-    expect(islandBox).not.toBeNull();
-    expect(navBox).not.toBeNull();
-    expect(islandBox.x + islandBox.width).toBeLessThan(navBox.x);
-
-    for (const destination of ["/aboutme", "/blog", "/gallery", "/get-in-touch"]) {
-      await nav.locator('a[href="' + destination + '"]').click();
+    for (const destination of ["/aboutme", "/blog", "/gallery", "/get-in-touch", "/askme"]) {
+      await toggle.click();
+      await drawer.locator('a[href="' + destination + '"]').click();
       await expect(page).toHaveURL(new RegExp(destination + "/?$"));
       await expect(page.locator("#main")).toBeVisible();
-      await nav.locator('a[href="/"]').click();
+      await toggle.click();
+      await drawer.locator('a[href="/"]').click();
       await expect(page).toHaveURL(/\/$/);
     }
-    await nav.locator('a[href="/"]').click();
-    await expect(page).toHaveURL(/\/$/);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(10);
-
-    // Dynamic Island works on desktop too, including theme switching and Ask Me.
-    const toggle = island.locator(".island-toggle");
     await toggle.click();
     await expect(island).toHaveClass(/is-expanded/);
-    const drawer = page.locator("#site-island-drawer");
     await expect(drawer).toBeVisible();
     for (const href of ["/", "/aboutme", "/blog", "/gallery", "/get-in-touch", "/askme"]) {
       await expect(drawer.locator('a[href="' + href + '"]')).toBeVisible();
