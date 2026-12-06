@@ -1,12 +1,11 @@
-.social-footer{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;margin-block:12px 20px;padding:17px 14px 13px;border:1px solid #ffffff18;border-radius:24px;background:#263e35;color:#f7f6ef;font-family:var(--font-sans);box-shadow:0 5px 18px #142c2112}
-.social-footer-name{font-size:clamp(19px,2.4vw,24px);font-weight:800;line-height:1.15;letter-spacing:-.6px;color:inherit;text-decoration:none}
-.social-footer-tagline{font-size:12px;line-height:1.35;color:#d6e0d5}
-.social-footer-note{font-size:11px;line-height:1.4;color:#e0e8dc;margin:0;letter-spacing:.1px}
-.social-footer-icons{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:3px}
-.social-footer-icons a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:inherit;text-decoration:none;transition:background-color .18s ease,color .18s ease,transform .18s ease}
-.social-footer-icons svg{width:20px;height:20px;display:block}
-.social-footer-icons a:hover,.social-footer-icons a:focus-visible{background:#d5ed9c;color:#21332c;outline:none;transform:translateY(-2px)}
+.social-footer{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;margin-block:8px 0;padding:8px 12px 6px;border:1px solid var(--line);border-bottom:0;border-radius:17px 17px 0 0;background:var(--paper);color:var(--ink);font-family:var(--font-sans)}
+.social-footer-name{font-size:18px;font-weight:800;line-height:1.12;letter-spacing:-.45px;color:inherit;text-decoration:none}
+.social-footer-tagline{font-size:10px;line-height:1.25;color:var(--muted)}
+.social-footer-note{font-size:10px;line-height:1.25;color:var(--muted);margin:0;padding-top:4px;border-top:1px solid var(--line);width:min(100%,340px);letter-spacing:.05px}
+.social-footer-icons{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:0}
+.social-footer-icons a{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:inherit;text-decoration:none;transition:background-color .18s ease,color .18s ease,transform .18s ease}
+.social-footer-icons svg{width:17px;height:17px;display:block}
+.social-footer-icons a:hover,.social-footer-icons a:focus-visible{background:var(--ink);color:var(--paper);outline:2px solid var(--ink);outline-offset:2px;transform:translateY(-2px)}
 .social-footer-icons a:active{transform:scale(.94)}
-html[data-theme="dark"] .social-footer{background:#253d33;border-color:#476052}
-@media(max-width:600px){.social-footer{padding:14px 9px 10px;border-radius:20px;gap:4px}.social-footer-icons{gap:1px}.social-footer-icons a{width:38px;height:38px}.social-footer-note{font-size:10px}}
+@media(max-width:600px){.social-footer{padding:7px 6px 5px;border-radius:15px 15px 0 0;gap:2px}.social-footer-icons{gap:3px}.social-footer-icons a{width:34px;height:34px}.social-footer-note{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.social-footer-icons a{transition:none}.social-footer-icons a:hover,.social-footer-icons a:focus-visible,.social-footer-icons a:active{transform:none}}
