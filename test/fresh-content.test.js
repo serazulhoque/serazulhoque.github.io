@@ -4,17 +4,30 @@ import { readFile } from "node:fs/promises";
 
 const source = async (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("all public HTML entries hide outdated prerenders before the first paint", async () => {
+test("public HTML entries prefetch fresh content without blocking initial rendering", async () => {
   for (const path of ["index.html", "about.html", "gallery.html"]) {
     const html = await source(path);
-    assert.ok(html.includes('document.documentElement.dataset.siteFresh="loading"'), path);
-    assert.ok(html.includes('html[data-site-fresh="loading"] #root'), path);
-    assert.ok(html.includes('id="site-content-error"'), path);
     assert.ok(html.includes("get_portfolio_public_content"), path);
-    assert.ok(html.includes("AbortSignal.timeout(7000)"), path);
+    assert.ok(html.includes("window.__portfolioFreshRequest=fetch("), path);
+    assert.match(html, /cache:"no-store"/, path);
+    assert.match(html, /setTimeout\(function\(\)\{ctrl\.abort\(\);\},7000\)/, path);
+    assert.match(html, /signal:ctrl\?ctrl\.signal:undefined/, path);
+    assert.match(html, /clearTimeout\(timer\)/, path);
+    assert.doesNotMatch(html, /html\[data-site-fresh="loading"\] #root/, path);
     assert.doesNotMatch(html, /Loading the latest website content/i, path);
-    assert.ok(html.indexOf('dataset.siteFresh="loading"') < html.indexOf('<div id="root">'), path);
+    assert.ok(html.indexOf("window.__portfolioFreshRequest=fetch(") < html.indexOf('<div id="root">'), path);
   }
+});
+
+test("mobile browser theme color follows the active website theme", async () => {
+  for (const path of ["index.html", "about.html", "gallery.html"]) {
+    const html = await source(path);
+    assert.match(html, /name="viewport"[^>]*viewport-fit=cover/, path);
+    assert.match(html, /name="theme-color" content="#f7f6ef"/, path);
+    assert.match(html, /dataset\.theme==="dark"\?"#151e1a":"#f7f6ef"/, path);
+  }
+  const header = await source("src/site-header.tsx");
+  assert.equal((header.match(/setAttribute\("content", next === "dark" \? "#151e1a" : "#f7f6ef"\)/g) || []).length, 2);
 });
 
 test("published content and design come from one uncached database refresh", async () => {
@@ -27,7 +40,10 @@ test("published content and design come from one uncached database refresh", asy
   assert.doesNotMatch(provider, /site-content-loading/);
   assert.match(provider, /data-site-fresh|dataset\.siteFresh/);
   assert.match(provider, /dataset\.siteFresh = "ready"/);
-  assert.match(provider, /dataset\.siteFresh = "error"/);
+  assert.match(provider, /readCache\(LIVE_SITE_CACHE_KEY\)/);
+  assert.match(provider, /writeCache\(LIVE_SITE_CACHE_KEY,/);
+  assert.match(provider, /if \(active && !controller\.signal\.aborted\)/);
+  assert.match(provider, /catch\s*\{\s*\/\* Keep prerendered or cached content visible when refresh fails\. \*\/\s*\}/);
   assert.match(provider, /visibilitychange/);
   assert.match(await source("src/public-api.ts"), /cache: "no-store"/);
   assert.match(await source("src/site-design.tsx"), /useLayoutEffect/);
