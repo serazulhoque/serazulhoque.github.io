@@ -22,7 +22,7 @@ for (const [mode, width, height] of [
     const toggle = island.locator(".island-toggle");
     const drawer = page.locator("#site-island-drawer");
 
-    for (const destination of ["/aboutme", "/blog", "/gallery", "/get-in-touch", "/askme"]) {
+    for (const destination of ["/aboutme", "/blog", "/gallery", "/get-in-touch"]) {
       await toggle.click();
       await drawer.locator('a[href="' + destination + '"]').click();
       await expect(page).toHaveURL(new RegExp(destination + "/?$"));
@@ -35,7 +35,7 @@ for (const [mode, width, height] of [
     await toggle.click();
     await expect(island).toHaveClass(/is-expanded/);
     await expect(drawer).toBeVisible();
-    for (const href of ["/", "/aboutme", "/blog", "/gallery", "/get-in-touch", "/askme"]) {
+    for (const href of ["/", "/aboutme", "/blog", "/gallery", "/get-in-touch"]) {
       await expect(drawer.locator('a[href="' + href + '"]')).toBeVisible();
     }
 
@@ -64,7 +64,7 @@ for (const [mode, width, height] of [
     const drawer = page.locator("#site-island-drawer");
     await expect(island).toBeVisible();
 
-    for (const route of ["/aboutme", "/blog", "/gallery", "/get-in-touch", "/askme"]) {
+    for (const route of ["/aboutme", "/blog", "/gallery", "/get-in-touch"]) {
       await toggle.click();
       await expect(island).toHaveClass(/is-expanded/);
       await drawer.locator('a[href="' + route + '"]').click();
@@ -118,7 +118,7 @@ test("direct URLs serve prerendered HTML, old HTML output is removed, and contac
     await expect(page.locator("#main")).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://serazulh.com" + route.slice(0, -1));
   }
-  await page.getByRole("button",{name:"SEND TO ME"}).click();
+  await page.getByRole("button",{name:"Send a message"}).click();
   await expect(page.locator('#contact-mail-panel')).toBeVisible();
   await expect(page.getByLabel("Your email")).toBeVisible();
 
@@ -176,7 +176,7 @@ for (const [mode, width, height] of [
 test("contact page retains email form without visitor thoughts", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/get-in-touch/");
-  const first=page.getByRole("button",{name:"SEND TO ME"});
+  const first=page.getByRole("button",{name:"Send a message"});
   await expect(page.getByRole("link",{name:"Leave a Thought"})).toHaveCount(0);
   await expect(first).toBeVisible();
   await first.click();
@@ -203,10 +203,10 @@ test("contact page retains email form without visitor thoughts", async ({ page }
 test("homepage contact keeps the email form and no visitor note",async ({page})=>{
   await page.goto("/");
   const contact=page.locator("#contact");
-  await expect(contact.getByRole("button",{name:"SEND TO ME"})).toBeVisible();
+  await expect(contact.getByRole("button",{name:"Send a message"})).toBeVisible();
   await expect(contact.getByRole("link",{name:"Leave a Thought"})).toHaveCount(0);
   await expect(page.locator("#visitor-wall, #visitor-compose")).toHaveCount(0);
-  await contact.getByRole("button",{name:"SEND TO ME"}).click();
+  await contact.getByRole("button",{name:"Send a message"}).click();
   await expect(contact.locator("#contact-mail-panel")).toBeVisible();
 });
 
@@ -217,7 +217,7 @@ test("email form reports delivery-service failure without claiming success",asyn
     received=true;
     return route.fulfill({status:503,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:'{"success":false}'});
   });
-  await page.getByRole("button",{name:"SEND TO ME"}).click();
+  await page.getByRole("button",{name:"Send a message"}).click();
   await page.getByLabel("Your name").fill("Example Visitor");
   await page.getByLabel("Your email").fill("example@example.com");
   await page.getByLabel("Subject").fill("Hello");
