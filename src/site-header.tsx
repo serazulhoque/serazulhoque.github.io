@@ -237,7 +237,6 @@ export default function SiteHeader() {
                   : ["/aboutme", "/aboutme/"].includes(pathname) ? "About"
                   : ["/gallery", "/gallery/"].includes(pathname) ? "Gallery"
                   : ["/get-in-touch", "/get-in-touch/"].includes(pathname) ? "Contact"
-                  : /^\/askme(?:\/|$)/.test(pathname) ? "Ask Me"
                   : "Home"}
               </span>
               <div className="island-utility-actions">
@@ -273,7 +272,6 @@ export default function SiteHeader() {
                 { href: "/blog", label: "Blog" },
                 { href: "/gallery", label: "Gallery" },
                 { href: "/get-in-touch", label: "Contact" },
-                { href: "/askme", label: "Ask Me" },
               ].map(item => {
                 const active = item.href === "/"
                   ? pathname === "/" || pathname === ""
