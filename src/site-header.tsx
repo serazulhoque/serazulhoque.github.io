@@ -23,16 +23,19 @@ export default function SiteHeader() {
   const [showTopAction, setShowTopAction] = useState(false);
   const [pathname, setPathname] = useState("/");
   const islandRef = useRef<HTMLDivElement>(null);
-  // Avoid displaying an outdated static photo while the current selection loads.
-  const [profilePhoto, setProfilePhoto] = useState("");
+  // Render the deployed portrait in the first HTML, then refresh the live selection.
+  const [profilePhoto, setProfilePhoto] = useState("/profile-icon.png");
 
   useEffect(() => {
     let active = true;
     const cached = getCachedProfilePhoto();
-    if (cached) setProfilePhoto(cached);
     const refresh = (force = false) => {
       void getProfilePhoto(force).then(url => {
-        if (active && url) setProfilePhoto(url);
+        const next = url || cached;
+        if (!active || !next) return;
+        const image = new Image();
+        image.onload = () => { if (active) setProfilePhoto(next); };
+        image.src = next;
       });
     };
     refresh();
@@ -74,8 +77,8 @@ export default function SiteHeader() {
       className="brand-mark brand-avatar profile-photo-button" onClick={openPhoto}
       disabled={!profilePhoto} aria-label="View Serazul Hoque’s profile picture"
       aria-haspopup="dialog" aria-controls="profile-photo-viewer">
-    {profilePhoto ? <img src={profilePhoto} alt="" decoding="async" referrerPolicy="no-referrer" onError={() => setProfilePhoto("")} /> :
-      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="17" r="8" fill="currentColor" opacity=".58" /><path d="M8 43c1-11 7-16 16-16s15 5 16 16" fill="currentColor" opacity=".58" /></svg>}
+    <img src={profilePhoto} alt="" decoding="sync" fetchPriority="high" referrerPolicy="no-referrer"
+      onError={() => { if (profilePhoto !== "/profile-icon.png") setProfilePhoto("/profile-icon.png"); }} />
   </button><a className="brand-name" href="/" onClick={follow} aria-label="Serazul Hoque home"><span className="brand-name-text">Serazul Hoque</span>
     <svg className="brand-check" viewBox="0 0 24 24" role="img" aria-label="Blue check decoration">
       <path fill="#1877F2" d="m12 1.2 2.8 1.7 3.3-.1 1.5 3 3 1.6-.1 3.3 1.5 2.9-1.7 2.8.1 3.3-3 1.5-1.6 3-3.3-.1-2.5 1.5-2.9-1.7-3.3.1-1.5-3-3-1.6.1-3.3L1 13.2l1.7-2.8-.1-3.3 3-1.5 1.6-3 3.3.1L12 1.2Z" transform="translate(1.4 1.4) scale(.89)" />
