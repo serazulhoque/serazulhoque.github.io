@@ -344,7 +344,7 @@ function ContactSection({labels,labelsLoaded,layout,pageCopy}:{labels:Record<str
         <ContactSocials labels={labels}/>
       </div>
     </div>
-    <div className="contact-interface-foot"><span><span aria-hidden="true">‹/›</span> Always learning. Always building.</span><span className="contact-cursor" aria-hidden="true">_</span></div>
+    <div className="contact-interface-foot"><span className="contact-terminal-line"><span aria-hidden="true">‹/›</span><span className="contact-terminal-text">Always learning. Always building.</span></span><span className="contact-cursor" aria-hidden="true">_</span></div>
   </section>;
 }
 
