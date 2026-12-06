@@ -18,3 +18,9 @@ html[data-theme="dark"] .social-footer-icons a:nth-child(2){color:#91b9ff}html[d
 /* Fit seven uniformly spaced icons without changing the compact mobile footer. */
 @media(min-width:801px){.social-footer.wrap{max-width:680px;width:calc(100% - 48px);margin-inline:auto}.social-footer-icons{gap:16px}}
 @media(max-width:600px){.social-footer-icons{flex-wrap:nowrap;width:100%;max-width:320px;gap:clamp(3px,2vw,10px)}.social-footer-icons a{flex:0 1 34px;min-width:0}}
+
+/* Keep the footer in document flow, at the viewport bottom on short pages. */
+#root:has(> .social-footer){min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+#root:has(> .social-footer)>#main{flex:1 0 auto;min-width:0}
+#root>.social-footer{flex:0 0 auto;margin-bottom:0}
+#root:has(> .social-footer)>.site-header{flex-shrink:0}
