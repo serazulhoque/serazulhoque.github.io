@@ -230,14 +230,35 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
     <style>{`
       .published-articles{border-top:1px solid var(--line)}
       .published-articles>h2{font-family:var(--font-display);font-size:clamp(36px,5vw,58px);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin:24px 0 12px}
-      .published-articles-intro{color:var(--muted);font-size:16px;line-height:1.55;margin-bottom:30px}
-      .published-articles-list{display:grid;gap:0}
-      .published-article-title{display:flex;width:100%;align-items:center;justify-content:space-between;gap:20px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:inherit;padding:22px 4px;cursor:pointer}
-      .published-article-title:first-child{border-top:1px solid var(--line)}
-      .published-article-title:hover,.published-article-title:focus-visible{color:var(--accent)}
-      .published-article-title strong{font-family:var(--font-display);font-size:clamp(21px,2.8vw,30px);font-weight:600;overflow-wrap:anywhere}
-      .published-article-title small{display:block;font-family:var(--font-label);color:var(--muted);font-size:12px;margin-top:7px}
+      .published-articles-intro{color:var(--muted);font-size:16px;line-height:1.5;margin-bottom:18px}
+      .published-articles-list{display:grid;gap:0;border-top:1px solid var(--line)}
+      .published-articles-list .published-article-title{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:inherit;padding:10px 8px;min-height:58px;cursor:pointer;transition:background-color .22s ease,color .22s ease;transform:none}
+      .published-article-title>span:first-child{min-width:0;display:grid;gap:3px}
+      .published-article-title strong{font-family:var(--font-display);font-size:clamp(18px,2vw,23px);font-weight:600;line-height:1.22;overflow-wrap:anywhere}
+      .published-article-title small{display:block;font-family:var(--font-label);color:var(--muted);font-size:11px;line-height:1.3;margin:0}
+      .published-article-title>span:last-child{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:50%;border:1px solid var(--line);font-size:17px;line-height:1;transition:background-color .22s ease,color .22s ease,transform .22s ease,border-color .22s ease}
+      .published-articles-list .published-article-title:is(:focus-visible,:active){background:color-mix(in srgb,var(--ink) 5%,transparent)}
+      .published-article-title:is(:focus-visible,:active)>span:last-child{background:var(--lime);color:#202b26;border-color:transparent}
+      @media(hover:hover) and (pointer:fine){
+        .published-articles-list .published-article-title:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+        .published-article-title:hover>span:last-child{background:var(--lime);color:#202b26;border-color:transparent}
+      }
+      .published-articles-list .published-article-title::after{height:1px}
+      .published-all-link{margin-top:16px}
+      .published-all-link a{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+      .published-all-link a:is(:hover,:focus-visible,:active){background:var(--lime);color:#202b26;border-color:transparent}
+      .published-all-link a span{transition:transform .2s ease}
+      .published-all-link a:is(:hover,:focus-visible,:active) span{transform:translateX(3px)}
+      @media(max-width:600px){.published-articles-intro{margin-bottom:14px}.published-articles-list .published-article-title{padding:9px 5px;min-height:56px}.published-article-title strong{font-size:19px}.published-article-title>span:last-child{width:30px;height:30px;flex-basis:30px}}
+      @media(prefers-reduced-motion:reduce){.published-articles-list .published-article-title,.published-article-title>span:last-child,.published-all-link a,.published-all-link a span{transition:none!important;transform:none!important}}
       .published-reader{min-width:0;max-width:760px}
+      @media(prefers-reduced-motion:no-preference){
+        .published-reader{animation:post-reader-open .38s cubic-bezier(.16,1,.3,1) both}
+        .published-reader .published-article-heading{animation:none}
+        .published-articles-list{animation:post-list-return .25s ease-out both}
+        @keyframes post-reader-open{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+        @keyframes post-list-return{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
+      }
       .published-article{min-width:0;padding:clamp(22px,3.5vw,32px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
       .published-article-heading{padding:0 0 clamp(18px,3vw,24px)}
       .published-article-heading h3{font-family:var(--font-display);font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
@@ -285,8 +306,8 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
           <span aria-hidden="true">↗</span>
         </a>)}
       </div>}
-      {!standalone&&!loading&&<p className="published-all-link"><a href="/blog">See all blog posts →</a></p>}
-      {!loading && !error && current && <div className="published-reader">
+      {!standalone&&!loading&&<p className="published-all-link"><a href="/blog">See all blog posts <span aria-hidden="true">→</span></a></p>}
+      {!loading && !error && current && <div key={current.id} className="published-reader">
         <div className="published-reader-controls">
           <button type="button" className="button button-dark" onClick={backToPosts}>← All posts</button>
           <span className="published-reader-hint">Post {selected! + 1} of {articles.length}</span>
