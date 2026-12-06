@@ -1,7 +1,7 @@
 .social-footer{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;margin-block:8px 0;padding:8px 12px 6px;border:1px solid var(--line);border-bottom:0;border-radius:17px 17px 0 0;background:linear-gradient(110deg,rgba(211,235,190,.42),rgba(247,246,239,.56) 50%,rgba(183,217,205,.38));color:var(--ink);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-family:var(--font-sans)}
 .social-footer-name{font-size:18px;font-weight:800;line-height:1.12;letter-spacing:.24em;word-spacing:.3em;color:inherit;text-decoration:none}
 .social-footer-tagline{font-size:10px;line-height:1.25;color:var(--muted)}
-.social-footer-note{font-size:10px;line-height:1.25;color:var(--muted);margin:0;padding-top:4px;border-top:1px solid var(--line);width:min(100%,340px);letter-spacing:.05px}
+.social-footer-note{font-size:10px;line-height:1.4;color:#fff;margin:0;padding:5px 8px;border:0;align-self:stretch;width:auto;background:#304b40;border-radius:0;letter-spacing:.15px}
 .social-footer-icons{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:0}
 .social-footer-icons a{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:inherit;text-decoration:none;transition:background-color .18s ease,color .18s ease,transform .18s ease}
 .social-footer-icons svg{width:17px;height:17px;display:block}
@@ -24,3 +24,8 @@ html[data-theme="dark"] .social-footer-icons a:nth-child(2){color:#91b9ff}html[d
 #root:has(> .social-footer)>#main{flex:1 0 auto;min-width:0}
 #root>.social-footer{flex:0 0 auto;margin-bottom:0}
 #root:has(> .social-footer)>.site-header{flex-shrink:0}
+
+/* Separate full-width copyright strip while retaining the glass panel above. */
+.social-footer .social-footer-note{margin-inline:-12px;margin-bottom:-6px;color:#fff}
+html[data-theme="dark"] .social-footer-note{background:#3c554c;color:#fff}
+@media(max-width:600px){.social-footer .social-footer-note{margin-inline:-6px;margin-bottom:-5px}}
