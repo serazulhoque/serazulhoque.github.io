@@ -68,3 +68,9 @@ html[data-theme="dark"] .engineering-contact [data-network="facebook"] .contact-
 .engineering-contact .contact-social-links a{gap:4px}
 .engineering-contact .contact-interface-foot{padding-top:8px}
 @media(max-width:380px){.contact-section.engineering-contact{padding-block:10px}.engineering-contact .contact-options{padding-block:9px}}
+
+/* Keep the terminal footer close to the lower panel edge. */
+.contact-section.engineering-contact{padding-bottom:6px}
+.engineering-contact .contact-engineering-grid{margin-bottom:8px}
+.engineering-contact .contact-interface-foot{padding-top:6px}
+@media(max-width:380px){.contact-section.engineering-contact{padding-bottom:5px}}
