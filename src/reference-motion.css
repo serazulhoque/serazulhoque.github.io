@@ -310,36 +310,8 @@
   letter-spacing:normal;
 }
 
-/* Visitor wall / moderated guestbook */
-.visitor-wall{border-top:1px solid var(--line)}
-.visitor-wall .section-label{margin-bottom:38px}
-.visitor-wall-intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:end;gap:50px;margin-bottom:35px}
-.visitor-wall-kicker,.visitor-wall-number{font-family:var(--font-label);font-size:10px;letter-spacing:1.4px;color:#76934c}
-.visitor-wall-intro h2{font:800 clamp(37px,5vw,65px)/1.12 var(--font-display);margin:13px 0 0;letter-spacing:-.025em}
-.visitor-wall-intro h2 em{font-weight:800;color:#738a60}
-.visitor-wall-intro>p,.visitor-wall-compose>div>p:last-child{font-size:16px;line-height:1.55;color:var(--muted)}
-.visitor-wall-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:34px}
-.visitor-wall-card{min-width:0;border:1px solid var(--line);background:var(--paper);padding:25px 22px;border-radius:4px}
-.visitor-wall-quote{font:400 20px/1.55 var(--font-display);margin:22px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.visitor-wall-author{font-family:var(--font-label);font-size:12px;font-weight:400;color:var(--muted);overflow-wrap:anywhere}
-.visitor-wall-compose{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(25px,5vw,80px);padding:clamp(24px,4vw,45px);border:1px solid var(--line);border-radius:4px}
-.visitor-wall-compose h3{font:600 clamp(30px,4vw,47px)/1.15 var(--font-display);margin:15px 0 20px}
-.visitor-wall-compose form{display:grid;gap:10px;min-width:0}
-.visitor-wall-compose label{font-size:12px;font-weight:600;margin-top:3px}
-.visitor-wall-compose input,.visitor-wall-compose textarea{display:block;width:100%;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:3px;background:var(--paper);color:var(--ink);font:16px/1.55 var(--font-body);padding:11px 13px;resize:vertical}
-.visitor-wall-compose input:focus-visible,.visitor-wall-compose textarea:focus-visible{outline:2px solid #7d9b4e;outline-offset:2px}
-.visitor-wall-submit{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:6px}
-.visitor-wall-submit>span{font-size:11px;color:var(--muted)}
-.visitor-wall-submit .button:disabled{opacity:.6;cursor:wait}
-.visitor-wall-feedback{font-size:12px;line-height:1.6;min-height:1.4em;color:var(--muted)}
 @media(max-width:800px){.visitor-wall-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
- .visitor-wall-intro,.visitor-wall-compose{grid-template-columns:minmax(0,1fr);gap:20px}
- .visitor-wall-cards{grid-template-columns:minmax(0,1fr)}
- .visitor-wall-card{padding:20px}
- .visitor-wall-quote{font-size:20px}
- .visitor-wall-compose{padding:20px}
- .visitor-wall-submit{align-items:start;flex-wrap:wrap}
 }
 
 
@@ -369,21 +341,7 @@
 
 
 /* More compact visitor notes section, while keeping the same design. */
-.visitor-wall{padding-top:56px;padding-bottom:58px}
-.visitor-wall .section-label{margin-bottom:24px}
-.visitor-wall-intro{gap:30px;margin-bottom:23px}
-.visitor-wall-intro h2{font-size:clamp(31px,4vw,52px)}
-.visitor-wall-cards{gap:12px;margin-bottom:22px}
-.visitor-wall-card{padding:18px 17px}
-.visitor-wall-quote{font-size:17px;line-height:1.55;margin:14px 0}
-.visitor-wall-compose{gap:clamp(20px,3vw,45px);padding:clamp(18px,3vw,30px)}
-.visitor-wall-compose h3{font-size:clamp(26px,3vw,38px);margin:10px 0 12px}
 @media(max-width:600px){
-  .visitor-wall{padding-top:40px;padding-bottom:42px}
-  .visitor-wall-intro{gap:15px}
-  .visitor-wall-card{padding:16px}
-  .visitor-wall-quote{font-size:17px}
-  .visitor-wall-compose{padding:17px;gap:17px}
 }
 
 
@@ -391,21 +349,11 @@
    Defaults are the existing site design; no deployment is required for later edits. */
 .hero h1{font-size:calc(clamp(64px,6.3vw,95px) * var(--site-hero-scale,1))}
 .hero-intro{font-size:calc(16px * var(--site-intro-scale,1))}
-.visitor-wall-intro h2{font-size:calc(clamp(31px,4vw,52px) * var(--site-visitor-scale,1))}
-.visitor-wall-compose h3{font-size:calc(clamp(26px,3vw,38px) * var(--site-visitor-scale,1))}
-.visitor-wall-quote{font-size:calc(17px * var(--site-visitor-scale,1))}
-.visitor-wall{padding-top:calc(56px * var(--site-visitor-spacing,1));padding-bottom:calc(58px * var(--site-visitor-spacing,1))}
-.visitor-wall .section-label{margin-bottom:calc(24px * var(--site-visitor-spacing,1))}
-.visitor-wall-intro{margin-bottom:calc(23px * var(--site-visitor-spacing,1))}
-.visitor-wall-card{padding:calc(18px * var(--site-visitor-spacing,1)) calc(17px * var(--site-visitor-spacing,1))}
-.visitor-wall-cards{gap:calc(12px * var(--site-visitor-spacing,1));margin-bottom:calc(22px * var(--site-visitor-spacing,1))}
-.visitor-wall-compose{padding:calc(30px * var(--site-visitor-spacing,1))}
-.section-space:not(.visitor-wall):not(.journey-section){
+.section-space:not(.journey-section){
   padding-top:calc(99px * var(--site-section-spacing,1));
   padding-bottom:calc(104px * var(--site-section-spacing,1));
 }
 .brand-avatar{width:calc(52px * var(--site-profile-scale,1));height:calc(52px * var(--site-profile-scale,1));flex-basis:calc(52px * var(--site-profile-scale,1))}
-:root[data-site-show-visitor-wall="false"] .visitor-wall,
 :root[data-site-show-education="false"] #education,
 :root[data-site-show-experience="false"] #experience,
 :root[data-site-show-ask-me="false"] .portfolio-assistant,
@@ -423,10 +371,7 @@
 @media(max-width:600px){
   .hero h1{font-size:calc(clamp(42px,10.8vw,61px) * var(--site-hero-scale,1))}
   .hero-intro{font-size:calc(16px * var(--site-intro-scale,1))}
-  .visitor-wall{padding-top:calc(40px * var(--site-visitor-spacing,1));padding-bottom:calc(42px * var(--site-visitor-spacing,1))}
-  .visitor-wall-card{padding:calc(16px * var(--site-visitor-spacing,1))}
-  .visitor-wall-compose{padding:calc(17px * var(--site-visitor-spacing,1))}
-  .section-space:not(.visitor-wall):not(.journey-section){
+  .section-space:not(.journey-section){
     padding-top:calc(56px * var(--site-section-spacing,1));
     padding-bottom:calc(60px * var(--site-section-spacing,1));
   }
@@ -447,9 +392,6 @@
 .extra-story-body,
 .journey-detail-description,
 .journey-detail-short,
-.visitor-wall-quote,
-.visitor-wall-intro>p,
-.visitor-wall-compose>div>p:last-child,
 .focus-list p,
 .scenario-copy p {
   white-space:pre-wrap;

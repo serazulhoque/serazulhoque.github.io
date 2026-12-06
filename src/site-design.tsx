@@ -6,13 +6,10 @@ import {useLiveSite} from "./live-site";
 const scaleKeys:Record<string,string>={
   hero_scale:"--site-hero-scale",
   intro_scale:"--site-intro-scale",
-  visitor_scale:"--site-visitor-scale",
-  visitor_spacing:"--site-visitor-spacing",
   section_spacing:"--site-section-spacing",
   profile_scale:"--site-profile-scale"
 };
 const visibilityKeys:Record<string,string>={
-  show_visitor_wall:"site-show-visitor-wall",
   show_education:"site-show-education",
   show_experience:"site-show-experience",
   show_ask_me:"site-show-ask-me",

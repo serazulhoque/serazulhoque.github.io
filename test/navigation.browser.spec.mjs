@@ -182,18 +182,12 @@ for (const [mode, width, height] of [
 }
 
 
-test("contact page has two side-by-side choices and submits the form to the email service", async ({ page }) => {
+test("contact page retains email form without visitor thoughts", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/get-in-touch/");
   const first=page.getByRole("button",{name:"SEND TO ME"});
-  const second=page.getByRole("link",{name:"Leave a Thought"});
+  await expect(page.getByRole("link",{name:"Leave a Thought"})).toHaveCount(0);
   await expect(first).toBeVisible();
-  await expect(second).toBeVisible();
-  const a=await first.boundingBox();
-  const b=await second.boundingBox();
-  expect(a).not.toBeNull();
-  expect(b).not.toBeNull();
-  expect(Math.abs(a.y-b.y)).toBeLessThan(5);
   await first.click();
   await expect(page.locator("#contact-mail-panel")).toBeVisible();
   await page.getByLabel("Your name").fill("Example Visitor");
@@ -213,18 +207,14 @@ test("contact page has two side-by-side choices and submits the form to the emai
   await page.getByRole("button",{name:"Send message"}).click();
   await expect(page.getByRole("status")).toContainText("submitted for email delivery");
   expect(received).toBe(true);
-  await second.click();
-  await expect(page).toHaveURL(/\/#visitor-compose$/);
-  await expect(page.locator("#visitor-compose")).toBeVisible();
-  await expect(page.getByLabel("Your display name")).toBeVisible();
 });
 
-test("homepage contact choices use the same visitor note and mail form",async ({page})=>{
+test("homepage contact keeps the email form and no visitor note",async ({page})=>{
   await page.goto("/");
   const contact=page.locator("#contact");
   await expect(contact.getByRole("button",{name:"SEND TO ME"})).toBeVisible();
-  await expect(contact.getByRole("link",{name:"Leave a Thought"}))
-    .toHaveAttribute("href","/#visitor-compose");
+  await expect(contact.getByRole("link",{name:"Leave a Thought"})).toHaveCount(0);
+  await expect(page.locator("#visitor-wall, #visitor-compose")).toHaveCount(0);
   await contact.getByRole("button",{name:"SEND TO ME"}).click();
   await expect(contact.locator("#contact-mail-panel")).toBeVisible();
 });

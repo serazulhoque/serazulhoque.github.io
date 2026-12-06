@@ -1,6 +1,6 @@
 import {useLiveSite} from "./live-site";
 
-export const HOME_SECTIONS=["explorations","home_stories","blog","publications","contact","visitor_wall","closing"] as const;
+export const HOME_SECTIONS=["explorations","home_stories","blog","publications","contact","closing"] as const;
 export type HomeSection=typeof HOME_SECTIONS[number];
 export type ContentStyle={titleColor?:string;bodyColor?:string;titleSize?:number;bodySize?:number};
 export type LayoutConfig={
