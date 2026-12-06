@@ -9,7 +9,6 @@ import {readPublicSession,writePublicSession} from "./public-performance";
 import SiteHeader from "./site-header";
 import Gallery from "./gallery";
 import SiteDesign from "./site-design";
-import PortfolioAssistant from "./portfolio-assistant";
 import ContactOptions from "./contact-options";
 import VisitAnalytics from "./visit-analytics";
 import {useSiteContent,textValue,ContentStories,type SiteEntry} from "./site-content";
@@ -394,7 +393,6 @@ function Home() {
     </main>
     <SiteFooter home />
     <div className={notice ? "toast visible" : "toast"} role="status" aria-live="polite">{notice}</div>
-    <PortfolioAssistant />
   </>;
 }
 
@@ -560,7 +558,6 @@ export function AboutPage() {
       <div className="journey-return wrap"><a className="subtle-link" href="/">← Back to homepage</a></div>
     </main>
     <SiteFooter />
-    <PortfolioAssistant />
   </>;
 }
 
@@ -574,7 +571,6 @@ export function BlogPage() {
       {layout.blog_page?<><PublishedArticles labels={labels} standalone layout={layout} />{layout.publications_page&&<ContentStories items={items} section="publications" layout={layout} page="blog" />}</>:<section className="wrap section-space"><h1>Blog</h1><p>Blog posts are currently hidden on this page.</p></section>}
     </main>
     <SiteFooter />
-    <PortfolioAssistant />
   </>;
 }
 
@@ -591,7 +587,6 @@ export function ContactPage() {
       <div className="journey-return wrap"><a className="subtle-link" href="/">← Back to homepage</a></div>
     </main>
     <SiteFooter />
-    <PortfolioAssistant />
   </>;
 }
 
@@ -600,7 +595,7 @@ export function AskMePage() {
     <a className="skip-link" href="#main">Skip to content</a>
     <SiteHeader />
     <main className="askme-page" id="main" aria-label="Ask Me chatbot">
-      <PortfolioAssistant standalone />
+      <p className="wrap">This feature is no longer available. <a href="/">Return home</a></p>
     </main>
   </>;
 }
