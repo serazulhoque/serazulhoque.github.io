@@ -1,16 +1,6 @@
 /* AI-inspired decoration: no changes to navigation, photo or timelines. */
 .ai-about{--ai-accent:#53783c;--ai-line:#b6c8ae;--ai-glow:#8ab467}
 html[data-theme="dark"] .ai-about{--ai-accent:#b6e697;--ai-line:#45614c;--ai-glow:#a9de82}
-.ai-about .about-neural{position:relative;width:min(100%,560px);margin:0 0 16px;isolation:isolate;border-radius:16px;background:radial-gradient(ellipse at 50% 50%,#80ad6520,transparent 72%);overflow:hidden}
-.about-neural svg{display:block;width:100%;height:auto;max-height:172px}
-.about-neural-edges{fill:none;stroke:var(--ai-line);stroke-width:1}
-.about-neural-signals{fill:none;stroke:var(--ai-accent);stroke-width:1.8;stroke-linecap:round;stroke-dasharray:4 96}
-.about-neural-signals path{animation:ai-flow 4s linear infinite}
-.about-neural-signals path:nth-child(2){animation-delay:-1.4s}
-.about-neural-signals path:nth-child(3){animation-delay:-2.7s}
-.about-neural-nodes{fill:var(--paper);stroke:var(--ai-accent);stroke-width:1.2}
-.about-neural-cores{fill:var(--ai-accent);animation:ai-pulse 3s ease-in-out infinite}
-.about-neural-labels{font:8px var(--font-label);fill:var(--muted);text-anchor:middle}
 .ai-about .about-main :is(h1,h2) em{color:var(--ai-accent)}
 @supports ((background-clip:text) or (-webkit-background-clip:text)){.ai-about .about-main :is(h1,h2) em:not([style]){background:linear-gradient(100deg,var(--ai-accent),var(--muted),var(--ai-accent));background-size:220% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:ai-heading 10s ease infinite}}
 .about-ai-terminal{display:flex;align-items:center;gap:6px;margin-top:14px;color:var(--ai-accent);font:500 12px/1.5 var(--font-label)}
@@ -29,18 +19,38 @@ html[data-theme="dark"] .ai-about{--ai-accent:#b6e697;--ai-line:#45614c;--ai-glo
 @keyframes ai-pulse{50%{opacity:.45}}
 @keyframes ai-heading{50%{background-position:100% 50%}}
 @keyframes ai-word{0%{opacity:1;clip-path:inset(0 100% 0 0)}12%,25%{opacity:1;clip-path:inset(0)}30%{opacity:1;clip-path:inset(0 100% 0 0)}31%,100%{opacity:0}}
-@media(max-width:600px){.ai-about .about-neural{margin-bottom:12px}.about-neural svg{max-height:140px}.about-ai-terminal{font-size:11px;margin-top:10px}.about-ai-tags{gap:5px}}
 @media(prefers-reduced-motion:reduce){.ai-about *{animation:none!important;transition:none!important}.ai-about .about-main :is(h1,h2) em:not([style]){color:var(--ai-accent);background:none}.about-ai-terminal-words>span:first-child{opacity:1;clip-path:none}.ai-about .about-columns p{opacity:1;transform:none}}
 
 /* Compact About layout without modifying the Dynamic Island. */
 .ai-about.about-section{display:block;padding-top:8px;margin-top:0}
 .ai-about .about-main{margin-top:0}
-.ai-about .about-neural{--ai-accent:#436ac4;--ai-line:#c3cce4;--ai-orb:#7655bd;width:min(100%,620px);margin:0 0 12px;background:radial-gradient(ellipse at 25% 40%,#699dff19,transparent 65%),radial-gradient(ellipse at 75% 60%,#9774ee18,transparent 65%)}
-html[data-theme="dark"] .ai-about .about-neural{--ai-accent:#91c9ff;--ai-line:#465477;--ai-orb:#c0a7ff}
-.about-neural svg{max-height:190px}
-.about-neural-signals path:nth-child(even){stroke:var(--ai-orb)}
-.about-neural-signals path:nth-child(4){animation-delay:-.7s}.about-neural-signals path:nth-child(5){animation-delay:-2.1s}.about-neural-signals path:nth-child(6){animation-delay:-3.4s}
-.about-neural-cores{fill:var(--ai-orb);animation:none}.about-neural-cores circle{animation:ai-pulse 2.8s ease-in-out infinite}.about-neural-cores circle:nth-child(3n){animation-delay:-.9s}.about-neural-cores circle:nth-child(3n+1){animation-delay:-1.8s}
-.about-neural-ring{fill:none;stroke:var(--ai-orb);stroke-width:1;transform-origin:385px 85px;animation:ai-ring 3s ease-out infinite}
-@keyframes ai-ring{0%{transform:scale(.75);opacity:.8}100%{transform:scale(1.65);opacity:0}}
-@media(max-width:600px){.ai-about.about-section{padding-top:4px}.about-neural svg{max-height:165px}}
+
+/* Personal constellation: scoped to About, uses the existing site theme. */
+.personal-constellation{--star:#5264b8;--star2:#7954b9;--edge:#aab4d6;--node-bg:#f7f7ff;--star-ink:#384b86;position:relative;width:min(100%,680px);margin:0 auto 24px;isolation:isolate}
+html[data-theme="dark"] .personal-constellation{--star:#a7c5ff;--star2:#c3a8ff;--edge:#56678e;--node-bg:#202b43;--star-ink:#d5defd}
+.constellation-stage{position:relative;width:100%;height:clamp(245px,48vw,340px);border-radius:24px;background:radial-gradient(ellipse at 50% 50%,#7e8ded16,transparent 68%);isolation:isolate}
+.constellation-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.constellation-orbit,.constellation-edge{fill:none;stroke:var(--edge);stroke-width:1;vector-effect:non-scaling-stroke;opacity:.65}
+.constellation-orbit{stroke-dasharray:3 8;animation:constellation-orbit 18s linear infinite}
+.constellation-orbit.outer{opacity:.38;animation-direction:reverse}
+.constellation-edge.active{stroke:var(--star2);stroke-width:2;opacity:1}
+.constellation-signal{fill:none;stroke:var(--star);stroke-width:1.8;stroke-dasharray:5 95;stroke-linecap:round;animation:ai-flow 4.4s linear infinite;vector-effect:non-scaling-stroke}
+.constellation-star{fill:var(--star2);opacity:.55;animation:constellation-twinkle 3.8s ease-in-out infinite}
+.constellation-center,.constellation-node{position:absolute;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;box-sizing:border-box;transition:scale .2s,border-color .2s,background .2s}
+.constellation-center{left:50%;top:50%;width:clamp(70px,16vw,96px);aspect-ratio:1;border:2px solid var(--star);border-radius:50%;padding:4px;background:var(--node-bg);text-decoration:none;animation:constellation-breathe 4s ease-in-out infinite}
+.constellation-center img{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover}
+.constellation-center:hover,.constellation-node:hover{scale:1.08;border-color:var(--star2)}
+.constellation-node{font:400 20px/1 var(--font-label);width:46px;height:46px;border-radius:50%;border:1px solid var(--star);background:var(--node-bg);color:var(--star);padding:0;cursor:pointer;box-shadow:0 0 12px #8588d51b}
+.constellation-node.active{background:var(--star);color:var(--node-bg);border-color:var(--star2)}
+.constellation-node-label{position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);color:var(--star-ink);font:500 10px/1.3 var(--font-label);white-space:nowrap}
+.constellation-center:focus-visible,.constellation-node:focus-visible{outline:2px solid var(--star2);outline-offset:4px}
+.constellation-detail{min-height:104px;border:1px solid var(--edge);border-radius:13px;padding:12px 16px;background:#8993d108;text-align:left;color:var(--star-ink)}
+.constellation-kicker{display:block;font:500 10px/1.3 var(--font-label);letter-spacing:1.2px;color:var(--star)}
+.constellation-detail strong{display:block;font-size:16px;line-height:1.3;margin:5px 0}
+.constellation-detail p{font-size:12px;line-height:1.5;margin:0;color:var(--star-ink)}
+@keyframes constellation-orbit{to{stroke-dashoffset:-110}}
+@keyframes constellation-twinkle{50%{opacity:.16}}
+@keyframes constellation-breathe{0%,100%{box-shadow:0 0 0 3px #9296ee22}50%{box-shadow:0 0 0 9px #9296ee16}}
+.personal-constellation:not(.is-running) *{animation-play-state:paused}
+@media(max-width:420px){.constellation-stage{height:245px}.constellation-node{width:44px;height:44px;font-size:18px}.constellation-node-label{font-size:9px}.constellation-detail{min-height:112px;padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.personal-constellation *{animation:none!important;transition:none!important}}
