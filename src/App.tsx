@@ -530,7 +530,7 @@ function AboutContent({items,entriesLoaded,labels,labelsLoaded,layout,copy,home=
   return <>
       <section className="about-section ai-about wrap section-space" id="about" tabIndex={-1}>
         <div className="about-main">
-          {home?<AboutNeuralNetwork />:<>
+          {home?<><AboutNeuralNetwork />{copy?.hero_intro&&<div className="about-columns home-introduction" data-edit-key="hero_intro">{copy.hero_intro.split(/\n[ \t]*\n+/).filter(p=>p.trim()).map((paragraph,index)=><p key={index} style={styleFor(layout,"about","body")}>{paragraph}</p>)}</div>}</>:<>
           <Heading style={styleFor(layout,"about","title")}><span data-edit-key="about_line_one">{copy?.about_line_one}</span><br /><em data-edit-key="about_line_two">{copy?.about_line_two}</em></Heading>
           <AboutTerminal />
           <div className="about-columns">
