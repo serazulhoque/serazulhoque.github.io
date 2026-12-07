@@ -530,7 +530,7 @@ function AboutContent({items,entriesLoaded,labels,labelsLoaded,layout,copy,home=
   return <>
       <section className="about-section ai-about wrap section-space" id="about" tabIndex={-1}>
         <div className="about-main">
-          <AboutNeuralNetwork />
+          {home?<AboutNeuralNetwork />:<>
           <Heading style={styleFor(layout,"about","title")}><span data-edit-key="about_line_one">{copy?.about_line_one}</span><br /><em data-edit-key="about_line_two">{copy?.about_line_two}</em></Heading>
           <AboutTerminal />
           <div className="about-columns">
@@ -540,6 +540,7 @@ function AboutContent({items,entriesLoaded,labels,labelsLoaded,layout,copy,home=
           </div>
           <AboutTechnologyLabels />
           <div className="about-signature"><div className="about-signature-stack"><HandwrittenSignature /></div><span>STUDENT · CURIOUS BY DEFAULT</span></div>
+          </>}
         </div>
       </section>
       {home&&<div className="home-about-portrait wrap"><HeroPhoto /></div>}
