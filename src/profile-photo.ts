@@ -11,32 +11,32 @@ export function getCachedProfilePhoto(): string {
   return isCachedImageUrlValid(cached) ? cached : "";
 }
 
+// Deduplicate simultaneous refreshes from the header, constellation and favicon.
+let pending = false;
+let lastRefresh = 0;
 export function getProfilePhoto(forceRefresh = false): Promise<string | null> {
-  if (forceRefresh) currentPhoto = undefined;
-  if (!currentPhoto) {
-    currentPhoto = fetch(PROFILE_URL, {
-      credentials: "omit",
-      cache: "no-store"
+  if (forceRefresh && !pending && Date.now() - lastRefresh > 1000) currentPhoto = undefined;
+  if (currentPhoto) return currentPhoto;
+  pending = true;
+  lastRefresh = Date.now();
+  const request = fetch(PROFILE_URL, {credentials:"omit",cache:"no-store"})
+    .then(response => {
+      if (!response.ok) throw new Error("Profile photo unavailable");
+      return response.json();
     })
-      .then(response => {
-        if (!response.ok) throw new Error("Profile photo unavailable");
-        return response.json();
-      })
-      .then(data => {
-        const url = typeof data?.url === "string" && /^https:\/\//.test(data.url)
-          ? (data.url as string)
-          : null;
-        if (url) writeCache(PROFILE_CACHE_KEY, url);
-        return url;
-      })
-      // Transient network errors should not permanently cache a missing photo
-      // for the rest of this page session.
-      .catch(() => {
-        currentPhoto = undefined;
-        return null;
-      });
-  }
-  return currentPhoto;
+    .then(data => {
+      const url = typeof data?.url === "string" && /^https:\/\//.test(data.url) ? data.url as string : null;
+      if (url) writeCache(PROFILE_CACHE_KEY,url);
+      return url;
+    })
+    .catch(() => null)
+    .then(url => {
+      pending = false;
+      if (!url) currentPhoto = undefined;
+      return url;
+    });
+  currentPhoto = request;
+  return request;
 }
 
 export async function updateTabIcon(): Promise<void> {
