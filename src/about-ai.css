@@ -66,3 +66,17 @@ html[data-theme="dark"] .personal-constellation{--star:#a7c5ff;--star2:#c3a8ff;-
   .constellation-detail strong{font-size:18px}
   .constellation-detail p{font-size:14px}
 }
+
+/* Keep the entire homepage constellation and its detail panel above the fold
+   on ordinary desktop and laptop viewports; long edited text may grow naturally. */
+@media(min-width:1001px){
+  #main .home-about-content>.about-section.ai-about:first-child{padding-top:0}
+  .home-about-content .personal-constellation{margin-bottom:16px}
+  .home-about-content .constellation-stage{height:clamp(260px,calc(100vh - 210px),420px);height:clamp(260px,calc(100svh - 210px),420px)}
+  .home-about-content .constellation-detail{box-sizing:border-box;min-height:100px;padding:12px 20px}
+}
+@media(min-width:1001px) and (max-height:650px){
+  .home-about-content .constellation-center{width:100px}
+  .home-about-content .constellation-node{width:50px;height:50px;font-size:22px}
+  .home-about-content .constellation-node-label{top:calc(100% + 5px)}
+}
