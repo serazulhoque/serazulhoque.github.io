@@ -26,7 +26,7 @@ html[data-theme="dark"] .ai-about{--ai-accent:#b6e697;--ai-line:#45614c;--ai-glo
 .ai-about .about-main{margin-top:0}
 
 /* Personal constellation: scoped to About, uses the existing site theme. */
-.personal-constellation{--star:#5264b8;--star2:#7954b9;--edge:#aab4d6;--node-bg:#f7f7ff;--star-ink:#384b86;position:relative;width:min(100%,680px);margin:0 auto 24px;isolation:isolate}
+.personal-constellation{--star:#5264b8;--star2:#7954b9;--edge:#aab4d6;--node-bg:#f7f7ff;--star-ink:#384b86;position:relative;width:min(110%,748px,calc(100vw - 20px));margin:0 0 24px;left:50%;transform:translateX(-50%);isolation:isolate}
 html[data-theme="dark"] .personal-constellation{--star:#a7c5ff;--star2:#c3a8ff;--edge:#56678e;--node-bg:#202b43;--star-ink:#d5defd}
 .constellation-stage{position:relative;width:100%;height:clamp(245px,48vw,340px);border-radius:24px;background:radial-gradient(ellipse at 50% 50%,#7e8ded16,transparent 68%);isolation:isolate}
 .constellation-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
@@ -54,3 +54,15 @@ html[data-theme="dark"] .personal-constellation{--star:#a7c5ff;--star2:#c3a8ff;-
 .personal-constellation:not(.is-running) *{animation-play-state:paused}
 @media(max-width:420px){.constellation-stage{height:245px}.constellation-node{width:44px;height:44px;font-size:18px}.constellation-node-label{font-size:9px}.constellation-detail{min-height:112px;padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.personal-constellation *{animation:none!important;transition:none!important}}
+
+/* Larger constellation on desktop; leave surrounding content unchanged. */
+@media(min-width:1024px){
+  .personal-constellation{width:min(110%,900px,calc(100vw - 64px))}
+  .constellation-stage{height:420px}
+  .constellation-center{width:116px}
+  .constellation-node{width:58px;height:58px;font-size:25px}
+  .constellation-node-label{font-size:12px;top:calc(100% + 8px)}
+  .constellation-detail{padding:16px 20px;min-height:116px}
+  .constellation-detail strong{font-size:18px}
+  .constellation-detail p{font-size:14px}
+}
