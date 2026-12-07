@@ -25,26 +25,38 @@ export default function SiteMotion() {
       });
     };
 
+    // Process only newly inserted elements. Batch layout reads before writes.
+    const pending = new Set<HTMLElement>();
+    const collect = (node: Node) => {
+      if (!(node instanceof HTMLElement)) return;
+      if (node.matches(selector)) pending.add(node);
+      node.querySelectorAll<HTMLElement>(selector).forEach(el => pending.add(el));
+    };
     const scan = () => {
       frame = 0;
-      if (reduced?.matches || !intersection) return;
-      document.querySelectorAll<HTMLElement>(selector).forEach(el => {
-        if (el.classList.contains("site-motion-item")) return;
-        // Already visible content must never disappear on hydration.
+      if (reduced?.matches || !intersection) { pending.clear(); return; }
+      const height = window.innerHeight;
+      const candidates = [...pending].filter(el => el.isConnected && !el.classList.contains("site-motion-item"));
+      pending.clear();
+      const measurements = candidates.map(el => {
         const bounds = el.getBoundingClientRect();
-        const visible = bounds.top < window.innerHeight && bounds.bottom > 0;
-        if (visible) { el.classList.add("site-motion-visible"); if (el.matches("h1,h2,.about-columns p,.journey-entry,.published-article-title,.gallery-tile")) el.classList.add("site-motion-enter"); }
+        return {el, visible: bounds.top < height && bounds.bottom > 0};
+      });
+      for (const {el,visible} of measurements) {
+        if (visible) {
+          el.classList.add("site-motion-visible");
+          if (el.matches("h1,h2,.about-columns p,.journey-entry,.published-article-title,.gallery-tile")) el.classList.add("site-motion-enter");
+        }
         if (el.matches(".journey-entry,.published-article-title,.gallery-tile,.about-columns p")) {
           const index = Array.prototype.indexOf.call(el.parentElement?.children ?? [], el);
           el.style.setProperty("--motion-delay", `${Math.min(Math.max(index,0),3)*45}ms`);
         }
         el.classList.add("site-motion-item");
-        if (!visible) intersection?.observe(el);
-      });
+        if (!visible) intersection.observe(el);
+      }
     };
-
     const queueScan = () => {
-      if (!frame) frame = window.requestAnimationFrame(scan);
+      if (!frame && pending.size) frame = window.requestAnimationFrame(scan);
     };
 
     const setup = () => {
@@ -57,16 +69,29 @@ export default function SiteMotion() {
           intersection?.unobserve(entry.target);
         }
       }, {threshold: 0.06, rootMargin: "0px 0px -30px 0px"});
+      collect(document.getElementById("root") ?? document.body);
       queueScan();
     };
 
     setup();
-    mutation = new MutationObserver(queueScan);
+    mutation = new MutationObserver(records => {
+      if (!intersection || reduced?.matches) return;
+      for (const record of records) {
+        record.addedNodes.forEach(collect);
+        record.removedNodes.forEach(node => {
+          if (!(node instanceof HTMLElement)) return;
+          intersection?.unobserve(node);
+          node.querySelectorAll(".site-motion-item").forEach(el => intersection?.unobserve(el));
+        });
+      }
+      queueScan();
+    });
     mutation.observe(document.getElementById("root") ?? document.body, {childList: true, subtree: true});
     const stopMedia = onMediaQueryChange(reduced, setup);
     return () => {
       if (frame) window.cancelAnimationFrame(frame);
       mutation?.disconnect();
+      pending.clear();
       stopMedia();
       clear();
     };
