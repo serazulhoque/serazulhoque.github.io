@@ -544,9 +544,9 @@ function AboutContent({items,entriesLoaded,labels,labelsLoaded,layout,copy,home=
       </section>
       {home&&<div className="home-about-portrait wrap"><HeroPhoto /></div>}
       <ContentStories items={items} section="about" layout={layout} />
-      <JourneyTimeline entries={items} entriesLoaded={entriesLoaded} labels={labels} kind="timeline" layout={layout} />
+      {!home&&<JourneyTimeline entries={items} entriesLoaded={entriesLoaded} labels={labels} kind="timeline" layout={layout} />}
       {home&&layout.home_blog&&<div data-custom-section="blog"><PublishedArticles labels={labels} limit={layout.home_blog_limit} layout={layout} /></div>}
-      <JourneyTimeline entries={items} entriesLoaded={entriesLoaded} labels={labels} kind="experience" layout={layout} />
+      {!home&&<JourneyTimeline entries={items} entriesLoaded={entriesLoaded} labels={labels} kind="experience" layout={layout} />}
   </>;
 }
 
