@@ -1,17 +1,66 @@
+import {useEffect, useRef, useState} from "react";
+import {getProfilePhoto} from "./profile-photo";
 import "./about-ai.css";
 
-export default function AboutNeuralNetwork() {
-  return <div className="about-neural" role="img" aria-label="Animated conceptual neural network connecting curiosity, knowledge and experience to learning, AI, solutions and purpose">
-    <svg viewBox="0 0 425 174" aria-hidden="true" focusable="false">
-      <g className="about-neural-edges"><path d="M40 26L155 24M40 26L155 65M40 26L155 106M40 26L155 147M40 85L155 24M40 85L155 65M40 85L155 106M40 85L155 147M40 144L155 24M40 144L155 65M40 144L155 106M40 144L155 147M155 24L270 44M155 24L270 85M155 24L270 126M155 65L270 44M155 65L270 85M155 65L270 126M155 106L270 44M155 106L270 85M155 106L270 126M155 147L270 44M155 147L270 85M155 147L270 126M270 44L385 85M270 85L385 85M270 126L385 85"/></g>
-      <g className="about-neural-signals"><path pathLength="100" d="M40 26L155 24L270 44L385 85"/><path pathLength="100" d="M40 85L155 106L270 126L385 85"/><path pathLength="100" d="M40 144L155 65L270 85L385 85"/><path pathLength="100" d="M40 26L155 147L270 126L385 85"/><path pathLength="100" d="M40 144L155 24L270 85L385 85"/><path pathLength="100" d="M40 85L155 65L270 44L385 85"/></g>
-      <g className="about-neural-nodes"><circle cx="40" cy="26" r="5"/><circle cx="40" cy="85" r="5"/><circle cx="40" cy="144" r="5"/><circle cx="155" cy="24" r="5"/><circle cx="155" cy="65" r="5"/><circle cx="155" cy="106" r="5"/><circle cx="155" cy="147" r="5"/><circle cx="270" cy="44" r="5"/><circle cx="270" cy="85" r="5"/><circle cx="270" cy="126" r="5"/><circle cx="385" cy="85" r="12"/></g>
-      <g className="about-neural-cores"><circle cx="40" cy="26" r="2.5"/><circle cx="40" cy="85" r="2.5"/><circle cx="40" cy="144" r="2.5"/><circle cx="155" cy="24" r="2.5"/><circle cx="155" cy="65" r="2.5"/><circle cx="155" cy="106" r="2.5"/><circle cx="155" cy="147" r="2.5"/><circle cx="270" cy="44" r="2.5"/><circle cx="270" cy="85" r="2.5"/><circle cx="270" cy="126" r="2.5"/><circle cx="385" cy="85" r="5"/></g>
-      <circle className="about-neural-ring" cx="385" cy="85" r="18"/>
-      <g className="about-neural-labels"><text x="40" y="16">Curiosity</text><text x="40" y="75">Knowledge</text><text x="40" y="134">Experience</text><text x="155" y="14">Learning</text><text x="155" y="55">Logic</text><text x="155" y="96">Systems</text><text x="155" y="137">Building</text><text x="270" y="34">AI</text><text x="270" y="75">Design</text><text x="270" y="116">Solutions</text><text x="385" y="111">Purpose</text></g>
-    </svg>
+const nodes = [
+  {label:"Engineering",icon:"⌘",x:22,y:20,title:"Software Engineering",description:"Learning how software works and how ideas become useful technology."},
+  {label:"AI",icon:"✧",x:78,y:20,title:"Artificial Intelligence",description:"Exploring intelligent systems with the goal of becoming an AI engineer."},
+  {label:"Origins",icon:"◎",x:13,y:52,title:"My Origins",description:"From Myanmar to pursuing higher education in Türkiye."},
+  {label:"Education",icon:"▤",x:87,y:52,title:"Education",description:"Studying Software Engineering at Istanbul Sabahattin Zaim University."},
+  {label:"Experiences",icon:"◇",x:30,y:82,title:"My Experiences",description:"Growing through personal and academic experiences."},
+  {label:"Future",icon:"↗",x:70,y:82,title:"Future Ambitions",description:"Continuing to learn, build and explore the possibilities of technology."},
+] as const;
+
+export default function AboutConstellation() {
+  const [photo,setPhoto]=useState("/profile-icon.png");
+  const [selected,setSelected]=useState<number|null>(null);
+  const [running,setRunning]=useState(false);
+  const root=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    let active=true;
+    const refresh=(force=false)=>{void getProfilePhoto(force).then(url=>{
+      if(!active||!url)return;
+      const image=new Image();
+      image.onload=()=>{if(active)setPhoto(url)};
+      image.src=url;
+    })};
+    refresh();
+    let visible=true;
+    const sync=()=>setRunning(visible&&document.visibilityState==="visible");
+    const onVisibility=()=>{sync();if(document.visibilityState==="visible")refresh()};
+    const observer=typeof IntersectionObserver!=="undefined"?new IntersectionObserver(entries=>{
+      visible=entries[0]?.isIntersecting??false;sync();
+    }):null;
+    if(observer&&root.current)observer.observe(root.current);
+    sync();
+    document.addEventListener("visibilitychange",onVisibility);
+    return ()=>{active=false;observer?.disconnect();document.removeEventListener("visibilitychange",onVisibility)};
+  },[]);
+  const detail=selected===null?null:nodes[selected];
+  return <div ref={root} className={"personal-constellation"+(running?" is-running":"")} aria-label="Explore my personal constellation">
+    <div className="constellation-stage">
+      <svg className="constellation-lines" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <ellipse className="constellation-orbit" cx="200" cy="150" rx="117" ry="108"/>
+        <ellipse className="constellation-orbit outer" cx="200" cy="150" rx="162" ry="138"/>
+        <path className="constellation-edge" d={nodes.map(n=>n.x*4+" "+n.y*3).join("L").replace(/^/,"M")+"Z"} />
+        {nodes.map((n,i)=><g key={n.label}><path className={"constellation-edge"+(selected===i?" active":"")} d={`M200 150L${n.x*4} ${n.y*3}`}/><path pathLength="100" className="constellation-signal" style={{animationDelay:`-${i*.73}s`}} d={`M200 150L${n.x*4} ${n.y*3}`}/></g>)}
+        {Array.from({length:24},(_,i)=><circle key={i} className="constellation-star" cx={(i*71+19)%390+5} cy={(i*47+13)%290+5} r={i%3===0?1.6:.8} style={{animationDelay:`-${i*.29}s`}}/>)}
+      </svg>
+      <a className="constellation-center" href="/aboutme" aria-label="Read more about Serazul Hoque" title="About Me">
+        <img src={photo} alt="Serazul Hoque" width="88" height="88" decoding="async" referrerPolicy="no-referrer" onError={()=>{if(photo!=="/profile-icon.png")setPhoto("/profile-icon.png")}}/>
+      </a>
+      {nodes.map((n,i)=><button type="button" key={n.label} className={"constellation-node"+(selected===i?" active":"")} style={{left:n.x+"%",top:n.y+"%"}} aria-pressed={selected===i} aria-controls="constellation-detail" onClick={()=>setSelected(i===selected?null:i)}>
+        <span className="constellation-node-icon" aria-hidden="true">{n.icon}</span><span className="constellation-node-label">{n.label}</span>
+      </button>)}
+    </div>
+    <div className="constellation-detail" id="constellation-detail" aria-live="polite">
+      <span className="constellation-kicker">{detail?String((selected??0)+1).padStart(2,"0")+" / "+detail.label.toUpperCase():"MY UNIVERSE"}</span>
+      <strong>{detail?.title??"Connected by curiosity and purpose"}</strong>
+      <p>{detail?.description??"Select a node to explore, or tap my photograph to visit About Me."}</p>
+    </div>
   </div>;
 }
+
 export function AboutTerminal() {
   return <div className="about-ai-terminal"><span aria-hidden="true">›</span><span className="about-ai-terminal-words" aria-hidden="true"><span>Learning.</span><span>Building.</span><span>Exploring AI.</span></span><span className="about-ai-cursor" aria-hidden="true">_</span><span className="about-ai-sr">Learning. Building. Exploring AI.</span></div>;
 }
