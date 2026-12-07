@@ -6,19 +6,20 @@ const placeholder = '<div id="root"></div>';
 if (!html.includes(placeholder)) throw new Error("Missing prerender root.");
 const renderedHome=render();
 const snapshot=JSON.parse(await readFile(new URL("../src/site-snapshot.json",import.meta.url),"utf8"));
-// The homepage now begins with the published About Me introduction. Check
-// each real paragraph: the renderer wraps blank-line-separated text in <p> tags.
-const aboutParagraphs=[
-  snapshot?.pageCopy?.about_paragraph_one,
-  snapshot?.pageCopy?.about_paragraph_two
-].filter(text=>typeof text==="string").flatMap(text=>
-  text.split(/\n\s*\n/).map(paragraph=>paragraph.trim()).filter(Boolean)
+// Validate each route against its own published content, before hydration.
+const escapeHtml=text=>text.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#x27;"}[char]));
+const paragraphs=(...texts)=>texts.filter(text=>typeof text==="string").flatMap(text=>
+  text.split(/\n[ \t]*\n+/).map(paragraph=>paragraph.trim()).filter(Boolean)
 );
-if(!snapshot?.pageCopy?.about_line_one ||
-   !renderedHome.includes(snapshot.pageCopy.about_line_one) ||
-   !aboutParagraphs.length ||
-   aboutParagraphs.some(paragraph=>!renderedHome.includes(paragraph)))
-  throw new Error("Homepage About Me content was not included in initial HTML");
+const homeParagraphs=paragraphs(snapshot?.pageCopy?.hero_intro);
+const aboutParagraphs=paragraphs(snapshot?.pageCopy?.about_paragraph_one,snapshot?.pageCopy?.about_paragraph_two);
+if(!renderedHome.includes('class="personal-constellation') ||
+   !renderedHome.includes('class="about-columns home-introduction"') ||
+   !homeParagraphs.length ||
+   homeParagraphs.some(paragraph=>!renderedHome.includes(escapeHtml(paragraph))))
+  throw new Error("Homepage constellation or introduction was not included in initial HTML");
+if(renderedHome.includes('data-edit-key="about_introduction"'))
+  throw new Error("About Me introduction must not appear on the homepage");
 // Embed published custom text sizes/colors in the initial HTML. Otherwise
 // field styles arrive only after a later API call and headings visibly jump.
 const rules=Object.entries(snapshot.layout?.styles||{})
@@ -46,8 +47,16 @@ for (const [name, renderPage] of [["about.html",renderAbout],["gallery.html",ren
   if(!original.includes(placeholder))throw new Error("Missing prerender root in "+name);
   const withStyles=rules?original.replace("</head>",'<style id="site-custom-field-styles">'+rules+"</style></head>"):original;
   const rendered=renderPage();
-  if(name==="about.html"&&!rendered.includes(snapshot.pageCopy.about_line_one))
-    throw new Error("About text was not included in initial HTML");
+  if(name==="about.html"){
+    const headings=[snapshot.pageCopy.about_line_one,snapshot.pageCopy.about_line_two];
+    if(headings.some(text=>typeof text!=="string"||!text.trim()||!rendered.includes(escapeHtml(text))) ||
+       !aboutParagraphs.length ||
+       aboutParagraphs.some(paragraph=>!rendered.includes(escapeHtml(paragraph))) ||
+       !rendered.includes('data-edit-key="about_introduction"'))
+      throw new Error("About Me headings or introduction were not included in initial HTML");
+    if(rendered.includes('class="personal-constellation')||rendered.includes('class="about-columns home-introduction"'))
+      throw new Error("Homepage-only content must not appear on About Me");
+  }
   await writeFile(path,withStyles.replace(placeholder,()=>'<div id="root">'+rendered+'</div>'));
 }
 await mkdir(new URL("../dist/askme/", import.meta.url), {recursive:true});
