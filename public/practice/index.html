@@ -634,9 +634,714 @@
     .cheat-list li {
       margin-bottom: 5px;
     }
+
+    /* --- Floating Dynamic Island (mirrored from main site, zero main-site changes) --- */
+    :root {
+      --lime: #d5ed9c;
+      --font-body: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+      --font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+      --font-label: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      color-scheme: light;
+    }
+
+    body {
+      transition: background-color 0.25s ease-in-out, color 0.25s ease-in-out;
+    }
+
+    /* Keep existing practice page header & sticky bar clear of the floating island */
+    .header {
+      padding-top: max(68px, calc(env(safe-area-inset-top) + 60px));
+    }
+    @media (min-width: 1001px) {
+      .header {
+        padding-top: 72px;
+      }
+    }
+    .quiz-topbar {
+      top: max(56px, calc(env(safe-area-inset-top) + 52px));
+    }
+    .modal-backdrop {
+      z-index: 1100;
+    }
+
+    /* Dark mode overrides controlled by the Dynamic Island Light/Dark chip */
+    html[data-theme="dark"] {
+      --bg: #121a17;
+      --card: #1b271f;
+      --primary: #c6df97;
+      --primary-hover: #d5ed9c;
+      --text: #f0f1e7;
+      --muted: #b6c1b0;
+      --border: #35463a;
+      --easy-bg: #102a22; --easy-text: #6ee7b7; --easy-border: #1e604c;
+      --med-bg: #2c2310;  --med-text: #fcd34d;  --med-border: #785515;
+      --hard-bg: #2d1619; --hard-text: #fca5a5; --hard-border: #7f2d35;
+      --correct-bg: #102a22; --correct-border: #10b981; --correct-text: #a7f3d0;
+      --wrong-bg: #2d1619;   --wrong-border: #ef4444;   --wrong-text: #fecaca;
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      color-scheme: dark;
+    }
+    html[data-theme="dark"] .header {
+      background: #17231e;
+      border-bottom-color: #c59b27;
+    }
+    html[data-theme="dark"] .header p { color: #c7d2c4; }
+    html[data-theme="dark"] .filter-btn.active,
+    html[data-theme="dark"] .start-btn,
+    html[data-theme="dark"] .btn-primary,
+    html[data-theme="dark"] .timer-pill.running {
+      background: var(--lime);
+      color: #16201b;
+      border-color: var(--lime);
+    }
+    html[data-theme="dark"] .start-btn:hover,
+    html[data-theme="dark"] .btn-primary:hover {
+      background: #e4f4c1;
+    }
+    html[data-theme="dark"] .progress-summary,
+    html[data-theme="dark"] .answered-pill,
+    html[data-theme="dark"] .toggle-pill,
+    html[data-theme="dark"] .timer-pill,
+    html[data-theme="dark"] .cheat-section h4 {
+      background: #233329;
+      color: var(--lime);
+    }
+    html[data-theme="dark"] .quiz-topbar {
+      background: rgba(27, 39, 31, 0.94);
+      border-color: var(--border);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    html[data-theme="dark"] .btn-outline {
+      background: #213026;
+      color: var(--text);
+      border-color: #415547;
+    }
+    html[data-theme="dark"] .btn-outline:hover { background: #2b3d31; }
+    html[data-theme="dark"] .btn-secondary {
+      background: #28382c;
+      color: var(--text);
+    }
+    html[data-theme="dark"] .btn-secondary:hover { background: #344839; }
+    html[data-theme="dark"] .btn-mistake {
+      background: #2d1619;
+      color: #fca5a5;
+      border-color: #7f2d35;
+    }
+    html[data-theme="dark"] .btn-mistake:hover { background: #3a1d21; }
+    html[data-theme="dark"] .btn-cheat {
+      background: #2c2310;
+      color: #fcd34d;
+      border-color: #785515;
+    }
+    html[data-theme="dark"] .btn-cheat:hover { background: #3a2e14; }
+    html[data-theme="dark"] .paper-card:hover {
+      border-color: #4b6352;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+    }
+    html[data-theme="dark"] .option-label {
+      background: #16201a;
+      color: var(--text);
+      border-color: var(--border);
+    }
+    html[data-theme="dark"] .option-label:hover {
+      background: #213026;
+      border-color: #4b6352;
+    }
+    html[data-theme="dark"] .question-card.correct .feedback {
+      background: rgba(16, 185, 129, 0.16);
+      color: #a7f3d0;
+    }
+    html[data-theme="dark"] .question-card.wrong .feedback {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+    }
+    html[data-theme="dark"] .modal-backdrop {
+      background: rgba(5, 10, 8, 0.72);
+    }
+    html[data-theme="dark"] .modal-card {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Island base & reset isolation */
+    .practice-island-root {
+      position: relative;
+      z-index: 1000;
+      view-transition-name: none;
+    }
+    .practice-island-root a { color: inherit; text-decoration: none; }
+    .practice-island-root button { font: inherit; cursor: pointer; border: none; }
+    .practice-island-root button:focus-visible,
+    .practice-island-root a:focus-visible { outline: 3px solid var(--lime); outline-offset: 4px; }
+
+    .practice-island-root .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+    }
+    .practice-island-root .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+    }
+    .practice-island-root .brand-avatar {
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      padding: 0;
+      overflow: hidden;
+      border: 2px solid var(--lime);
+      background: var(--lime);
+      color: #21332c;
+    }
+    .practice-island-root .brand-avatar img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .practice-island-root .brand-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .practice-island-root .brand-check {
+      width: 19px;
+      height: 19px;
+      flex: none;
+    }
+
+    .practice-island-root .site-island {
+      position: fixed;
+      top: max(5px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1001;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      width: min(280px, calc(100vw - 32px));
+      padding: 0;
+      border-radius: 21px;
+      background: linear-gradient(180deg, rgba(24, 35, 29, 0.76), rgba(13, 20, 17, 0.68));
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: 0 10px 28px rgba(10, 18, 14, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      backdrop-filter: blur(22px) saturate(180%);
+      overflow: hidden;
+      isolation: isolate;
+      cursor: pointer;
+      transition: transform 0.44s cubic-bezier(0.32, 1.28, 0.56, 1), width 0.44s cubic-bezier(0.32, 1.28, 0.56, 1), border-radius 0.4s cubic-bezier(0.32, 1.18, 0.56, 1), top 0.36s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.32s ease, border-color 0.32s ease, background-color 0.32s ease;
+    }
+    html[data-theme="dark"] .practice-island-root .site-island {
+      background: linear-gradient(180deg, rgba(19, 29, 24, 0.76), rgba(12, 19, 16, 0.7));
+      border-color: rgba(213, 237, 156, 0.32);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .practice-island-root .site-island::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(120deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 34%, transparent 60%);
+      opacity: 0.75;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .practice-island-root .site-island:active:not(.is-expanded) {
+      transform: translateX(-50%) scale(0.96);
+    }
+    .practice-island-root .site-island .site-island-bar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      height: 42px;
+      padding: 0 10px 0 5px;
+      box-sizing: border-box;
+      transition: height 0.36s cubic-bezier(0.32, 1.24, 0.56, 1), padding 0.36s cubic-bezier(0.32, 0.72, 0, 1), gap 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .practice-island-root .site-island .brand-avatar {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 32px;
+      border: 2px solid transparent;
+      background:
+        linear-gradient(var(--lime), var(--lime)) padding-box,
+        conic-gradient(from -90deg, var(--lime) calc(var(--island-progress, 0) * 360deg), rgba(255, 255, 255, 0.32) 0) border-box;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+      transition: width 0.36s cubic-bezier(0.34, 1.32, 0.64, 1), height 0.36s cubic-bezier(0.34, 1.32, 0.64, 1), flex-basis 0.36s cubic-bezier(0.34, 1.32, 0.64, 1), transform 0.25s ease;
+    }
+    .practice-island-root .site-island .brand-name {
+      color: #fff;
+      flex: 1;
+      justify-content: center;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 14.85px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.48);
+      transition: font-size 0.34s cubic-bezier(0.32, 0.72, 0, 1), color 0.2s ease;
+    }
+    .practice-island-root .site-island .brand-name-text {
+      display: block;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: clip;
+    }
+    .practice-island-root .site-island .brand-name:hover { color: var(--lime); }
+    .practice-island-root .site-island .brand-check {
+      width: 16px;
+      height: 16px;
+      flex: none;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+    }
+    .practice-island-root .site-island .island-toggle {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.88);
+      transition: transform 0.38s cubic-bezier(0.32, 1.28, 0.56, 1), background-color 0.2s ease, color 0.2s ease, opacity 0.25s ease, width 0.32s cubic-bezier(0.32, 0.72, 0, 1), flex-basis 0.32s cubic-bezier(0.32, 0.72, 0, 1), margin 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .practice-island-root .site-island .island-toggle:hover {
+      background: rgba(213, 237, 156, 0.26);
+      color: var(--lime);
+    }
+    .practice-island-root .site-island .island-toggle svg {
+      transition: transform 0.38s cubic-bezier(0.32, 1.28, 0.56, 1);
+    }
+    .practice-island-root .site-island.is-expanded .island-toggle svg {
+      transform: rotate(180deg);
+    }
+
+    .practice-island-root .site-island.is-compact:not(.is-expanded) {
+      top: max(4px, env(safe-area-inset-top));
+      width: min(176px, calc(100vw - 48px));
+      background: linear-gradient(180deg, rgba(18, 26, 22, 0.72), rgba(11, 17, 14, 0.66));
+      box-shadow: 0 12px 32px rgba(10, 18, 14, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .practice-island-root .site-island.is-compact:not(.is-expanded) .site-island-bar {
+      height: 38px;
+      padding: 0 10px 0 4px;
+      gap: 7px;
+    }
+    .practice-island-root .site-island.is-compact:not(.is-expanded) .brand-avatar {
+      width: 28px;
+      height: 28px;
+      flex-basis: 28px;
+    }
+    .practice-island-root .site-island.is-compact:not(.is-expanded) .brand-name {
+      font-size: 14.3px;
+      justify-content: flex-start;
+    }
+    .practice-island-root .site-island.is-compact:not(.is-expanded) .brand-name-text {
+      -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent 100%);
+      mask-image: linear-gradient(90deg, #000 72%, transparent 100%);
+    }
+    .practice-island-root .site-island.is-compact:not(.is-expanded) .brand-check {
+      width: 15px;
+      height: 15px;
+    }
+    .practice-island-root .site-island.is-compact:not(.is-expanded) .island-toggle {
+      width: 0;
+      flex-basis: 0;
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      margin-left: -7px;
+    }
+    .practice-island-root .site-island.is-rebound:not(.is-expanded) {
+      top: max(5px, env(safe-area-inset-top));
+      transform: translateX(-50%) scale(1.018);
+    }
+    .practice-island-root .site-island.is-scrolling {
+      border-color: rgba(213, 237, 156, 0.52);
+      box-shadow: 0 12px 34px rgba(10, 18, 14, 0.32), 0 0 0 1px rgba(213, 237, 156, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+
+    .practice-island-root .site-island.is-expanded {
+      top: max(5px, env(safe-area-inset-top));
+      z-index: 1001;
+      width: min(334px, calc(100vw - 24px));
+      border-radius: 26px;
+      border-color: rgba(213, 237, 156, 0.44);
+      background: linear-gradient(180deg, rgba(16, 25, 20, 0.94), rgba(11, 18, 15, 0.92));
+      box-shadow: 0 20px 48px rgba(8, 14, 11, 0.42), 0 0 0 1px rgba(213, 237, 156, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      cursor: default;
+    }
+    html[data-theme="dark"] .practice-island-root .site-island.is-expanded {
+      background: linear-gradient(180deg, rgba(19, 29, 24, 0.9), rgba(12, 19, 16, 0.86));
+      border-color: rgba(213, 237, 156, 0.46);
+    }
+    .practice-island-root .site-island.is-expanded .site-island-bar {
+      height: 46px;
+      padding: 0 12px 0 6px;
+    }
+    .practice-island-root .site-island .site-island-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.4s cubic-bezier(0.32, 1.2, 0.56, 1), opacity 0.26s ease;
+    }
+    .practice-island-root .site-island.is-expanded .site-island-drawer {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .practice-island-root .site-island-drawer-inner {
+      overflow: hidden;
+      min-height: 0;
+      padding: 0 12px;
+      transition: padding 0.32s ease;
+    }
+    .practice-island-root .site-island.is-expanded .site-island-drawer-inner {
+      padding: 2px 12px 13px;
+    }
+    .practice-island-root .site-island-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 2px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .practice-island-root .island-live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-label);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--lime);
+    }
+    .practice-island-root .island-live-badge i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 0 0 rgba(213, 237, 156, 0.6);
+      animation: island-pulse 2.2s ease-out infinite;
+    }
+    @keyframes island-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(213, 237, 156, 0.55); }
+      70% { box-shadow: 0 0 0 6px rgba(213, 237, 156, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(213, 237, 156, 0); }
+    }
+    .practice-island-root .island-utility-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .practice-island-root .island-chip-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      color: #f7f6ef;
+      font-family: var(--font-label);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+    .practice-island-root .island-chip-btn:hover {
+      background: var(--lime);
+      color: #202b26;
+    }
+    .practice-island-root .island-chip-btn[hidden] {
+      display: none;
+    }
+    .practice-island-root .site-island-links {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .practice-island-root .site-island-links a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding: 4px 6px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f3f5ec;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s ease;
+    }
+    .practice-island-root .site-island-links a:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--lime);
+    }
+
+    @media (min-width: 1001px) {
+      .practice-island-root .site-island {
+        left: 50%;
+        top: 10px;
+        transform: translateX(-50%);
+        width: 268px;
+      }
+      .practice-island-root .site-island:active:not(.is-expanded) {
+        transform: translateX(-50%) scale(0.96);
+      }
+      .practice-island-root .site-island.is-compact:not(.is-expanded) {
+        top: 5px;
+        width: 176px;
+      }
+      .practice-island-root .site-island.is-rebound:not(.is-expanded) {
+        top: 6px;
+        transform: translateX(-50%) scale(1.018);
+      }
+      .practice-island-root .site-island.is-expanded {
+        top: 10px;
+        width: 334px;
+      }
+    }
+    @media (max-width: 380px) {
+      .practice-island-root .site-island {
+        top: max(5px, env(safe-area-inset-top));
+        width: min(248px, calc(100vw - 24px));
+        border-radius: 18px;
+      }
+      .practice-island-root .site-island .site-island-bar {
+        height: 35px;
+        gap: 4px;
+        padding: 0 5px 0 3px;
+      }
+      .practice-island-root .site-island .brand-avatar { width: 27px; height: 27px; flex-basis: 27px; }
+      .practice-island-root .site-island .brand-name { font-size: 13.2px; gap: 4px; }
+      .practice-island-root .site-island .brand-check { width: 14px; height: 14px; }
+      .practice-island-root .site-island .island-toggle { width: 16px; height: 16px; flex-basis: 16px; }
+      .practice-island-root .site-island.is-compact:not(.is-expanded) {
+        top: max(4px, env(safe-area-inset-top));
+        width: min(164px, calc(100vw - 36px));
+      }
+      .practice-island-root .site-island.is-compact:not(.is-expanded) .site-island-bar {
+        height: 32px;
+        gap: 6px;
+        padding: 0 9px 0 3px;
+      }
+      .practice-island-root .site-island.is-compact:not(.is-expanded) .brand-avatar { width: 24px; height: 24px; flex-basis: 24px; }
+      .practice-island-root .site-island.is-compact:not(.is-expanded) .brand-name { font-size: 12.65px; }
+      .practice-island-root .site-island.is-compact:not(.is-expanded) .brand-check { width: 13px; height: 13px; }
+      .practice-island-root .site-island.is-expanded {
+        width: min(308px, calc(100vw - 18px));
+      }
+    }
+    @media (orientation: landscape) and (max-height: 600px) and (pointer: coarse) {
+      .practice-island-root .site-island {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background-color: #28342e;
+      }
+    }
+
+    /* Profile photo viewer dialog */
+    .profile-photo-button { cursor: zoom-in; transition: filter 0.18s; }
+    .profile-photo-button:hover:not(:disabled) { filter: brightness(1.08); }
+    .profile-photo-button:disabled { cursor: default; }
+    .profile-photo-viewer {
+      position: fixed;
+      inset: 0;
+      margin: 0;
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      height: 100dvh;
+      max-height: none;
+      padding: 88px 24px 24px;
+      border: 0;
+      background: rgba(10, 12, 15, 0.96);
+      color: #fff;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .profile-photo-viewer[open] {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: profile-photo-in 0.18s ease-out;
+    }
+    .profile-photo-viewer::backdrop { background: rgba(0, 0, 0, 0.85); }
+    .profile-photo-toolbar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px;
+      padding-top: max(20px, env(safe-area-inset-top));
+      pointer-events: none;
+    }
+    .profile-photo-toolbar h2 {
+      margin: 0;
+      font: 600 16px/1.4 var(--font-body);
+    }
+    .profile-photo-toolbar h2 span {
+      display: block;
+      font-size: 12px;
+      font-weight: 400;
+      color: #bec3c9;
+    }
+    .profile-photo-close {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border: 1px solid #ffffff30;
+      border-radius: 50%;
+      background: #ffffff18;
+      color: #fff;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+    .profile-photo-close:hover { background: #ffffff30; }
+    .profile-photo-close:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+    .profile-photo-full {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: calc(100dvh - 112px);
+      object-fit: contain;
+      box-shadow: 0 12px 60px #0005;
+    }
+    .profile-photo-error {
+      max-width: 340px;
+      text-align: center;
+      line-height: 1.6;
+    }
+    @keyframes profile-photo-in { from { opacity: 0; } to { opacity: 1; } }
+    @media (max-width: 600px) {
+      .profile-photo-viewer {
+        padding: 84px 12px 20px;
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+      }
+      .profile-photo-toolbar { padding-inline: 16px; }
+      .profile-photo-full { max-height: calc(100dvh - 120px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body { transition: none !important; }
+      .practice-island-root .site-island,
+      .practice-island-root .site-island .site-island-bar,
+      .practice-island-root .site-island .brand-avatar,
+      .practice-island-root .site-island .brand-name,
+      .practice-island-root .site-island .site-island-drawer,
+      .practice-island-root .site-island .island-toggle,
+      .practice-island-root .site-island .island-toggle svg,
+      .profile-photo-button { transition: none !important; }
+      .practice-island-root .island-live-badge i { animation: none !important; }
+      .practice-island-root .site-island.is-rebound:not(.is-expanded),
+      .practice-island-root .site-island:active:not(.is-expanded) { transform: translateX(-50%) !important; }
+      .profile-photo-viewer[open] { animation: none; }
+    }
   </style>
+  <script>
+    try {
+      var d = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+      var t = localStorage.getItem("serazul-theme");
+      var theme = t === "dark" || t === "light" ? t : (d ? "dark" : "light");
+      document.documentElement.dataset.theme = theme;
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#151e1a" : "#1e3a5f");
+    } catch (e) {}
+  </script>
 </head>
 <body>
+
+  <!-- Floating Dynamic Island (mirrored from main site) -->
+  <div class="practice-island-root">
+    <div class="wordmark site-island" id="site-island">
+      <div class="site-island-bar">
+        <button
+          type="button"
+          id="island-photo-btn"
+          class="brand-mark brand-avatar profile-photo-button"
+          aria-label="View Serazul Hoque’s profile picture"
+          aria-haspopup="dialog"
+          aria-controls="profile-photo-viewer"
+        >
+          <img id="island-photo-img" src="/profile-icon.png" alt="" decoding="sync" fetchpriority="high" referrerpolicy="no-referrer" />
+        </button>
+        <a class="brand-name" href="/" aria-label="Serazul Hoque home">
+          <span class="brand-name-text">Serazul Hoque</span>
+          <svg class="brand-check" viewBox="0 0 24 24" role="img" aria-label="Blue check decoration">
+            <path fill="#1877F2" d="m12 1.2 2.8 1.7 3.3-.1 1.5 3 3 1.6-.1 3.3 1.5 2.9-1.7 2.8.1 3.3-3 1.5-1.6 3-3.3-.1-2.5 1.5-2.9-1.7-3.3.1-1.5-3-3-1.6.1-3.3L1 13.2l1.7-2.8-.1-3.3 3-1.5 1.6-3 3.3.1L12 1.2Z" transform="translate(1.4 1.4) scale(.89)" />
+            <path d="m7.2 12.2 3.1 3.1 6.6-6.7" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          </svg>
+        </a>
+        <button
+          type="button"
+          id="island-toggle-btn"
+          class="island-toggle"
+          aria-expanded="false"
+          aria-controls="site-island-drawer"
+          aria-label="Expand Dynamic Island"
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
+      <div id="site-island-drawer" class="site-island-drawer" aria-hidden="true" inert>
+        <div class="site-island-drawer-inner">
+          <div class="site-island-status">
+            <span class="island-live-badge"><i aria-hidden="true"></i>Practice</span>
+            <div class="island-utility-actions">
+              <button type="button" id="island-top-btn" class="island-chip-btn" hidden>Top ↑</button>
+              <button type="button" id="island-theme-btn" class="island-chip-btn" aria-pressed="false" title="Switch to dark mode">Dark</button>
+            </div>
+          </div>
+          <nav class="site-island-links" aria-label="Dynamic Island quick navigation">
+            <a href="/">Home</a>
+            <a href="/aboutme">About</a>
+            <a href="/blog">Blog</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/get-in-touch">Contact</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="profile-photo-viewer" class="profile-photo-viewer" aria-labelledby="profile-photo-title">
+    <div class="profile-photo-toolbar">
+      <h2 id="profile-photo-title">Serazul Hoque <span>Profile picture</span></h2>
+      <button type="button" id="profile-photo-close" class="profile-photo-close" autofocus aria-label="Close profile picture">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M8 8 20 20M20 8 8 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <img id="profile-photo-full" class="profile-photo-full" alt="Serazul Hoque’s profile picture" referrerpolicy="no-referrer" hidden />
+    <p id="profile-photo-error" class="profile-photo-error" role="status" hidden>This photo couldn’t load. Close this viewer and refresh the page to try again.</p>
+  </dialog>
 
   <header class="header">
     <a class="author-tagline" href="https://serazulh.com" target="_blank" rel="noopener noreferrer">created by Serazul Hoque</a>
@@ -1123,6 +1828,254 @@
     });
 
     renderDashboard();
+
+    // Floating Dynamic Island controller (self-contained, no main-site dependencies)
+    (function initDynamicIsland() {
+      const island = document.getElementById("site-island");
+      const toggleBtn = document.getElementById("island-toggle-btn");
+      const drawer = document.getElementById("site-island-drawer");
+      const topBtn = document.getElementById("island-top-btn");
+      const themeBtn = document.getElementById("island-theme-btn");
+      const photoBtn = document.getElementById("island-photo-btn");
+      const photoImg = document.getElementById("island-photo-img");
+      const photoDialog = document.getElementById("profile-photo-viewer");
+      const photoClose = document.getElementById("profile-photo-close");
+      const photoFull = document.getElementById("profile-photo-full");
+      const photoError = document.getElementById("profile-photo-error");
+      if (!island || !toggleBtn || !drawer) return;
+
+      let expanded = false;
+      let photoOverflow = "";
+      let profilePhoto = "/profile-icon.png";
+      let pendingPhoto = false;
+      let lastPhotoRefresh = 0;
+      const PROFILE_URL = "https://serazul-backend.vercel.app/api/public/profile";
+      const PROFILE_CACHE_KEY = "serazul-profile-photo-v1";
+      const THEME_KEY = "serazul-theme";
+
+      function setExpanded(next) {
+        expanded = Boolean(next);
+        island.classList.toggle("is-expanded", expanded);
+        toggleBtn.setAttribute("aria-expanded", String(expanded));
+        toggleBtn.setAttribute("aria-label", expanded ? "Collapse Dynamic Island" : "Expand Dynamic Island");
+        drawer.setAttribute("aria-hidden", String(!expanded));
+        if (expanded) drawer.removeAttribute("inert");
+        else drawer.setAttribute("inert", "");
+      }
+
+      island.addEventListener("click", (event) => {
+        if (event.target.closest("a, button")) return;
+        setExpanded(!expanded);
+      });
+      toggleBtn.addEventListener("click", () => setExpanded(!expanded));
+      drawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => setExpanded(false));
+      });
+      document.addEventListener("pointerdown", (event) => {
+        if (expanded && !island.contains(event.target)) setExpanded(false);
+      });
+      window.addEventListener("keydown", (event) => {
+        if (expanded && event.key === "Escape") setExpanded(false);
+      });
+
+      const isReducedMotion = () =>
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (topBtn) {
+        topBtn.addEventListener("click", () => {
+          setExpanded(false);
+          window.scrollTo({ top: 0, behavior: isReducedMotion() ? "instant" : "smooth" });
+        });
+      }
+
+      // Theme sync shared with the main site via localStorage("serazul-theme")
+      const mediaDark = typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-color-scheme: dark)")
+        : null;
+
+      function applyTheme(theme) {
+        const isDark = theme === "dark";
+        document.documentElement.dataset.theme = theme;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", isDark ? "#151e1a" : "#1e3a5f");
+        if (themeBtn) {
+          themeBtn.setAttribute("aria-pressed", String(isDark));
+          themeBtn.setAttribute("title", isDark ? "Switch to light mode" : "Switch to dark mode");
+          themeBtn.textContent = isDark ? "Light" : "Dark";
+        }
+      }
+
+      function syncTheme() {
+        let saved = null;
+        try { saved = window.localStorage.getItem(THEME_KEY); } catch {}
+        const next = saved === "dark" || saved === "light" ? saved : (mediaDark && mediaDark.matches ? "dark" : "light");
+        applyTheme(next);
+      }
+
+      syncTheme();
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+          applyTheme(next);
+          try { window.localStorage.setItem(THEME_KEY, next); } catch {}
+        });
+      }
+      if (mediaDark) {
+        if (typeof mediaDark.addEventListener === "function") mediaDark.addEventListener("change", syncTheme);
+        else if (typeof mediaDark.addListener === "function") mediaDark.addListener(syncTheme);
+      }
+      window.addEventListener("storage", (event) => {
+        if (event.key === THEME_KEY || event.key === null) syncTheme();
+      });
+
+      // Scroll progress ring + compact/rebound/scrolling states
+      let frame = 0;
+      let lastY = window.scrollY;
+      let idleTimer = null;
+
+      function updateScroll(fromScroll) {
+        frame = 0;
+        const y = window.scrollY;
+        const dy = y - lastY;
+        lastY = y;
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = maxScroll > 20 ? Math.min(1, Math.max(0, y / maxScroll)) : 0;
+        island.style.setProperty("--island-progress", progress.toFixed(3));
+        if (topBtn) topBtn.hidden = y <= 120;
+        if (fromScroll && Math.abs(dy) > 8 && expanded) setExpanded(false);
+        if (y <= 16) {
+          island.classList.remove("is-compact", "is-rebound");
+        } else if (!fromScroll || dy > 3) {
+          island.classList.add("is-compact");
+          island.classList.remove("is-rebound");
+        } else if (dy < -3) {
+          island.classList.add("is-rebound");
+          island.classList.remove("is-compact");
+        }
+        if (fromScroll && y > 4) {
+          island.classList.add("is-scrolling");
+          if (idleTimer) clearTimeout(idleTimer);
+          idleTimer = setTimeout(() => island.classList.remove("is-scrolling"), 180);
+        }
+      }
+
+      updateScroll(false);
+      window.addEventListener("scroll", () => {
+        if (!frame) frame = window.requestAnimationFrame(() => updateScroll(true));
+      }, { passive: true });
+      window.addEventListener("resize", () => updateScroll(false), { passive: true });
+
+      // Live profile photo refresh sharing the main site's exact cache format
+      function isCachedImageUrlValid(url) {
+        if (typeof url !== "string" || !/^https:\/\//.test(url)) return false;
+        try {
+          const parsed = new URL(url);
+          const token = parsed.searchParams.get("token");
+          if (!token) return true;
+          const parts = token.split(".");
+          if (parts.length < 2) return false;
+          const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+          const payload = JSON.parse(atob(base64));
+          if (payload && typeof payload.exp === "number") {
+            return payload.exp * 1000 > Date.now() + 60000;
+          }
+        } catch {
+          return false;
+        }
+        return true;
+      }
+
+      function readCachedPhoto() {
+        try {
+          const parsed = JSON.parse(window.localStorage.getItem(PROFILE_CACHE_KEY) || "null");
+          return isCachedImageUrlValid(parsed) ? parsed : "";
+        } catch {
+          return "";
+        }
+      }
+
+      function saveCachedPhoto(url) {
+        try {
+          window.localStorage.setItem(PROFILE_CACHE_KEY, JSON.stringify(url));
+        } catch {}
+      }
+
+      function applyPhoto(url) {
+        if (!url || !photoImg) return;
+        const probe = new Image();
+        probe.onload = () => {
+          profilePhoto = url;
+          photoImg.src = url;
+        };
+        probe.src = url;
+      }
+
+      function refreshPhoto(force) {
+        if (pendingPhoto) return;
+        if (!force && lastPhotoRefresh && Date.now() - lastPhotoRefresh < 1000) return;
+        if (force && Date.now() - lastPhotoRefresh <= 1000) return;
+        pendingPhoto = true;
+        lastPhotoRefresh = Date.now();
+        fetch(PROFILE_URL, { credentials: "omit", cache: "no-store" })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            const url = data && typeof data.url === "string" && /^https:\/\//.test(data.url) ? data.url : "";
+            if (url) {
+              saveCachedPhoto(url);
+              applyPhoto(url);
+            }
+          })
+          .catch(() => {})
+          .finally(() => { pendingPhoto = false; });
+      }
+
+      if (photoImg) {
+        photoImg.addEventListener("error", () => {
+          if (profilePhoto !== "/profile-icon.png") {
+            profilePhoto = "/profile-icon.png";
+            photoImg.src = "/profile-icon.png";
+          }
+        });
+      }
+      const cachedPhoto = readCachedPhoto();
+      if (cachedPhoto) applyPhoto(cachedPhoto);
+      refreshPhoto(false);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") refreshPhoto(true);
+      });
+
+      // Full-screen profile photo viewer dialog
+      if (photoBtn && photoDialog && photoClose && photoFull && photoError) {
+        photoBtn.addEventListener("click", () => {
+          if (!profilePhoto || photoDialog.open || typeof photoDialog.showModal !== "function") return;
+          photoOverflow = document.body.style.overflow;
+          document.body.style.overflow = "hidden";
+          photoError.hidden = true;
+          photoFull.hidden = false;
+          photoFull.src = profilePhoto;
+          photoDialog.showModal();
+        });
+        photoFull.addEventListener("error", () => {
+          photoFull.hidden = true;
+          photoError.hidden = false;
+        });
+        photoClose.addEventListener("click", () => photoDialog.close());
+        photoDialog.addEventListener("click", (event) => {
+          if (event.target === photoDialog) photoDialog.close();
+        });
+        photoDialog.addEventListener("close", () => {
+          document.body.style.overflow = photoOverflow;
+          photoFull.hidden = true;
+          photoFull.removeAttribute("src");
+          photoBtn.focus({ preventScroll: true });
+        });
+        window.addEventListener("pageshow", () => {
+          if (photoDialog.open) photoDialog.close();
+          document.body.style.overflow = "";
+        });
+      }
+    })();
   </script>
 </body>
 </html>

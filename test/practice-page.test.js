@@ -11,6 +11,10 @@ test("static practice page is present with noindex meta and unlinked", () => {
   const html = readFileSync(pagePath, "utf8");
   assert.match(html, /<title>ATA-101 Final Exam/);
   assert.match(html, /<meta\s+name="robots"\s+content="noindex,\s*nofollow"\s*\/?>/i);
+  assert.match(html, /id="site-island"/);
+  assert.match(html, /id="site-island-drawer"/);
+  assert.match(html, /id="profile-photo-viewer"/);
+  assert.match(html, /html\[data-theme="dark"\]/);
 
   for (const sitemap of ["sitemap.xml", join("public", "sitemap.xml")]) {
     const xml = readFileSync(join(root, sitemap), "utf8");
