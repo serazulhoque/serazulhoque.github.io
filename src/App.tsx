@@ -338,12 +338,12 @@ function ContactSection({labels,labelsLoaded,layout,pageCopy}:{labels:Record<str
         <h2 id="contact-title" data-edit-key="contact_heading" style={styleFor(layout,"contact","title")}>{pageCopy?.contact_heading||"Let's connect."}</h2>
         <p className="contact-ideas">Ideas. Technology. Possibilities.</p>
         <p data-edit-key="contact_paragraph" style={styleFor(layout,"contact","body")}>{pageCopy?.contact_paragraph||"Great things often begin with a conversation. Have something in mind?"}</p>
+        <div className="contact-networks">
+          <p className="contact-follow-label">01 — SOCIAL NETWORKS</p>
+          <ContactSocials labels={labels}/>
+        </div>
       </div>
       <ContactOptions />
-      <div className="contact-networks">
-        <p className="contact-follow-label">01 — SOCIAL NETWORKS</p>
-        <ContactSocials labels={labels}/>
-      </div>
     </div>
     <div className="contact-interface-foot"><span className="contact-terminal-line"><span aria-hidden="true">‹/›</span><span className="contact-terminal-text">Always learning. Always building.</span></span><span className="contact-cursor" aria-hidden="true">_</span></div>
   </section>;
