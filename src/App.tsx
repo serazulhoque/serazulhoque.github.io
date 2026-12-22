@@ -1,13 +1,15 @@
 "use client";
 import SiteFooter from "./site-footer";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {useLivePageCopy} from "./page-copy";
 import {aboutIntroductionParagraphs} from "./page-copy-utils";
 import {useSiteLayout,sectionOrder,styleFor,type LayoutConfig} from "./site-layout";
-import {API_URL,requestJSON} from "./public-api";
+import {API_URL,readCache,requestJSON,writeCache} from "./public-api";
 import {readPublicSession,writePublicSession} from "./public-performance";
+import articlesSnapshot from "./articles-snapshot.json" with { type: "json" };
 import SiteHeader from "./site-header";
 import AboutNeuralNetwork, {AboutTerminal, AboutTechnologyLabels} from "./about-ai";
+import HomeIntro from "./home-intro";
 import Gallery from "./gallery";
 import SiteDesign from "./site-design";
 import ContactOptions from "./contact-options";
@@ -52,6 +54,121 @@ function HeroPhoto() {
 // Public content needs no password, Supabase key or admin token.
 const ARTICLES_API = API_URL + "/articles";
 type PublishedArticle = { id: string; title: string; document: unknown; published_at: string | null };
+type BlogMedia = { url: string; alt: string };
+const BLOG_MEDIA_CACHE_TTL = 30 * 60_000;
+const blogMediaPromises = new Map<string, Promise<BlogMedia | null>>();
+
+function getSnapshotArticles(limit?: number): PublishedArticle[] {
+  if (!Array.isArray(articlesSnapshot)) return [];
+  const valid = (articlesSnapshot as unknown[]).filter(
+    (item): item is PublishedArticle =>
+      !!item && typeof item === "object" && !Array.isArray(item) &&
+      typeof (item as PublishedArticle).id === "string" &&
+      typeof (item as PublishedArticle).title === "string"
+  );
+  return limit ? valid.slice(0, limit) : valid;
+}
+
+function readCachedBlogMedia(mediaId: string): BlogMedia | null {
+  const sessionHit = readPublicSession<BlogMedia>("blog-media:" + mediaId);
+  if (sessionHit && typeof sessionHit.url === "string" && /^https:\/\//.test(sessionHit.url)) {
+    return sessionHit;
+  }
+  const stored = readCache("blog-media-v1:" + mediaId) as { at?: unknown; url?: unknown; alt?: unknown } | null;
+  if (
+    stored &&
+    typeof stored.at === "number" &&
+    Date.now() - stored.at <= BLOG_MEDIA_CACHE_TTL &&
+    Date.now() >= stored.at &&
+    typeof stored.url === "string" &&
+    /^https:\/\//.test(stored.url)
+  ) {
+    return { url: stored.url, alt: typeof stored.alt === "string" ? stored.alt : "" };
+  }
+  return null;
+}
+
+function writeCachedBlogMedia(mediaId: string, media: BlogMedia): void {
+  writePublicSession("blog-media:" + mediaId, media);
+  writeCache("blog-media-v1:" + mediaId, { at: Date.now(), url: media.url, alt: media.alt });
+}
+
+function resolveBlogMedia(mediaId: string): Promise<BlogMedia | null> {
+  const existing = blogMediaPromises.get(mediaId);
+  if (existing) return existing;
+  const prefetched = (window as Window & { __blogMediaRequests?: Record<string, Promise<unknown>> }).__blogMediaRequests?.[mediaId];
+  const task = (prefetched
+    ? prefetched.catch(() => null)
+    : Promise.resolve(null)
+  ).then(async (prefetchedData) => {
+    const data = prefetchedData || await fetch(API_URL + "/media/" + encodeURIComponent(mediaId), { cache: "default" }).then(r => {
+      if (!r.ok) throw Error("Image unavailable");
+      return r.json();
+    });
+    if (data && typeof data.url === "string" && /^https:\/\//.test(data.url)) {
+      const next: BlogMedia = { url: data.url, alt: typeof data.alt === "string" ? data.alt : "" };
+      writeCachedBlogMedia(mediaId, next);
+      return next;
+    }
+    return null;
+  }).catch(() => null);
+  blogMediaPromises.set(mediaId, task);
+  return task;
+}
+
+function extractMediaIds(content: unknown, max = 12): string[] {
+  const ids: string[] = [];
+  const stack: unknown[] = Array.isArray(content) ? [...content] : [content];
+  while (stack.length && ids.length < max) {
+    const node = stack.shift();
+    if (!node || typeof node !== "object") continue;
+    if (Array.isArray(node)) { stack.unshift(...node); continue; }
+    const item = node as Record<string, unknown>;
+    if (item.type === "image" && typeof item.media_id === "string" && /^[0-9a-f-]{36}$/i.test(item.media_id) && !ids.includes(item.media_id)) {
+      ids.push(item.media_id);
+    }
+    if (Array.isArray(item.children)) stack.unshift(...item.children);
+  }
+  return ids;
+}
+
+function estimateReadMinutes(content: unknown): number {
+  let words = 0;
+  const stack: unknown[] = Array.isArray(content) ? [...content] : [content];
+  while (stack.length) {
+    const node = stack.shift();
+    if (!node || typeof node !== "object") continue;
+    if (Array.isArray(node)) { stack.unshift(...node); continue; }
+    const item = node as Record<string, unknown>;
+    if (item.type === "text" && typeof item.text === "string") {
+      const trimmed = item.text.trim();
+      if (trimmed) words += trimmed.split(/\s+/).length;
+    }
+    if (Array.isArray(item.children)) stack.unshift(...item.children);
+  }
+  return Math.max(1, Math.round(words / 200));
+}
+
+function prefetchArticleMedia(content: unknown): void {
+  if (typeof window === "undefined") return;
+  const ids = extractMediaIds(content, 4);
+  for (const id of ids) {
+    const cached = readCachedBlogMedia(id);
+    if (cached) {
+      const preload = new Image();
+      preload.decoding = "async";
+      preload.src = cached.url;
+      continue;
+    }
+    void resolveBlogMedia(id).then(media => {
+      if (media) {
+        const preload = new Image();
+        preload.decoding = "async";
+        preload.src = media.url;
+      }
+    });
+  }
+}
 function postSlug(title:string){
   return title.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"")
     .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,110)||"post";
@@ -78,7 +195,7 @@ function ArticleDocument({ content, layout, articleId }: { content: unknown;layo
     const tags = new Set(["p", "div", "span", "strong", "b", "em", "i", "br", "ul", "ol", "li", "h2", "h3", "blockquote"]);
     const fonts = ["system-ui, sans-serif", "Arial, sans-serif", "Georgia, serif", "Times New Roman, serif", "Verdana, sans-serif", "Courier New, monospace", "Inter, system-ui, sans-serif", "Roboto, Arial, sans-serif", "Playfair Display, Georgia, serif", "Open Sans, Arial, sans-serif", "Montserrat, Arial, sans-serif", "Cardo, Georgia, serif", "Bricolage Grotesque, sans-serif", "IBM Plex Mono, monospace"];
     const normalize = (value: string) => value.replace(/["'\s]/g, "").toLowerCase();
-    let nodes = 0, characters = 0;
+    let nodes = 0, characters = 0, imageIndex = 0;
     function append(parent: Node, item: unknown, depth: number) {
       if (nodes >= 3000 || depth > 20 || !item || typeof item !== "object" || Array.isArray(item)) return;
       nodes++;
@@ -90,15 +207,28 @@ function ArticleDocument({ content, layout, articleId }: { content: unknown;layo
         return;
       }
       if (node.type === "image" && typeof node.media_id === "string" && /^[0-9a-f-]{36}$/i.test(node.media_id)) {
+        const currentImageIndex = imageIndex++;
         const figure=document.createElement("figure");
         figure.style.cssText="margin:1.5em 0;max-width:100%;text-align:center";
-        const img=document.createElement("img");img.alt="";img.loading="lazy";img.style.cssText="display:block;max-width:100%;height:auto;margin:auto";
+        const img=document.createElement("img");
+        img.alt="";
+        img.loading=currentImageIndex===0?"eager":"lazy";
+        img.decoding="async";
+        if(currentImageIndex===0)img.fetchPriority="high";
+        img.style.cssText="display:block;max-width:100%;height:auto;margin:auto";
         figure.append(img);
         if(typeof node.caption==="string" && node.caption.trim()){const caption=document.createElement("figcaption");caption.textContent=node.caption.trim();caption.style.cssText="font:italic 14px/1.5 Cardo,Georgia,serif;color:var(--muted);margin-top:6px";figure.append(caption);}
         parent.appendChild(figure);
-        const key="blog-media:"+node.media_id;
-        const cached=readPublicSession<{url:string;alt:string}>(key);if(cached){img.src=cached.url;img.alt=cached.alt;}
-        fetch(API_URL+"/media/"+encodeURIComponent(node.media_id),{cache:"default"}).then(r=>{if(!r.ok)throw Error("Image unavailable");return r.json()}).then(data=>{if(typeof data.url==="string" && /^https:\/\//.test(data.url)){const next={url:data.url,alt:typeof data.alt==="string"?data.alt:""};writePublicSession(key,next);img.src=next.url;img.alt=next.alt;}}).catch(()=>{if(!cached)figure.remove();});
+        const cached=readCachedBlogMedia(node.media_id);
+        if(cached){img.src=cached.url;img.alt=cached.alt;}
+        void resolveBlogMedia(node.media_id).then(next=>{
+          if(next){
+            if(img.src!==next.url)img.src=next.url;
+            if(img.alt!==next.alt)img.alt=next.alt;
+          }else if(!cached){
+            figure.remove();
+          }
+        });
         return;
       }
       if (typeof node.type !== "string" || !tags.has(node.type)) return;
@@ -135,28 +265,39 @@ function ArticleDocument({ content, layout, articleId }: { content: unknown;layo
 }
 
 function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record<string,string>;limit?:number;standalone?:boolean;layout?:LayoutConfig}) {
-  const [articles, setArticles] = useState<PublishedArticle[]>([]);
+  const initialSnapshot = getSnapshotArticles(limit);
+  const [articles, setArticles] = useState<PublishedArticle[]>(initialSnapshot);
   const [selected, setSelected] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(initialSnapshot.length === 0);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [shareNotice, setShareNotice] = useState("");
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
+  const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+  useIsoLayoutEffect(() => {
+    const idx = selectedPostIndex(initialSnapshot);
+    if (idx !== null) setSelected(idx);
+  }, []);
   useEffect(() => {
     const controller = new AbortController();
     const cacheKey = "articles:"+(limit || "all");
     const cached = readPublicSession<PublishedArticle[]>(cacheKey);
-    const hasCache = Array.isArray(cached);
+    const hasCache = Array.isArray(cached) && cached.length > 0;
+    const hasInitial = hasCache || initialSnapshot.length > 0;
     if (hasCache) { setArticles(cached); setSelected(selectedPostIndex(cached)); }
-    setLoading(!hasCache); setError("");
+    setLoading(!hasInitial); setError("");
     async function load() {
       try {
         const all: PublishedArticle[] = [];
         for (let page = 1; page <= (limit?1:20); page++) {
           const url = `${ARTICLES_API}?page=${page}&limit=${limit?Math.max(1,Math.min(50,limit)):50}`;
           const options = {signal: controller.signal};
-          const data = await requestJSON<{items: Array<PublishedArticle & {status:string}>;total:number}>(url, options, 10000).catch(error => { if (controller.signal.aborted) throw error; return requestJSON<{items: Array<PublishedArticle & {status:string}>;total:number}>(url, options, 15000); });
+          const win = window as Window & { __blogArticlesRequest?: Promise<unknown> };
+          const prefetched = page === 1 && !limit && win.__blogArticlesRequest ? win.__blogArticlesRequest : null;
+          if (prefetched) win.__blogArticlesRequest = undefined;
+          const fetchPage = () => requestJSON<{items: Array<PublishedArticle & {status:string}>;total:number}>(url, options, 10000).catch(error => { if (controller.signal.aborted) throw error; return requestJSON<{items: Array<PublishedArticle & {status:string}>;total:number}>(url, options, 15000); });
+          const data = (prefetched ? await prefetched.catch(() => null) : null) as {items: Array<PublishedArticle & {status:string}>;total:number} | null || await fetchPage();
           if (!Array.isArray(data.items) || !Number.isInteger(data.total) || data.total < 0)
             throw new Error("Invalid article response");
           for (const item of data.items) {
@@ -172,7 +313,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
           setSelected(selectedPostIndex(fresh));
         }
       } catch {
-        if (!controller.signal.aborted && !hasCache) setError("Posts couldn’t load right now. Please try again.");
+        if (!controller.signal.aborted && !hasInitial) setError("Posts couldn’t load right now. Please try again.");
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -180,6 +321,11 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
     void load();
     return () => controller.abort();
   }, [retry,limit]);
+
+  useEffect(() => {
+    const activeArticle = selected === null ? null : articles[selected];
+    if (activeArticle) prefetchArticleMedia(activeArticle.document);
+  }, [selected, articles]);
 
   useEffect(()=>{
     const sync=()=>setSelected(selectedPostIndex(articles));
@@ -269,25 +415,42 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       .post-share-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:24px 0 0}
       .post-share-status{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
       /* Only the standalone post reader: a continuous, unboxed reading surface. */
-      .blog-page-main .published-reader{width:100%;max-width:760px;min-width:0;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0}
-      .blog-page-main .published-reader .published-article{width:100%;background:transparent;border:0;border-radius:0;box-shadow:none;padding:clamp(24px,4vw,44px) 0 0}
-      .blog-page-main .published-reader .published-article-heading{background:transparent;border:0;border-bottom:1px solid var(--line);box-shadow:none;padding:0 0 clamp(16px,2.5vw,24px);margin-bottom:clamp(16px,2.5vw,24px)}
-      .blog-page-main .published-reader .published-article-heading h3{font-size:clamp(30px,4vw,44px);line-height:1.18;margin:0}
-      .blog-page-main .published-reader .published-article-body{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;line-height:1.75}
+      .blog-page-main .published-reader{width:100%;max-width:672px;margin-inline:auto;min-width:0;background:transparent;border:0;border-radius:0;box-shadow:none;padding:clamp(12px,2vw,24px) 0 0}
+      .post-back-link{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;padding:4px 0;color:var(--muted);font-family:var(--font-body);font-size:14px;font-weight:400;cursor:pointer;transition:color .2s ease}
+      .post-back-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+      .blog-page-main .published-reader .published-article{width:100%;background:transparent;border:0;border-radius:0;box-shadow:none;padding:20px 0 0}
+      .blog-page-main .published-reader .published-article-heading{background:transparent;border:0;border-bottom:0;box-shadow:none;padding:0;margin-bottom:28px}
+      .blog-page-main .published-reader .published-article-heading h3{font-family:var(--font-display);font-size:clamp(26px,3.8vw,34px);font-weight:600;letter-spacing:-.025em;line-height:1.2;margin:0;color:var(--ink)}
+      .post-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px;font-family:var(--font-label);font-size:12px;color:var(--muted)}
+      .post-meta-row time{margin-top:0;font-size:inherit;color:inherit}
+      .post-meta-row a{color:inherit;text-underline-offset:3px}
+      .post-meta-row a:hover{color:var(--ink);text-decoration:underline}
+      .post-copy-link{display:inline-flex;align-items:center;gap:5px;background:transparent;border:0;padding:0;color:var(--muted);font-family:var(--font-label);font-size:12px;cursor:pointer;transition:color .2s ease}
+      .post-copy-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+      .post-copy-link svg{width:12px;height:12px;flex:none}
+      .blog-page-main .published-reader .published-article-body{background:transparent;border:0;border-radius:0;box-shadow:none;padding:0;font-family:var(--font-body);font-size:16px;font-weight:400;line-height:1.65;color:var(--muted)}
+      .blog-page-main .published-reader .published-article-body p,.blog-page-main .published-reader .published-article-body div{margin:0 0 16px}
+      .blog-page-main .published-reader .published-article-body strong,.blog-page-main .published-reader .published-article-body b{color:var(--ink);font-weight:600}
+      .blog-page-main .published-reader .published-article-body h2,.blog-page-main .published-reader .published-article-body h3{font-family:var(--font-display);color:var(--ink);letter-spacing:-.02em;margin:28px 0 12px}
+      .blog-page-main .published-reader .published-article-body blockquote{color:var(--ink);border-left:2px solid var(--line);padding-left:16px;margin:20px 0}
+      .blog-page-main .published-reader .published-article-body figure{margin:24px 0}
+      .blog-page-main .published-reader .published-article-body img{border-radius:8px;border:1px solid var(--line)}
       .blog-page-main .published-reader .post-share-row{background:transparent;border:0;box-shadow:none;margin:clamp(24px,4vw,40px) 0 0;padding:0}
-      .blog-page-main .published-reader-navigation{margin-top:clamp(28px,5vw,48px)}
+      .blog-page-main .published-reader-navigation{margin-top:clamp(32px,5vw,48px);padding-top:20px;border-top:1px solid var(--line)}
       @media(max-width:600px){.blog-page-main .published-reader-navigation .published-reader-hint{flex-basis:100%;order:2;text-align:center}.blog-page-main .published-reader-navigation{gap:12px}}
 
     `}</style>
-    <div className="section-label"><span>{textValue(labels,"publications_label","03 / NOTES ALONG THE WAY")}</span><span className="small-line" /></div>
-    <h2 id="articles-title" data-edit-key="blog_title" style={layout?styleFor(layout,"blog","title"):undefined}>{textValue(labels,"blog_title","Posts")}</h2>
-    <p className="published-articles-intro" data-edit-key="publications_intro">{textValue(labels,"publications_intro","Thoughts, discoveries, and things I’m learning.")}</p>
+    {!(standalone && current) && <>
+      <div className="section-label"><span>{textValue(labels,"publications_label","03 / NOTES ALONG THE WAY")}</span><span className="small-line" /></div>
+      <h2 id="articles-title" data-edit-key="blog_title" style={layout?styleFor(layout,"blog","title"):undefined}>{textValue(labels,"blog_title","Posts")}</h2>
+      <p className="published-articles-intro" data-edit-key="publications_intro">{textValue(labels,"publications_intro","Thoughts, discoveries, and things I’m learning.")}</p>
+    </>}
     <div aria-busy={loading}>
       {loading && <p className="published-articles-status" role="status">Loading posts…</p>}
       {error && <div className="published-articles-status" role="status"><p>{error}</p><button type="button" className="button button-dark" onClick={() => setRetry(value => value + 1)}>Try again</button></div>}
       {!loading && !error && articles.length === 0 && <p className="published-articles-status">No published posts yet.</p>}
       {!loading && !error && selected === null && <div className="published-articles-list">
-        {articles.map((article, index) => <a key={article.id} href={postUrl(article)} className="published-article-title" onClick={event=>{if(standalone&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();openPost(index);}}}>
+        {articles.map((article, index) => <a key={article.id} href={postUrl(article)} className="published-article-title" onMouseEnter={() => prefetchArticleMedia(article.document)} onFocus={() => prefetchArticleMedia(article.document)} onClick={event=>{if(standalone&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();openPost(index);}}}>
           <span><strong data-edit-key={"article:"+article.id+":title"} style={layout?styleFor(layout,"article:"+article.id,"title"):undefined}>{article.title}</strong>{displayDate(article.published_at) && <small>{displayDate(article.published_at)}</small>}</span>
           <span aria-hidden="true">↗</span>
         </a>)}
@@ -295,8 +458,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       {!standalone&&!loading&&<p className="published-all-link"><a href="/blog">See all blog posts <span aria-hidden="true">→</span></a></p>}
       {!loading && !error && current && <div key={current.id} className="published-reader">
         <div className="published-reader-controls">
-          <button type="button" className="button button-dark" onClick={backToPosts}>← All posts</button>
-          <span className="published-reader-hint">Post {selected! + 1} of {articles.length}</span>
+          <button type="button" className="post-back-link" onClick={backToPosts}>← All posts</button>
         </div>
         <article className="published-article"
           onTouchStart={event => {const t=event.touches[0];touchStart.current=t?{x:t.clientX,y:t.clientY}:null;}}
@@ -310,18 +472,22 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
           }}>
           <header className="published-article-heading">
             <h3 data-edit-key={"article:"+current.id+":title"} style={layout?styleFor(layout,"article:"+current.id,"title"):undefined}>{current.title}</h3>
-            {displayDate(current.published_at) && <time>{displayDate(current.published_at)}</time>}
+            <div className="post-meta-row">
+              {displayDate(current.published_at) && <time>{displayDate(current.published_at)}</time>}
+              <span>{estimateReadMinutes(current.document)} min read</span>
+              <span>By <a href="/aboutme">Serazul Hoque</a></span>
+              <button type="button" className="post-copy-link" onClick={()=>void sharePost(current)} aria-label={"Copy link to "+current.title}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                {shareNotice || "Copy link"}
+              </button>
+            </div>
           </header>
           <ArticleDocument content={current.document} layout={layout} articleId={current.id} />
-          <div className="post-share-row">
-            <button type="button" className="post-share" onClick={()=>void sharePost(current)} aria-label={"Share post: "+current.title}>↗ Share</button>
-            {shareNotice&&<span className="post-share-status" role="status">{shareNotice}</span>}
-          </div>
         </article>
         <nav className="published-reader-navigation" aria-label="Article navigation">
-          <button type="button" className="button button-dark" disabled={selected === 0} onClick={() => move(-1)}>← Previous</button>
-          <span className="published-reader-hint">Swipe left or right to read another article</span>
-          <button type="button" className="button button-dark" disabled={selected === articles.length-1} onClick={() => move(1)}>Next →</button>
+          <button type="button" className="post-back-link" disabled={selected === 0} onClick={() => move(-1)}>← Previous</button>
+          <span className="published-reader-hint">Post {selected! + 1} of {articles.length}</span>
+          <button type="button" className="post-back-link" disabled={selected === articles.length-1} onClick={() => move(1)}>Next →</button>
         </nav>
       </div>}
     </div>
@@ -392,7 +558,7 @@ function Home() {
       {layout.publications_home&&<div data-custom-section="publications" style={{order:sectionOrder(layout,"publications")}}><ContentStories items={items} section="publications" layout={layout} page="home" /></div>}
       <div data-custom-section="contact" style={{order:sectionOrder(layout,"contact")}}><ContactSection labels={labels} labelsLoaded={labelsLoaded} layout={layout} pageCopy={pageCopy} />
       <ContentStories items={items} section="contact" layout={layout} /></div>
-      <div data-custom-section="closing" style={{order:sectionOrder(layout,"closing")}}><section className="closing-section wrap"><div className="closing-star" aria-hidden="true">✳</div><p className="eyebrow" data-edit-key="closing_label">{t("closing_label","STILL EARLY. ALREADY CURIOUS.")}</p><h2 data-edit-key="closing_heading_one" style={styleFor(layout,"closing","title")}>{textValue(labels,"closing_heading_one","A journey of a thousand miles")}<br /><em data-edit-key="closing_heading_two">{textValue(labels,"closing_heading_two","begins with a single step.")}</em></h2><p data-edit-key="closing_paragraph_one" style={styleFor(layout,"closing","body")}>{textValue(labels,"closing_paragraph_one","")&&<>{textValue(labels,"closing_paragraph_one","")}<br /></>}<span data-edit-key="closing_paragraph_two">{textValue(labels,"closing_paragraph_two","this is just the starting point.")}</span></p><button className="button button-dark" onClick={() => copy(new URL("./", window.location.href).href, "Portfolio link copied.")}>Share this portfolio <Arrow diagonal /></button></section></div>
+      <div data-custom-section="closing" style={{order:sectionOrder(layout,"closing")}}><section className="closing-section wrap"><h2 data-edit-key="closing_heading_one" style={styleFor(layout,"closing","title")}>{textValue(labels,"closing_heading_one","A journey of a thousand miles")}<br /><em data-edit-key="closing_heading_two">{textValue(labels,"closing_heading_two","begins with a single step.")}</em></h2><p data-edit-key="closing_paragraph_one" style={styleFor(layout,"closing","body")}>{textValue(labels,"closing_paragraph_one","")&&<>{textValue(labels,"closing_paragraph_one","")}<br /></>}<span data-edit-key="closing_paragraph_two">{textValue(labels,"closing_paragraph_two","this is just the starting point.")}</span></p><button className="button button-dark" onClick={() => copy(new URL("./", window.location.href).href, "Portfolio link copied.")}>Share this portfolio <Arrow diagonal /></button></section></div>
       </div>
     </main>
     <SiteFooter home />
@@ -528,9 +694,9 @@ function AboutContent({items,entriesLoaded,labels,labelsLoaded,layout,copy,home=
   const t=(key:string,fallback:string)=>labelsLoaded?textValue(labels,key,fallback):"";
   const Heading=home?"h1":"h2";
   return <>
+      {home ? <HomeIntro layout={layout} /> : (
       <section className="about-section ai-about wrap section-space" id="about" tabIndex={-1}>
         <div className="about-main">
-          {home?<><AboutNeuralNetwork />{copy?.hero_intro&&<div className="about-columns home-introduction" data-edit-key="hero_intro">{copy.hero_intro.split(/\n[ \t]*\n+/).filter(p=>p.trim()).map((paragraph,index)=><p key={index} style={styleFor(layout,"about","body")}>{paragraph}</p>)}</div>}</>:<>
           <Heading style={styleFor(layout,"about","title")}><span data-edit-key="about_line_one">{copy?.about_line_one}</span><br /><em data-edit-key="about_line_two">{copy?.about_line_two}</em></Heading>
           <AboutTerminal />
           <div className="about-columns">
@@ -540,10 +706,9 @@ function AboutContent({items,entriesLoaded,labels,labelsLoaded,layout,copy,home=
           </div>
           <AboutTechnologyLabels />
           <div className="about-signature"><div className="about-signature-stack"><HandwrittenSignature /></div><span>STUDENT · CURIOUS BY DEFAULT</span></div>
-          </>}
         </div>
       </section>
-      {home&&<div className="home-about-portrait wrap"><HeroPhoto /></div>}
+      )}
       <ContentStories items={items} section="about" layout={layout} />
       {!home&&<JourneyTimeline entries={items} entriesLoaded={entriesLoaded} labels={labels} kind="timeline" layout={layout} />}
       {home&&layout.home_blog&&<div data-custom-section="blog"><PublishedArticles labels={labels} limit={layout.home_blog_limit} layout={layout} /></div>}

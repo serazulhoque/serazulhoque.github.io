@@ -12,6 +12,7 @@ async function load(path){
   return data;
 }
 const file=new URL("../src/site-snapshot.json",import.meta.url);
+const articlesFile=new URL("../src/articles-snapshot.json",import.meta.url);
 try {
   const [pageRows,labelsRows,entryRows,layoutRows]=await Promise.all([
     load("/page_sections?select=*&id=eq.1"),
@@ -31,4 +32,19 @@ try {
   if(!backup?.pageCopy?.hero_line_one || !Array.isArray(backup.items))
     throw error;
   console.warn("Using last committed published snapshot:",error.message);
+}
+
+try {
+  const response=await fetch("https://serazul-backend.vercel.app/api/public/articles?page=1&limit=50",{
+    signal:AbortSignal.timeout(12000),
+    cache:"no-store"
+  });
+  if(!response.ok)throw new Error("Cannot snapshot articles: "+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data?.items))throw new Error("Invalid articles response");
+  const published=data.items.filter(x=>x&&typeof x.id==="string"&&typeof x.title==="string"&&x.status==="published");
+  await writeFile(articlesFile,JSON.stringify(published));
+  console.log("Loaded "+published.length+" published blog post(s) into initial snapshot");
+} catch(error) {
+  console.warn("Using last committed blog snapshot:",error.message);
 }

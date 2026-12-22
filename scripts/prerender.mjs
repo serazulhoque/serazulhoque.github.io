@@ -11,13 +11,11 @@ const escapeHtml=text=>text.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">
 const paragraphs=(...texts)=>texts.filter(text=>typeof text==="string").flatMap(text=>
   text.split(/\n[ \t]*\n+/).map(paragraph=>paragraph.trim()).filter(Boolean)
 );
-const homeParagraphs=paragraphs(snapshot?.pageCopy?.hero_intro);
 const aboutParagraphs=paragraphs(snapshot?.pageCopy?.about_paragraph_one,snapshot?.pageCopy?.about_paragraph_two);
-if(!renderedHome.includes('class="personal-constellation') ||
-   !renderedHome.includes('class="about-columns home-introduction"') ||
-   !homeParagraphs.length ||
-   homeParagraphs.some(paragraph=>!renderedHome.includes(escapeHtml(paragraph))))
-  throw new Error("Homepage constellation or introduction was not included in initial HTML");
+if(!renderedHome.includes('class="home-intro') ||
+   !renderedHome.includes('serazul hoque,') ||
+   !renderedHome.includes('data-edit-key="hero_intro"'))
+  throw new Error("Homepage introduction was not included in initial HTML");
 if(renderedHome.includes('data-edit-key="about_introduction"'))
   throw new Error("About Me introduction must not appear on the homepage");
 // Embed published custom text sizes/colors in the initial HTML. Otherwise
