@@ -154,7 +154,8 @@ export default function ContactCard({
   const onStageMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
     const stage = stageRef.current;
     if (!stage || event.pointerType === "touch" || !canFollowPointer()) return;
-    const box = stage.getBoundingClientRect();
+    const aura = stage.querySelector<HTMLElement>(".contact-aura") ?? stage;
+    const box = aura.getBoundingClientRect();
     stage.style.setProperty("--mx", (event.clientX - box.left) + "px");
     stage.style.setProperty("--my", (event.clientY - box.top) + "px");
     setHover(true);

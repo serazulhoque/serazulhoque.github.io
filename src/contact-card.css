@@ -1,7 +1,7 @@
 .contact-section.open-contact{
   --ct-sage:#75845c;
-  --ct-spot:rgba(213,237,156,.42);
-  --ct-breathe:rgba(213,237,156,.22);
+  --ct-spot:rgba(213,237,156,.30);
+  --ct-breathe:rgba(213,237,156,.14);
   --ct-green:#3f7d2c;
   --ct-forest:#21332c;
   --ct-shadow:rgba(33,51,44,.22);
@@ -10,14 +10,15 @@
   --ct-ease:cubic-bezier(.22,1,.36,1);
   position:relative;
   isolation:isolate;
+  overflow-x:clip;
   border-top:0;
   padding-block:clamp(36px,5.5vw,56px) 28px;
   background:transparent;
 }
 html[data-theme="dark"] .contact-section.open-contact{
   --ct-sage:#c6df97;
-  --ct-spot:rgba(198,223,151,.18);
-  --ct-breathe:rgba(198,223,151,.10);
+  --ct-spot:rgba(198,223,151,.14);
+  --ct-breathe:rgba(198,223,151,.08);
   --ct-green:#8fcf6a;
   --ct-forest:#0f1713;
   --ct-shadow:rgba(0,0,0,.45);
@@ -34,20 +35,28 @@ html[data-theme="dark"] .contact-section.open-contact{
 }
 .contact-aura{
   position:absolute;
-  inset:-18% -22%;
+  inset:-48% -70%;
   z-index:0;
   pointer-events:none;
-  opacity:.72;
+  opacity:.58;
   background:
-    radial-gradient(520px circle at var(--mx,50%) var(--my,38%),var(--ct-spot),transparent 68%),
-    radial-gradient(280px circle at 50% 36%,var(--ct-breathe),transparent 72%);
+    radial-gradient(380px circle at var(--mx,50%) var(--my,42%),var(--ct-spot),transparent 72%),
+    radial-gradient(240px circle at 50% 40%,var(--ct-breathe),transparent 74%);
+  -webkit-mask-image:
+    linear-gradient(90deg,transparent 0%,#000 22%,#000 78%,transparent 100%),
+    linear-gradient(180deg,transparent 0%,#000 18%,#000 82%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:
+    linear-gradient(90deg,transparent 0%,#000 22%,#000 78%,transparent 100%),
+    linear-gradient(180deg,transparent 0%,#000 18%,#000 82%,transparent 100%);
+  mask-composite:intersect;
   animation:contact-aura-breathe 9s ease-in-out infinite;
   transition:opacity .6s var(--ct-ease);
 }
-.contact-stage[data-hover="true"] .contact-aura{opacity:.95}
+.contact-stage[data-hover="true"] .contact-aura{opacity:.8}
 @keyframes contact-aura-breathe{
-  0%,100%{transform:scale(1);filter:saturate(1)}
-  50%{transform:scale(1.05);filter:saturate(1.08)}
+  0%,100%{opacity:.42}
+  50%{opacity:.7}
 }
 .contact-open{position:relative;z-index:1}
 .contact-motion-ready:not(.is-revealed) .contact-reveal{
