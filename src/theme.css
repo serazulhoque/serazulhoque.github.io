@@ -72,7 +72,7 @@ html[data-theme="dark"] .contact-section p,
 html[data-theme="dark"] .closing-section>p:not(.eyebrow){
   color:var(--muted)!important
 }
-html[data-theme="dark"] .contact-section.framed-contact h2 em{
+html[data-theme="dark"] .contact-section.open-contact h2 em{
   color:#c6df97!important
 }
 

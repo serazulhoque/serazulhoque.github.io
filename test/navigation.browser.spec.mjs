@@ -163,7 +163,7 @@ for (const [mode, width, height] of [
 }
 
 
-test("contact page keeps the framed card and no visitor thoughts", async ({ page }) => {
+test("contact page keeps the open contact layout and no visitor thoughts", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/get-in-touch/");
   await expect(page.getByRole("link",{name:"Leave a Thought"})).toHaveCount(0);
@@ -174,7 +174,7 @@ test("contact page keeps the framed card and no visitor thoughts", async ({ page
   await expect(page.getByRole("link",{name:/Say hello/})).toHaveAttribute("href", /mailto:hello@serazulh.com\?subject=Project%20idea/);
 });
 
-test("homepage contact keeps the framed card and no visitor note",async ({page})=>{
+test("homepage contact keeps the open contact layout and no visitor note",async ({page})=>{
   await page.goto("/");
   const contact=page.locator("#contact");
   await expect(contact.getByRole("link",{name:/Say hello/})).toBeVisible();
