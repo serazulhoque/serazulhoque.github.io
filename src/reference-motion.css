@@ -1,12 +1,12 @@
 /* Reference typography and timing; the portfolio keeps its own colors and content. */
 .eyebrow,.section-label,.art-top,.art-bottom,.project-meta,.focus-tag,.site-footer>span,.about-signature>span:last-child,.intro-strip>span:first-child,.diagram-label,.voice-node>small,.brief-badge{font-family:var(--font-label)}
-.hero h1,.about-main :is(h1,h2),.focus-heading h2,.project-heading h2,.closing-section h2,.brief-dialog h2,.art-title{font-family:var(--font-display);letter-spacing:-.025em;font-weight:800;line-height:1.1}
+.hero h1,.about-main :is(h1,h2),.focus-heading h2,.project-heading h2,.brief-dialog h2,.art-title{font-family:var(--font-display);letter-spacing:-.025em;font-weight:800;line-height:1.1}
 .scenario-copy h3,.focus-list h3,.brief-block h3{font-family:var(--font-display);letter-spacing:-.015em;font-weight:600;line-height:1.2}
-.hero h1 em,.about-main :is(h1,h2) em,.focus-heading h2 em,.project-heading h2 em,.closing-section h2 em,.brief-dialog h2 em,.art-title em{font-style:normal}
+.hero h1 em,.about-main :is(h1,h2) em,.focus-heading h2 em,.project-heading h2 em,.brief-dialog h2 em,.art-title em{font-style:normal}
 .hero h1{font-size:clamp(64px,6.3vw,95px)}
 .hero h1 .hero-purpose{display:block;font-size:1em;line-height:1.1;margin-top:.12em}
 .hero-intro{font-size:16px;line-height:1.55;max-width:415px}
-.about-columns p,.project-heading p,.scenario-copy p,.focus-list p,.focus-heading p,.closing-section>p:not(.eyebrow),.brief-block p{font-size:16px;line-height:1.55;font-weight:400}.brief-lead{font-size:17px;line-height:1.55}
+.about-columns p,.project-heading p,.scenario-copy p,.focus-list p,.focus-heading p,.brief-block p{font-size:16px;line-height:1.55;font-weight:400}.brief-lead{font-size:17px;line-height:1.55}
 .scenario-copy h3{font-size:36px}.art-title{font-size:51px}.intro-strip p{font-size:20px}.handwriting{letter-spacing:normal}
 .desktop-nav{display:flex;align-items:center;gap:34px;font-family:var(--font-label);font-size:11px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase}
 .desktop-nav a{position:relative;padding-block:12px;transition:color .25s ease-in-out}.desktop-nav a:hover{color:#728c43}.desktop-nav a:not(.desktop-project):after{content:"";position:absolute;bottom:5px;left:0;right:1.6px;height:1px;background:#90a85c;opacity:0;transition:opacity .25s ease-in-out}.desktop-nav a:hover:after{opacity:1}
@@ -18,7 +18,7 @@
 @keyframes content-fade-in{from{opacity:0}to{opacity:1}}
 @media(max-width:1100px){.desktop-nav{gap:23px;font-size:10px}.hero h1{font-size:clamp(62px,6.7vw,77px)}.project-heading{gap:45px}.project-heading h2{font-size:61px}.scenario-copy h3{font-size:32px}}
 @media(max-width:1000px){.desktop-nav{display:none}.site-header{height:104px}.hero h1{font-size:clamp(55px,7.3vw,72px)}.hero-intro{font-size:16px}.about-columns p,.project-heading p,.scenario-copy p,.focus-list p{font-size:16px;line-height:1.55}.about-main :is(h1,h2),.focus-heading h2{font-size:39px}.project-heading h2{font-size:54px}.scenario-copy h3{font-size:30px}.art-title{font-size:44px}}
-@media(max-width:600px){.site-header{height:104px;border-bottom:none;z-index:15}.wordmark{font-size:15px}.brand-mark{width:35px;height:35px;font-size:28px}.brand-mark span{right:7px;bottom:6px}.hero{padding-top:28px}.hero h1{font-size:clamp(42px,10.8vw,61px);line-height:1.1}.hero-intro{font-size:16px;line-height:1.55;max-width:370px}.hero .eyebrow{font-size:6.5px;letter-spacing:.9px;white-space:normal}.about-main :is(h1,h2),.focus-heading h2{font-size:36px}.project-heading h2{font-size:clamp(42px,10.5vw,56px)}.about-columns p,.project-heading p,.scenario-copy p,.focus-list p,.focus-heading p,.closing-section>p:not(.eyebrow),.brief-block p{font-size:16px;line-height:1.55}.intro-strip p{font-size:19px;line-height:1.35}.intro-strip p em{display:block;margin-top:4px}.scenario-copy h3{font-size:32px;line-height:1.1}.art-title{font-size:46px}.closing-section h2{font-size:38px;line-height:1.1}.brief-dialog h2{font-size:43px}.brief-lead{font-size:16px;line-height:1.55}.handwriting{font-size:31px}.about-signature{gap:17px}.about-signature>span:last-child{font-size:6.5px;letter-spacing:.8px}}
+@media(max-width:600px){.site-header{height:104px;border-bottom:none;z-index:15}.wordmark{font-size:15px}.brand-mark{width:35px;height:35px;font-size:28px}.brand-mark span{right:7px;bottom:6px}.hero{padding-top:28px}.hero h1{font-size:clamp(42px,10.8vw,61px);line-height:1.1}.hero-intro{font-size:16px;line-height:1.55;max-width:370px}.hero .eyebrow{font-size:6.5px;letter-spacing:.9px;white-space:normal}.about-main :is(h1,h2),.focus-heading h2{font-size:36px}.project-heading h2{font-size:clamp(42px,10.5vw,56px)}.about-columns p,.project-heading p,.scenario-copy p,.focus-list p,.focus-heading p,.brief-block p{font-size:16px;line-height:1.55}.intro-strip p{font-size:19px;line-height:1.35}.intro-strip p em{display:block;margin-top:4px}.scenario-copy h3{font-size:32px;line-height:1.1}.art-title{font-size:46px}.brief-dialog h2{font-size:43px}.brief-lead{font-size:16px;line-height:1.55}.handwriting{font-size:31px}.about-signature{gap:17px}.about-signature>span:last-child{font-size:6.5px;letter-spacing:.8px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal-ready{opacity:1}.scenario-panel,.brief-dialog[open],.brief-dialog[open]::backdrop{animation:none!important}*,*:before,*:after{transition:none!important}}
 
 /* Profile avatar, decorative blue check, and compact navigation. */
@@ -358,7 +358,6 @@
 .brand-avatar{width:calc(52px * var(--site-profile-scale,1));height:calc(52px * var(--site-profile-scale,1));flex-basis:calc(52px * var(--site-profile-scale,1))}
 :root[data-site-show-education="false"] #education,
 :root[data-site-show-experience="false"] #experience,
-:root[data-site-show-ask-me="false"] .portfolio-assistant,
 :root[data-site-show-home-photo="false"] .hero-photo{display:none!important}
 :root[data-site-show-home-photo="false"] .hero{grid-template-columns:minmax(0,1fr)}
 @media(max-width:1100px){

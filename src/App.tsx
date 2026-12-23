@@ -21,10 +21,6 @@ import {useSiteContent,textValue,ContentStories,type SiteEntry} from "./site-con
 import {LiveSiteProvider} from "./live-site";
 import SiteMotion from "./site-motion";
 
-function Arrow({ diagonal = false }: { diagonal?: boolean }) {
-  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={diagonal ? "M6 18 18 6M6 6h12v12" : "M4 12h15m-6-6 6 6-6 6"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-}
-
 type BlogMedia = { url: string; alt: string };
 const BLOG_MEDIA_CACHE_TTL = 30 * 60_000;
 const blogMediaPromises = new Map<string, Promise<BlogMedia | null>>();
@@ -474,7 +470,6 @@ function ContactSection({labels,labelsLoaded,layout,pageCopy,standalone=false}:{
     <div className="contact-engineering-grid">
       <div className="contact-intro">
         <Heading id="contact-title" data-edit-key="contact_heading" style={styleFor(layout,"contact","title")}>{pageCopy?.contact_heading||"Let's connect."}</Heading>
-        <p className="contact-ideas">Ideas. Technology. Possibilities.</p>
         <p data-edit-key="contact_paragraph" style={styleFor(layout,"contact","body")}>{pageCopy?.contact_paragraph||"Great things often begin with a conversation. Have something in mind?"}</p>
         <div className="contact-networks">
           <p className="contact-follow-label">SOCIAL NETWORKS</p>
@@ -491,9 +486,7 @@ function Home() {
   const layout=useSiteLayout();
   const {items,entriesLoaded,labels,labelsLoaded}=useSiteContent();
   const t=(key:string,fallback:string)=>labelsLoaded?textValue(labels,key,fallback):"";
-  const [notice, setNotice] = useState("");
   const pageCopy=useLivePageCopy();
-  useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(""), 3200); return () => clearTimeout(timer); }, [notice]);
   useEffect(() => {
     const elements = Array.from(document.querySelectorAll<HTMLElement>(".hero-photo[data-reveal]"));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -510,12 +503,6 @@ function Home() {
     return () => { observer.disconnect(); reduced.removeEventListener("change", showAll); elements.forEach(el => el.classList.remove("reveal-ready", "is-visible")); };
   }, []);
 
-  async function copy(text: string, success: string) {
-    try { await navigator.clipboard.writeText(text); setNotice(success); }
-    catch { setNotice("Copy unavailable in this browser. You can copy the link from your address bar."); }
-  }
-
-
   return <>
     <a className="skip-link" href="#main">Skip to content</a>
     <SiteHeader />
@@ -530,11 +517,10 @@ function Home() {
       {layout.publications_home&&<div data-custom-section="publications" style={{order:sectionOrder(layout,"publications")}}><ContentStories items={items} section="publications" layout={layout} page="home" /></div>}
       <div data-custom-section="contact" style={{order:sectionOrder(layout,"contact")}}><ContactSection labels={labels} labelsLoaded={labelsLoaded} layout={layout} pageCopy={pageCopy} />
       <ContentStories items={items} section="contact" layout={layout} /></div>
-      <div data-custom-section="closing" style={{order:sectionOrder(layout,"closing")}}><section className="closing-section wrap"><h2 data-edit-key="closing_heading_one" style={styleFor(layout,"closing","title")}>{textValue(labels,"closing_heading_one","A journey of a thousand miles")}<br /><em data-edit-key="closing_heading_two">{textValue(labels,"closing_heading_two","begins with a single step.")}</em></h2><p data-edit-key="closing_paragraph_one" style={styleFor(layout,"closing","body")}>{textValue(labels,"closing_paragraph_one","")&&<>{textValue(labels,"closing_paragraph_one","")}<br /></>}<span data-edit-key="closing_paragraph_two">{textValue(labels,"closing_paragraph_two","this is just the starting point.")}</span></p><button className="button button-dark" onClick={() => copy(new URL("./", window.location.href).href, "Portfolio link copied.")}>Share this portfolio <Arrow diagonal /></button></section></div>
+      <div data-custom-section="closing" style={{order:sectionOrder(layout,"closing")}}><section className="closing-section wrap"><h2 data-edit-key="closing_heading_one" style={styleFor(layout,"closing","title")}>{textValue(labels,"closing_heading_one","A journey of a thousand miles")}<br /><em data-edit-key="closing_heading_two">{textValue(labels,"closing_heading_two","begins with a single step.")}</em></h2><p data-edit-key="closing_paragraph_one" style={styleFor(layout,"closing","body")}>{textValue(labels,"closing_paragraph_one","")&&<>{textValue(labels,"closing_paragraph_one","")}<br /></>}<span data-edit-key="closing_paragraph_two">{textValue(labels,"closing_paragraph_two","this is just the starting point.")}</span></p></section></div>
       </div>
     </main>
     <SiteFooter home />
-    <div className={notice ? "toast visible" : "toast"} role="status" aria-live="polite">{notice}</div>
   </>;
 }
 
@@ -628,7 +614,7 @@ function JourneyTimeline({entries,entriesLoaded,labels,kind,layout}:{entries:Sit
   if(experience && timeline.length===0)return null;
   const id=experience?"experience":"education";
   return <section className={"journey-section journey-inline wrap section-space"+(experience?" experience-section":"")} id={id} aria-labelledby={id+"-title"}>
-    <div className="section-label"><span>{experience?"EXPERIENCE":textValue(labels,"journey_label","THE PATH SO FAR").replace(/^\s*\d+\s*\/\s*/,"")}</span><span className="small-line" /></div>
+    {experience&&<div className="section-label"><span>EXPERIENCE</span><span className="small-line" /></div>}
     <div className="journey-intro">
       <div><p className="journey-eyebrow">{experience?"WHAT I'VE WORKED ON":textValue(labels,"journey_eyebrow","A JOURNEY STILL UNFOLDING")}</p>
         <h2 id={id+"-title"}>{experience?"Experience":"Education"}</h2></div>
@@ -735,16 +721,6 @@ export function ContactPage() {
   </>;
 }
 
-export function AskMePage() {
-  return <>
-    <a className="skip-link" href="#main">Skip to content</a>
-    <SiteHeader />
-    <main className="askme-page" id="main" aria-label="Ask Me chatbot">
-      <p className="wrap">This feature is no longer available. <a href="/">Return home</a></p>
-    </main>
-  </>;
-}
-
 export default function App() {
   const [path, setPath] = useState(() => currentPathname());
   useEffect(() => {
@@ -762,8 +738,7 @@ export default function App() {
     <SiteMotion />
     <SiteDesign />
     {/^\/blog(?:\/.*)?$/.test(path)
-      ? <BlogPage /> : /^\/askme\/?$/.test(path)
-      ? <AskMePage /> : ["/gallery", "/gallery/"].includes(path)
+      ? <BlogPage /> : ["/gallery", "/gallery/"].includes(path)
       ? <Gallery /> : ["/aboutme", "/aboutme/"].includes(path)
       ? <AboutPage /> : ["/get-in-touch", "/get-in-touch/"].includes(path)
       ? <ContactPage /> : <Home />}

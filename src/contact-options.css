@@ -11,8 +11,6 @@ html[data-theme="dark"] .contact-section.engineering-contact{--ct-bg:color-mix(i
 .engineering-contact .contact-intro{min-width:0}
 .engineering-contact :is(h1,h2)#contact-title{color:var(--ct-text);font-family:var(--font-display);font-weight:800;font-size:clamp(42px,5.4vw,72px);line-height:1.02;letter-spacing:-.045em;margin:14px 0 16px}
 .engineering-contact .contact-intro p{color:var(--ct-muted);font-size:clamp(15px,1.5vw,18px);line-height:1.6;max-width:36ch;margin:0;overflow-wrap:anywhere}
-.engineering-contact .contact-intro .contact-ideas{padding:0;border:0;font-family:var(--font-display);font-style:italic;font-size:clamp(18px,2vw,24px);letter-spacing:-.02em;color:#3f5a28;margin:0 0 12px}
-html[data-theme="dark"] .engineering-contact .contact-intro .contact-ideas{color:#b5cb98}
 .engineering-contact .contact-options{min-width:0;padding:18px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .contact-terminal-head,.contact-email-row{display:flex;align-items:center;gap:10px;min-width:0}
 .contact-terminal-head{justify-content:space-between;padding-bottom:12px;border-bottom:0;font:400 clamp(10px,1.2vw,13px)/1.5 var(--font-label);letter-spacing:.06em;color:var(--ct-accent)}

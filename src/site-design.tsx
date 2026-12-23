@@ -12,7 +12,6 @@ const scaleKeys:Record<string,string>={
 const visibilityKeys:Record<string,string>={
   show_education:"site-show-education",
   show_experience:"site-show-experience",
-  show_ask_me:"site-show-ask-me",
   show_home_photo:"site-show-home-photo",
   menu_name_animation:"site-menu-name-animation"
 };
