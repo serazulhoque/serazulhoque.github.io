@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import "./profile-photo-viewer.css";
 import { getCachedProfilePhoto, getProfilePhoto } from "./profile-photo";
 import { onMediaQueryChange, safeMatchMedia } from "./public-api";
-import { galleryHasPublishedItems } from "./public-content";
 import { currentPathname } from "./ssr-path";
 
 function CloseIcon() {
@@ -27,7 +26,8 @@ export default function SiteHeader() {
   const islandRef = useRef<HTMLDivElement>(null);
   // Render the deployed portrait in the first HTML, then refresh the live selection.
   const [profilePhoto, setProfilePhoto] = useState("/profile-icon.png");
-  const [showGallery, setShowGallery] = useState(false);
+  // The public gallery list is not published yet, so skip the 404 lookup on every page.
+  const showGallery = false;
 
   useEffect(() => {
     let active = true;
@@ -88,14 +88,6 @@ export default function SiteHeader() {
       <path d="m7.2 12.2 3.1 3.1 6.6-6.7" stroke="white" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </svg>
   </a></>;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void galleryHasPublishedItems(controller.signal).then(hasItems => {
-      if (!controller.signal.aborted) setShowGallery(hasItems);
-    }).catch(() => { if (!controller.signal.aborted) setShowGallery(false); });
-    return () => controller.abort();
-  }, []);
 
   useEffect(() => {
     const syncPath = () => setPathname(window.location.pathname || "/");

@@ -5,6 +5,7 @@ import {fetchPublishedArticles, publicJSON} from "./manage-public.mjs";
 // API remains the authority for edits made after the latest deployment.
 const file=new URL("../src/site-snapshot.json",import.meta.url);
 const articlesFile=new URL("../src/articles-snapshot.json",import.meta.url);
+const homepagePhotoFile=new URL("../src/homepage-photo-snapshot.json",import.meta.url);
 
 function asRecord(value){
   return value && typeof value==="object" && !Array.isArray(value) ? value : null;
@@ -56,4 +57,18 @@ try {
   console.log("Loaded "+published.length+" published blog post(s) into initial snapshot");
 } catch(error) {
   console.warn("Using last committed blog snapshot:",error.message);
+}
+
+try {
+  const photo=await publicJSON("/homepage-photo");
+  if(!photo || typeof photo.url!=="string" || !/^https:\/\//.test(photo.url))
+    throw new Error("Homepage photo is missing");
+  await writeFile(homepagePhotoFile,JSON.stringify({
+    url: photo.url,
+    alt: typeof photo.alt==="string" && photo.alt.trim() ? photo.alt : "Portrait of Serazul Hoque",
+    caption: typeof photo.caption==="string" ? photo.caption.trim() : ""
+  }));
+  console.log("Loaded homepage portrait into initial HTML");
+} catch(error) {
+  console.warn("Using last committed homepage photo snapshot:",error.message);
 }

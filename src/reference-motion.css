@@ -423,8 +423,12 @@ html body .hero h1 [data-edit-key="hero_emphasis"]{font-size:inherit!important}
 .home-about-content .about-section{padding-top:clamp(30px,5vw,70px);padding-bottom:clamp(30px,5vw,65px)}
 .home-about-portrait{display:flex;justify-content:center;padding-bottom:clamp(32px,5vw,70px)}
 .home-about-portrait > figure{width:min(100%,470px);flex:0 1 470px;min-width:0}
-.home-about-portrait .hero-photo{width:100%;height:440px;min-height:0}
+.home-about-portrait .hero-photo{width:100%;height:440px;min-height:0;aspect-ratio:3/4}
+.home-about-portrait figcaption{max-width:470px}
 :root[data-site-show-home-photo="false"] .home-about-portrait{display:none!important}
+html[data-theme="dark"] .hero-photo{background:#1b271f}
+html[data-theme="dark"] .hero-photo-placeholder{color:#c5d4b8;border-color:#3d5244;background:linear-gradient(145deg,#24342b,#1a2820)}
+html[data-theme="dark"] .hero-photo-placeholder-mark{border-color:#5d7658}
 @media(max-width:600px){
   .home-about-portrait .hero-photo{height:min(115vw,490px);min-height:300px}
 }

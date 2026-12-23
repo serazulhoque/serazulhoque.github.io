@@ -4,11 +4,12 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSPropert
 import {useLivePageCopy} from "./page-copy";
 import {aboutIntroductionParagraphs} from "./page-copy-utils";
 import {useSiteLayout,sectionOrder,styleFor,type LayoutConfig} from "./site-layout";
-import {readCache,writeCache} from "./public-api";
+import {PUBLIC_API,readCache,requestJSON,writeCache} from "./public-api";
 import {readPublicSession,writePublicSession} from "./public-performance";
 import {fetchPublishedArticles,resolveMediaId,type PublishedArticle} from "./public-content";
 import {currentPathname} from "./ssr-path";
 import articlesSnapshot from "./articles-snapshot.json" with { type: "json" };
+import homepagePhotoSnapshot from "./homepage-photo-snapshot.json" with { type: "json" };
 import SiteHeader from "./site-header";
 import AboutNeuralNetwork, {AboutTerminal, AboutTechnologyLabels} from "./about-ai";
 import HomeIntro from "./home-intro";
@@ -20,6 +21,72 @@ import VisitAnalytics from "./visit-analytics";
 import {useSiteContent,textValue,ContentStories,type SiteEntry} from "./site-content";
 import {LiveSiteProvider} from "./live-site";
 import SiteMotion from "./site-motion";
+
+type HeroPhotoData = { url: string; alt: string; caption: string };
+const HOMEPAGE_PHOTO_CACHE_KEY = "serazul-homepage-photo-v1";
+
+function parseHomepagePhoto(value: unknown): HeroPhotoData | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const data = value as Record<string, unknown>;
+  if (typeof data.url !== "string" || !/^https:\/\//.test(data.url)) return null;
+  return {
+    url: data.url,
+    alt: typeof data.alt === "string" && data.alt.trim() ? data.alt : "Portrait of Serazul Hoque",
+    caption: typeof data.caption === "string" ? data.caption.trim() : "",
+  };
+}
+
+const SNAPSHOT_HOMEPAGE_PHOTO = parseHomepagePhoto(homepagePhotoSnapshot);
+
+function readCachedHomepagePhoto(): HeroPhotoData | null {
+  return parseHomepagePhoto(readCache(HOMEPAGE_PHOTO_CACHE_KEY));
+}
+
+function writeCachedHomepagePhoto(photo: HeroPhotoData): void {
+  writeCache(HOMEPAGE_PHOTO_CACHE_KEY, photo);
+}
+
+function HeroPhoto() {
+  const [photo, setPhoto] = useState<HeroPhotoData | null>(SNAPSHOT_HOMEPAGE_PHOTO);
+  const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+  useIsoLayoutEffect(() => {
+    const cached = readCachedHomepagePhoto();
+    if (cached) setPhoto(cached);
+  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    const early = (window as Window & { __homepagePhotoRequest?: Promise<unknown> }).__homepagePhotoRequest;
+    const fetchPhoto = () => requestJSON<unknown>(PUBLIC_API + "/homepage-photo", { signal: controller.signal }, 10000);
+    const request = early
+      ? Promise.race([
+          early.catch(() => null),
+          new Promise<null>(resolve => setTimeout(() => resolve(null), 3000)),
+        ]).then(data => data || fetchPhoto())
+      : fetchPhoto();
+    request.then((data: unknown) => {
+      if (controller.signal.aborted) return;
+      const next = parseHomepagePhoto(data);
+      if (next) {
+        writeCachedHomepagePhoto(next);
+        writePublicSession("homepage-photo", next);
+        setPhoto(next);
+      } else if (data && typeof data === "object" && (data as { url?: unknown }).url === null) {
+        setPhoto(null);
+        writeCache(HOMEPAGE_PHOTO_CACHE_KEY, null);
+        writePublicSession("homepage-photo", null);
+      }
+    }).catch(() => { /* Keep the cached or snapshot portrait when a refresh fails. */ });
+    return () => controller.abort();
+  }, []);
+  return <figure style={{margin:0,minWidth:0}}><div className="hero-photo">
+    {photo
+      ? <img src={photo.url} alt={photo.alt} width={1200} height={1600} loading="eager" decoding="async" fetchPriority="high" referrerPolicy="no-referrer" onError={() => setPhoto(null)} />
+      : <div className="hero-photo-placeholder" role="img" aria-label="A personal photo will appear here">
+          <span className="hero-photo-placeholder-mark" aria-hidden="true">SH.</span>
+          <span className="hero-photo-placeholder-note">A PERSONAL PORTRAIT</span>
+        </div>}
+  </div>{photo?.caption ? <figcaption style={{font:"italic 14px/1.5 Cardo, Georgia, serif",color:"var(--muted)",textAlign:"center",marginTop:6}}>{photo.caption}</figcaption> : null}</figure>;
+}
 
 type BlogMedia = { url: string; alt: string };
 const BLOG_MEDIA_CACHE_TTL = 30 * 60_000;
@@ -253,7 +320,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       try {
         const all: PublishedArticle[] = [];
         const win = window as Window & { __blogArticlesRequest?: Promise<unknown> };
-        const prefetched = !limit && win.__blogArticlesRequest ? win.__blogArticlesRequest : null;
+        const prefetched = win.__blogArticlesRequest ? win.__blogArticlesRequest : null;
         if (prefetched) win.__blogArticlesRequest = undefined;
         const prefetchedData = prefetched ? await prefetched.catch(() => null) : null;
         const prefetchedRows = Array.isArray(prefetchedData)
@@ -653,7 +720,7 @@ function AboutContent({items,entriesLoaded,labels,labelsLoaded,layout,copy,home=
   const t=(key:string,fallback:string)=>labelsLoaded?textValue(labels,key,fallback):"";
   const Heading="h1";
   return <>
-      {home ? <HomeIntro layout={layout} /> : (
+      {home ? <><HomeIntro layout={layout} /><div className="home-about-portrait wrap"><HeroPhoto /></div></> : (
       <section className="about-section ai-about wrap section-space" id="about" tabIndex={-1}>
         <div className="about-main">
           <Heading style={styleFor(layout,"about","title")}><span data-edit-key="about_line_one">{copy?.about_line_one}</span><br /><em data-edit-key="about_line_two">{copy?.about_line_two}</em></Heading>

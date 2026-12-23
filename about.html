@@ -35,7 +35,7 @@
     var ctrl=typeof AbortController==="function"?new AbortController():null;
     var timer=ctrl?setTimeout(function(){ctrl.abort();},7000):0;
     window.__portfolioFreshRequest=Promise.all(["sections","content-entries","content-text","settings"].map(function(path){
-      return fetch("https://manage.serazulh.com/api/public/"+path,{cache:"no-store",credentials:"omit",signal:ctrl?ctrl.signal:undefined})
+      return fetch("https://manage.serazulh.com/api/public/"+path,{cache:"default",credentials:"omit",signal:ctrl?ctrl.signal:undefined})
         .then(function(r){return r.ok?r.json():null;})
         .catch(function(){return null;});
     })).then(function(parts){return {sections:parts[0],entries:parts[1],labels:parts[2],settings:parts[3]};})
