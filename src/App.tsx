@@ -614,7 +614,7 @@ function JourneyTimeline({entries,entriesLoaded,labels,kind,layout}:{entries:Sit
   if(experience && timeline.length===0)return null;
   const id=experience?"experience":"education";
   return <section className={"journey-section journey-inline wrap section-space"+(experience?" experience-section":"")} id={id} aria-labelledby={id+"-title"}>
-    <div className="section-label"><span>{experience?"EXPERIENCE":textValue(labels,"journey_label","THE PATH SO FAR").replace(/^\s*\d+\s*\/\s*/,"")}</span><span className="small-line" /></div>
+    {experience&&<div className="section-label"><span>EXPERIENCE</span><span className="small-line" /></div>}
     <div className="journey-intro">
       <div><p className="journey-eyebrow">{experience?"WHAT I'VE WORKED ON":textValue(labels,"journey_eyebrow","A JOURNEY STILL UNFOLDING")}</p>
         <h2 id={id+"-title"}>{experience?"Experience":"Education"}</h2></div>
