@@ -109,9 +109,8 @@ test("direct URLs serve prerendered HTML, old HTML output is removed, and contac
     await expect(page.locator("#main")).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://serazulh.com" + route);
   }
-  await page.getByRole("button",{name:"Send a message"}).click();
-  await expect(page.locator('#contact-mail-panel')).toBeVisible();
-  await expect(page.getByLabel("Your email")).toBeVisible();
+  await expect(page.getByRole("link",{name:/Say hello/})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Copy email address"})).toBeVisible();
 
   for (const oldPath of ["about.html","gallery.html"]) {
     expect(existsSync(join(process.cwd(),"dist",oldPath))).toBe(false);
@@ -164,59 +163,25 @@ for (const [mode, width, height] of [
 }
 
 
-test("contact page retains email form without visitor thoughts", async ({ page }) => {
+test("contact page keeps the framed card and no visitor thoughts", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 });
   await page.goto("/get-in-touch/");
-  const first=page.getByRole("button",{name:"Send a message"});
   await expect(page.getByRole("link",{name:"Leave a Thought"})).toHaveCount(0);
-  await expect(first).toBeVisible();
-  await first.click();
-  await expect(page.locator("#contact-mail-panel")).toBeVisible();
-  await page.getByLabel("Your name").fill("Example Visitor");
-  await page.getByLabel("Your email").fill("example@example.com");
-  await page.getByLabel("Subject").fill("Project enquiry");
-  await page.getByLabel("Message").fill("Hello, this is a test message.");
-  let received=false;
-  await page.route("https://formsubmit.co/ajax/hello%40serazulh.com",async route=>{
-    const body=route.request().postDataJSON();
-    expect(body).toMatchObject({
-      name:"Example Visitor",email:"example@example.com",
-      subject:"Project enquiry",message:"Hello, this is a test message."
-    });
-    received=true;
-    await route.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:'{"success":true}'});
-  });
-  await page.getByRole("button",{name:"Send message"}).click();
-  await expect(page.getByRole("status")).toContainText("submitted for email delivery");
-  expect(received).toBe(true);
+  await expect(page.getByRole("link",{name:/Say hello/})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Copy email address"})).toBeVisible();
+  await page.getByRole("button",{name:"Project idea"}).click();
+  await expect(page.getByRole("button",{name:"Project idea"})).toHaveAttribute("aria-pressed","true");
+  await expect(page.getByRole("link",{name:/Say hello/})).toHaveAttribute("href", /mailto:hello@serazulh.com\?subject=Project%20idea/);
 });
 
-test("homepage contact keeps the email form and no visitor note",async ({page})=>{
+test("homepage contact keeps the framed card and no visitor note",async ({page})=>{
   await page.goto("/");
   const contact=page.locator("#contact");
-  await expect(contact.getByRole("button",{name:"Send a message"})).toBeVisible();
+  await expect(contact.getByRole("link",{name:/Say hello/})).toBeVisible();
+  await expect(contact.getByRole("button",{name:"Copy email address"})).toBeVisible();
   await expect(contact.getByRole("link",{name:"Leave a Thought"})).toHaveCount(0);
   await expect(page.locator("#visitor-wall, #visitor-compose")).toHaveCount(0);
-  await contact.getByRole("button",{name:"Send a message"}).click();
-  await expect(contact.locator("#contact-mail-panel")).toBeVisible();
-});
-
-test("email form reports delivery-service failure without claiming success",async ({page})=>{
-  await page.goto("/get-in-touch/");
-  let received=false;
-  await page.route("https://formsubmit.co/ajax/hello%40serazulh.com",route => {
-    received=true;
-    return route.fulfill({status:503,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:'{"success":false}'});
-  });
-  await page.getByRole("button",{name:"Send a message"}).click();
-  await page.getByLabel("Your name").fill("Example Visitor");
-  await page.getByLabel("Your email").fill("example@example.com");
-  await page.getByLabel("Subject").fill("Hello");
-  await page.getByLabel("Message").fill("A note for testing.");
-  await page.getByRole("button",{name:"Send message"}).click();
-  await expect(page.locator(".contact-mail-feedback")).toContainText("could not submit");
-  await expect(page.getByLabel("Message")).toHaveValue("A note for testing.");
-  expect(received).toBe(true);
+  await expect(contact.getByText("A journey of a thousand miles")).toHaveCount(0);
 });
 
 
@@ -224,7 +189,7 @@ test("Dynamic Island stays above contact button after phone rotation", async ({ 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const island = page.locator(".site-island");
-  const button = page.locator("#contact").getByRole("button", { name: "SEND TO ME" });
+  const button = page.locator("#contact").getByRole("button", { name: "Copy email address" });
   for (const size of [{ width: 844, height: 390 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(size);
     await button.evaluate(el => {
@@ -234,7 +199,7 @@ test("Dynamic Island stays above contact button after phone rotation", async ({ 
     await expect(island).toHaveClass(/is-compact/);
     await expect.poll(() => island.evaluate(el => {
       const a = el.getBoundingClientRect();
-      const b = document.querySelector("#contact button").getBoundingClientRect();
+      const b = document.querySelector("#contact .contact-copy-email").getBoundingClientRect();
       const left = Math.max(a.left, b.left), right = Math.min(a.right, b.right);
       const top = Math.max(a.top, b.top), bottom = Math.min(a.bottom, b.bottom);
       if (right <= left || bottom <= top) return false;

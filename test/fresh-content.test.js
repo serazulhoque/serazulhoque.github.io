@@ -85,8 +85,38 @@ test("homepage numbered section kickers are removed without dropping the section
   assert.match(app, /id="articles-title"/);
   assert.match(app, /blog_title/);
   assert.match(app, /One Year Ago Today|published-articles/);
-  assert.match(app, /id="contact-title"/);
+  assert.match(app, /framed-contact/);
+  assert.match(await source("src/contact-card.tsx"), /id="contact-title"/);
   assert.match(app, /standalone \? "BLOG"|standalone && <div className="section-label"><span>BLOG<\/span>/);
+});
+
+test("contact section uses the compact framed card without restored homepage extras", async () => {
+  const app = await source("src/App.tsx");
+  const card = await source("src/contact-card.tsx");
+  const socials = await source("src/contact-socials.tsx");
+  const css = await source("src/contact-card.css");
+  assert.match(app, /Let’s Connect\.|Let's Connect\./);
+  assert.match(app, /Have a question, idea, or something you’d like to discuss with me/);
+  assert.match(card, /Say hi/);
+  assert.match(card, /Project idea/);
+  assert.match(card, /Collaboration/);
+  assert.match(card, /Just chatting/);
+  assert.match(card, /Say hello/);
+  assert.match(card, /Copy email/);
+  assert.match(card, /aria-pressed/);
+  assert.match(card, /aria-live="polite"/);
+  assert.match(card, /Europe\/Istanbul/);
+  assert.match(card, /30_000/);
+  assert.match(socials, /@serazulhoque/);
+  assert.match(socials, /@iamserazulhoque/);
+  assert.match(socials, /@Serazul_Hoque/);
+  assert.match(css, /max-width:720px|min\(720px/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.doesNotMatch(app, /Share this portfolio/);
+  assert.doesNotMatch(app, /Ideas\. Technology\. Possibilities\./);
+  assert.doesNotMatch(app, /Always learning\. Always building\./);
+  assert.doesNotMatch(app, /SOCIAL NETWORKS/);
+  assert.doesNotMatch(card, /Send a message/);
 });
 
 test("home blog follows education and precedes experience without duplication", async () => {

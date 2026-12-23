@@ -15,8 +15,7 @@ import AboutNeuralNetwork, {AboutTerminal, AboutTechnologyLabels} from "./about-
 import HomeIntro from "./home-intro";
 import Gallery from "./gallery";
 import SiteDesign from "./site-design";
-import ContactOptions from "./contact-options";
-import ContactSocials from "./contact-socials";
+import ContactCard from "./contact-card";
 import VisitAnalytics from "./visit-analytics";
 import {useSiteContent,textValue,ContentStories,type SiteEntry} from "./site-content";
 import {LiveSiteProvider} from "./live-site";
@@ -530,22 +529,17 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
 
 
 
-function ContactSection({labels,labelsLoaded,layout,pageCopy,standalone=false}:{labels:Record<string,string>;labelsLoaded:boolean;layout:LayoutConfig;pageCopy:ReturnType<typeof useLivePageCopy>;standalone?:boolean}) {
+function ContactSection({labels,layout,pageCopy,standalone=false}:{labels:Record<string,string>;labelsLoaded?:boolean;layout:LayoutConfig;pageCopy:ReturnType<typeof useLivePageCopy>;standalone?:boolean}) {
   const Heading = standalone ? "h1" : "h2";
-  return <section id="contact" className="contact-section engineering-contact wrap section-space" tabIndex={-1} aria-labelledby="contact-title">
-    <div className="contact-interface-head">{standalone ? <span data-edit-key="contact_label">CONTACT</span> : <span />}<span className="contact-online"><i aria-hidden="true"/>ONLINE</span></div>
-    <div className="contact-engineering-grid">
-      <div className="contact-intro">
-        <Heading id="contact-title" data-edit-key="contact_heading" style={styleFor(layout,"contact","title")}>{pageCopy?.contact_heading||"Let's connect."}</Heading>
-        <p data-edit-key="contact_paragraph" style={styleFor(layout,"contact","body")}>{pageCopy?.contact_paragraph||"Great things often begin with a conversation. Have something in mind?"}</p>
-        <div className="contact-networks">
-          <p className="contact-follow-label">SOCIAL NETWORKS</p>
-          <ContactSocials labels={labels}/>
-        </div>
-      </div>
-      <ContactOptions />
-    </div>
-    <div className="contact-interface-foot"><span className="contact-terminal-line"><span aria-hidden="true">‹/›</span><span className="contact-terminal-text">Always learning. Always building.</span></span><span className="contact-cursor" aria-hidden="true">_</span></div>
+  return <section id="contact" className="contact-section framed-contact wrap" tabIndex={-1} aria-labelledby="contact-title">
+    <ContactCard
+      labels={labels}
+      heading={pageCopy?.contact_heading||"Let’s Connect."}
+      paragraph={pageCopy?.contact_paragraph||"Have a question, idea, or something you’d like to discuss with me? I’d love to get back to you..."}
+      headingStyle={styleFor(layout,"contact","title")}
+      bodyStyle={styleFor(layout,"contact","body")}
+      headingTag={Heading}
+    />
   </section>;
 }
 
