@@ -13,7 +13,7 @@ Start with `src/App.tsx` to see how the public page is assembled. Styling remain
 | `src/site-header.tsx` | Menu, theme switch, and profile-photo viewer. |
 | `src/site-design.tsx` | Applies the administrator's existing design preferences. |
 
-A `useState` value controls what React displays. A `useEffect` starts work after rendering. Its cleanup cancels unfinished requests when a component disappears. The public key is publishable; database row-level security still controls what visitors can read or write.
+A `useState` value controls what React displays. A `useEffect` starts work after rendering. Its cleanup cancels unfinished requests when a component disappears. Public pages read published content from `https://manage.serazulh.com/api/public`. Empty API lists keep the static snapshot visible.
 
 The cache is optional. Validate it before rendering, refresh it in the background, and keep good cached content if the network fails. `requestJSON` stops a stalled request after 15 seconds, including a stalled response body. It does not automatically retry writes because the server may already have saved them.
 

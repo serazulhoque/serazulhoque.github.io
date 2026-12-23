@@ -1,24 +1,19 @@
 import snapshot from "./site-snapshot.json" with { type: "json" };
 import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
-import { DATA_URL, PUBLIC_HEADERS, readCache, requestJSON, writeCache } from "./public-api";
+import { readCache, writeCache } from "./public-api";
+import { fetchLiveSitePayload, mergeLiveSitePayload, type LiveSitePayload } from "./public-content";
 
-export type LiveSiteData = {
-  pageCopy: unknown;
-  items: unknown[];
-  labels: Record<string, string>;
-  design: Record<string, unknown>;
-  settings: {title:string; description:string; contact_email:string};
-  fresh: boolean;
-};
+export type LiveSiteData = LiveSitePayload & { fresh: boolean };
 
-const initial: LiveSiteData = {
+const snapshotPayload: LiveSitePayload = {
   pageCopy: snapshot.pageCopy,
   items: snapshot.items,
   labels: snapshot.labels,
   design: { layout_config: snapshot.layout },
-  settings: {title:"Serazul Hoque",description:"",contact_email:"hello@serazulh.com"},
-  fresh: false
+  settings: { title: "Serazul Hoque", description: "", contact_email: "hello@serazulh.com" },
 };
+
+const initial: LiveSiteData = { ...snapshotPayload, fresh: false };
 
 const SiteContext = createContext<LiveSiteData>(initial);
 export const useLiveSite = () => useContext(SiteContext);
@@ -30,61 +25,60 @@ declare global {
     __portfolioFreshRequest?: Promise<unknown>;
   }
 }
-const PORTFOLIO_URL = DATA_URL + "/rpc/get_portfolio_public_content";
-const LIVE_SITE_CACHE_KEY = "serazul-live-site-v1";
+const LIVE_SITE_CACHE_KEY = "serazul-live-site-v2";
 
-function parseLiveSiteData(result: unknown, fresh: boolean): LiveSiteData | null {
-  if (!result || typeof result !== "object" || Array.isArray(result)) return null;
-  const data = result as Record<string, unknown>;
-  const page = data.pageCopy;
-  const items = data.items;
-  const labels = data.labels;
-  const design = data.design;
-  const settings = data.settings;
-  if (!page || typeof page !== "object" || Array.isArray(page) ||
-      typeof (page as Record<string, unknown>).hero_line_one !== "string" ||
-      !Array.isArray(items) ||
-      !labels || typeof labels !== "object" || Array.isArray(labels) ||
-      !design || typeof design !== "object" || Array.isArray(design)) {
-    return null;
-  }
-  const publicLabels: Record<string, string> = {};
-  for (const [key, value] of Object.entries(labels)) {
-    if (typeof value === "string") publicLabels[key] = value;
-  }
-  return {
-    pageCopy: page,
-    items,
-    labels: publicLabels,
-    design: design as Record<string, unknown>,
-    settings: settings && typeof settings === "object" && !Array.isArray(settings) ? {
-      title: typeof (settings as Record<string, unknown>).title === "string" ? String((settings as Record<string, unknown>).title) : "Serazul Hoque",
-      description: typeof (settings as Record<string, unknown>).description === "string" ? String((settings as Record<string, unknown>).description) : "",
-      contact_email: typeof (settings as Record<string, unknown>).contact_email === "string" ? String((settings as Record<string, unknown>).contact_email) : "hello@serazulh.com"
-    } : initial.settings,
-    fresh
-  };
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
 }
 
-async function getFreshSiteData(signal: AbortSignal): Promise<LiveSiteData> {
+function parseLiveSiteData(result: unknown, fallback: LiveSitePayload, fresh: boolean): LiveSiteData | null {
+  const data = asRecord(result);
+  if (!data) return null;
+  // Combined cache from this site, or a prefetched set of public API payloads.
+  const merged = "pageCopy" in data || "items" in data
+    ? mergeLiveSitePayload({
+        sections: data.pageCopy,
+        entries: data.items,
+        labels: data.labels,
+        settings: data.settings,
+        design: data.design,
+      }, fallback)
+    : mergeLiveSitePayload({
+        sections: data.sections,
+        entries: data.entries,
+        labels: data.labels,
+        settings: data.settings,
+        design: data.design,
+      }, fallback);
+  if (!merged.pageCopy || typeof merged.pageCopy !== "object") return null;
+  return { ...merged, fresh };
+}
+
+async function getFreshSiteData(signal: AbortSignal, fallback: LiveSitePayload): Promise<LiveSiteData> {
   const prefetched = window.__portfolioFreshRequest;
   window.__portfolioFreshRequest = undefined;
-  let result = prefetched ? await prefetched : null;
-  if (!result)
-    result = await requestJSON<unknown>(PORTFOLIO_URL, {
-      headers: PUBLIC_HEADERS, signal
-    }, 10000);
+  const prefetchedResult = prefetched ? await prefetched : null;
+  const prefetchRecord = asRecord(prefetchedResult);
+  const prefetchHasData = Boolean(
+    prefetchRecord && (prefetchRecord.sections || prefetchRecord.entries || prefetchRecord.labels || prefetchRecord.settings || prefetchRecord.pageCopy),
+  );
+  const parsedPrefetch = prefetchHasData ? parseLiveSiteData(prefetchedResult, fallback, true) : null;
+  if (parsedPrefetch) {
+    writeCache(LIVE_SITE_CACHE_KEY, {
+      pageCopy: parsedPrefetch.pageCopy,
+      items: parsedPrefetch.items,
+      labels: parsedPrefetch.labels,
+      design: parsedPrefetch.design,
+      settings: parsedPrefetch.settings,
+    });
+    return parsedPrefetch;
+  }
+  const merged = await fetchLiveSitePayload(fallback, signal);
   if (signal.aborted) throw new Error("Cancelled");
-  const parsed = parseLiveSiteData(result, true);
-  if (!parsed) throw new Error("Published content is incomplete.");
-  writeCache(LIVE_SITE_CACHE_KEY, {
-    pageCopy: parsed.pageCopy,
-    items: parsed.items,
-    labels: parsed.labels,
-    design: parsed.design,
-    settings: parsed.settings
-  });
-  return parsed;
+  writeCache(LIVE_SITE_CACHE_KEY, merged);
+  return { ...merged, fresh: true };
 }
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -96,7 +90,7 @@ export function LiveSiteProvider({ children }: { children: ReactNode }) {
   const [attempt, setAttempt] = useState(0);
 
   useIsomorphicLayoutEffect(() => {
-    const cached = parseLiveSiteData(readCache(LIVE_SITE_CACHE_KEY), true);
+    const cached = parseLiveSiteData(readCache(LIVE_SITE_CACHE_KEY), snapshotPayload, true);
     if (cached) setData(prev => prev.fresh ? prev : cached);
     document.documentElement.dataset.siteFresh = "ready";
   }, []);
@@ -106,7 +100,7 @@ export function LiveSiteProvider({ children }: { children: ReactNode }) {
     let active = true;
     async function refresh() {
       try {
-        const next = await getFreshSiteData(controller.signal);
+        const next = await getFreshSiteData(controller.signal, snapshotPayload);
         if (active && !controller.signal.aborted) {
           setData(next);
           document.documentElement.dataset.siteFresh = "ready";

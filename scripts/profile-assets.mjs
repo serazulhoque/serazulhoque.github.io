@@ -1,10 +1,10 @@
 import { writeFile, access } from 'node:fs/promises';
 import sharp from 'sharp';
-import { downloadNamedMedia } from './supabase-public.mjs';
+import { downloadProfilePhoto } from './manage-public.mjs';
 
 // Publish permanent, crawlable copies; never put an expiring storage URL in SEO tags.
 try {
-  const { bytes } = await downloadNamedMedia('profile-picture.webp');
+  const { bytes } = await downloadProfilePhoto();
   const photo = sharp(bytes).rotate();
   await Promise.all([
     photo.clone().resize(128, 128, { fit: 'cover' }).png({ compressionLevel: 9, palette: true }).toFile('public/profile-icon.png'),

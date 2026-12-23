@@ -1,8 +1,9 @@
-import { DATA_URL, PUBLIC_HEADERS, requestJSON } from "./public-api.ts";
+import { PUBLIC_API, requestJSON } from "./public-api.ts";
+import { parsePageCopy } from "./page-copy-utils.ts";
 
-export const STORAGE_URL = "https://krtnmzfucyfgalxvnuwj.supabase.co/storage/v1";
 export const PROFILE_MEDIA_NAME = "profile-picture.webp";
 export const HOMEPAGE_MEDIA_NAME = "homepage-photo.webp";
+export const PROFILE_IMAGE_URL = PUBLIC_API + "/profile-image.png";
 
 export type PublishedArticle = {
   id: string;
@@ -14,13 +15,33 @@ export type PublishedArticle = {
 
 export type PublicMedia = { url: string; alt: string };
 
-type MediaRow = { id?: string; storage_path?: string; alt?: string; name?: string };
+export type GalleryItem = {
+  id: string;
+  title: string;
+  caption: string;
+  media_id: string;
+  url?: string;
+  alt?: string;
+};
 
-function restHeaders(): Record<string, string> {
-  return {
-    ...PUBLIC_HEADERS,
-    Authorization: "Bearer " + PUBLIC_HEADERS.apikey,
-  };
+export type LiveSitePayload = {
+  pageCopy: unknown;
+  items: unknown[];
+  labels: Record<string, string>;
+  design: Record<string, unknown>;
+  settings: { title: string; description: string; contact_email: string };
+};
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+export function unwrapItems(value: unknown): unknown[] {
+  if (Array.isArray(value)) return value;
+  const record = asRecord(value);
+  return record && Array.isArray(record.items) ? record.items : [];
 }
 
 export function isPublishedArticle(value: unknown): value is PublishedArticle {
@@ -29,60 +50,45 @@ export function isPublishedArticle(value: unknown): value is PublishedArticle {
   return typeof item.id === "string" && typeof item.title === "string";
 }
 
-export async function fetchPublishedArticles(
-  limit?: number,
-  signal?: AbortSignal,
-): Promise<PublishedArticle[]> {
-  const params = new URLSearchParams({
-    select: "id,title,status,document,published_at",
-    status: "eq.published",
-    order: "published_at.desc,id.asc",
-  });
-  if (limit && limit > 0) params.set("limit", String(Math.min(50, limit)));
-  const rows = await requestJSON<unknown>(
-    DATA_URL + "/articles?" + params.toString(),
-    { headers: restHeaders(), signal },
-    10000,
-  );
-  if (!Array.isArray(rows)) throw new Error("Invalid article response");
-  return rows.filter(isPublishedArticle).map((item) => ({
+function normalizeArticle(item: PublishedArticle): PublishedArticle {
+  return {
     id: item.id,
     title: item.title,
     document: item.document,
     published_at: typeof item.published_at === "string" ? item.published_at : null,
     status: "published",
-  }));
+  };
 }
 
-export async function signStoragePath(
-  storagePath: string,
-  expiresIn = 3600,
+export function publicMediaUrl(value: unknown): string | null {
+  if (typeof value !== "string" || !value) return null;
+  if (/^https:\/\//.test(value)) return value;
+  if (value.startsWith("/")) return "https://manage.serazulh.com" + value;
+  return null;
+}
+
+export async function fetchPublishedArticles(
+  limit?: number,
   signal?: AbortSignal,
-): Promise<string | null> {
-  if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/i.test(storagePath)) return null;
-  const encoded = storagePath.split("/").map(encodeURIComponent).join("/");
-  const data = await requestJSON<{ signedURL?: string; signedUrl?: string }>(
-    STORAGE_URL + "/object/sign/site-media/" + encoded,
-    {
-      method: "POST",
-      headers: { ...restHeaders(), "Content-Type": "application/json" },
-      body: JSON.stringify({ expiresIn }),
-      signal,
-    },
-    10000,
-  );
-  const signed = data?.signedURL || data?.signedUrl;
-  if (typeof signed !== "string" || !signed) return null;
-  if (/^https:\/\//.test(signed)) return signed;
-  return STORAGE_URL + (signed.startsWith("/") ? signed : "/" + signed);
-}
-
-async function mediaRows(query: string, signal?: AbortSignal): Promise<MediaRow[]> {
-  const rows = await requestJSON<unknown>(DATA_URL + "/media?" + query, {
-    headers: restHeaders(),
-    signal,
-  }, 10000);
-  return Array.isArray(rows) ? rows as MediaRow[] : [];
+): Promise<PublishedArticle[]> {
+  const pageSize = 50;
+  const collected: PublishedArticle[] = [];
+  let page = 1;
+  let total = Infinity;
+  while (collected.length < total && page <= 20) {
+    const data = await requestJSON<unknown>(
+      PUBLIC_API + "/articles?page=" + page + "&limit=" + pageSize,
+      { signal },
+      10000,
+    );
+    const rows = unwrapItems(data).filter(isPublishedArticle).map(normalizeArticle);
+    collected.push(...rows);
+    const record = asRecord(data);
+    total = record && typeof record.total === "number" ? record.total : collected.length;
+    if (!rows.length || rows.length < pageSize) break;
+    page += 1;
+  }
+  return limit && limit > 0 ? collected.slice(0, Math.min(50, limit)) : collected;
 }
 
 export async function resolveMediaId(
@@ -90,36 +96,123 @@ export async function resolveMediaId(
   signal?: AbortSignal,
 ): Promise<PublicMedia | null> {
   if (!/^[0-9a-f-]{36}$/i.test(mediaId)) return null;
-  const rows = await mediaRows(
-    "id=eq." + encodeURIComponent(mediaId) + "&is_public=eq.true&select=id,storage_path,alt&limit=1",
-    signal,
+  const data = await requestJSON<unknown>(
+    PUBLIC_API + "/media/" + encodeURIComponent(mediaId),
+    { signal },
+    10000,
   );
-  const row = rows[0];
-  if (!row || typeof row.storage_path !== "string") return null;
-  const url = await signStoragePath(row.storage_path, 3600, signal);
-  return url ? { url, alt: typeof row.alt === "string" ? row.alt : "" } : null;
+  const record = asRecord(data);
+  const url = publicMediaUrl(record?.url);
+  return url ? { url, alt: typeof record?.alt === "string" ? record.alt : "" } : null;
 }
 
 export async function resolveNamedMedia(
   name: string,
   signal?: AbortSignal,
 ): Promise<PublicMedia | null> {
-  const rows = await mediaRows(
-    "name=eq." + encodeURIComponent(name) +
-      "&is_public=eq.true&select=id,storage_path,alt,name&order=created_at.desc&limit=1",
-    signal,
-  );
-  const row = rows[0];
-  if (!row || typeof row.storage_path !== "string") return null;
-  const url = await signStoragePath(row.storage_path, 86400, signal);
-  return url ? { url, alt: typeof row.alt === "string" ? row.alt : "" } : null;
+  const path = name === HOMEPAGE_MEDIA_NAME ? "/homepage-photo" : "/profile";
+  const data = await requestJSON<unknown>(PUBLIC_API + path, { signal }, 10000);
+  const record = asRecord(data);
+  const url = publicMediaUrl(record?.url);
+  return url ? { url, alt: typeof record?.alt === "string" ? record.alt : "" } : null;
+}
+
+export async function fetchGalleryItems(signal?: AbortSignal): Promise<GalleryItem[]> {
+  try {
+    const data = await requestJSON<unknown>(PUBLIC_API + "/gallery", { signal }, 8000);
+    return unwrapItems(data).flatMap((item) => {
+      const record = asRecord(item);
+      if (!record || typeof record.id !== "string") return [];
+      return [{
+        id: record.id,
+        title: typeof record.title === "string" ? record.title : "",
+        caption: typeof record.caption === "string" ? record.caption : "",
+        media_id: typeof record.media_id === "string" ? record.media_id : "",
+        url: publicMediaUrl(record.url) || undefined,
+        alt: typeof record.alt === "string" ? record.alt : undefined,
+      }];
+    });
+  } catch {
+    // The current public API has no gallery list yet. Keep the empty gallery state.
+    return [];
+  }
 }
 
 export async function galleryHasPublishedItems(signal?: AbortSignal): Promise<boolean> {
-  const rows = await requestJSON<unknown>(
-    DATA_URL + "/gallery_items?select=id&is_published=eq.true&limit=1",
-    { headers: restHeaders(), signal },
-    8000,
+  const items = await fetchGalleryItems(signal);
+  return items.length > 0;
+}
+
+function stringLabels(value: unknown): Record<string, string> {
+  const record = asRecord(value);
+  if (!record) return {};
+  const labels: Record<string, string> = {};
+  for (const [key, text] of Object.entries(record)) {
+    if (typeof text === "string") labels[key] = text;
+  }
+  return labels;
+}
+
+export function mergeLiveSitePayload(
+  incoming: {
+    sections?: unknown;
+    entries?: unknown;
+    labels?: unknown;
+    settings?: unknown;
+    design?: unknown;
+  },
+  fallback: LiveSitePayload,
+): LiveSitePayload {
+  const parsedCopy = parsePageCopy(incoming.sections);
+  const items = unwrapItems(incoming.entries);
+  const labels = stringLabels(incoming.labels);
+  const mergedLabels = { ...fallback.labels };
+  for (const [key, text] of Object.entries(labels)) {
+    if (text.trim()) mergedLabels[key] = text;
+  }
+  // Keep the currently published page copy until the new database has a later
+  // revision than the seed defaults shipped with an empty content migration.
+  const incomingVersion = asRecord(incoming.sections)?.version;
+  const fallbackVersion = asRecord(fallback.pageCopy)?.version;
+  const useIncomingCopy = Boolean(parsedCopy) && !(
+    incomingVersion === 1 && typeof fallbackVersion === "number" && fallbackVersion > 1
   );
-  return Array.isArray(rows) && rows.length > 0;
+  const settings = asRecord(incoming.settings);
+  const design = asRecord(incoming.design);
+  const fallbackSettings = fallback.settings;
+  return {
+    pageCopy: useIncomingCopy ? parsedCopy : fallback.pageCopy,
+    items: items.length ? items : fallback.items,
+    labels: Object.keys(labels).length ? mergedLabels : fallback.labels,
+    design: design && Object.keys(design).length
+      ? { ...fallback.design, ...design, layout_config: design.layout_config || fallback.design.layout_config }
+      : fallback.design,
+    settings: {
+      title: typeof settings?.title === "string" && settings.title.trim()
+        ? settings.title
+        : fallbackSettings.title,
+      description: typeof settings?.description === "string" && settings.description.trim()
+        ? settings.description
+        : fallbackSettings.description,
+      contact_email: typeof settings?.contact_email === "string" && settings.contact_email.trim()
+        ? settings.contact_email
+        : fallbackSettings.contact_email,
+    },
+  };
+}
+
+export async function fetchLiveSitePayload(
+  fallback: LiveSitePayload,
+  signal?: AbortSignal,
+): Promise<LiveSitePayload> {
+  const [sections, entries, labels, settings] = await Promise.all([
+    requestJSON<unknown>(PUBLIC_API + "/sections", { signal }, 10000).catch(() => null),
+    requestJSON<unknown>(PUBLIC_API + "/content-entries", { signal }, 10000).catch(() => null),
+    requestJSON<unknown>(PUBLIC_API + "/content-text", { signal }, 10000).catch(() => null),
+    requestJSON<unknown>(PUBLIC_API + "/settings", { signal }, 10000).catch(() => null),
+  ]);
+  if (!sections && !entries && !labels && !settings) {
+    throw new Error("Published content is unavailable.");
+  }
+  return mergeLiveSitePayload({ sections, entries, labels, settings }, fallback);
 }

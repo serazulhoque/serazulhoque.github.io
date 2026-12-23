@@ -1,6 +1,7 @@
 import {readFile,writeFile,mkdir,rm} from "node:fs/promises";
 import {join} from "node:path";
-import {fetchPublishedArticles, postSlug} from "./supabase-public.mjs";
+import {fetchPublishedArticles, postSlug} from "./manage-public.mjs";
+
 import {renderBlog} from "../.prerender/entry-server.js";
 
 const base=join(process.cwd(),"dist");
@@ -36,7 +37,12 @@ function writeSitemap(posts) {
 
 const generated=[];
 try{
-  const items=await fetchPublishedArticles();
+  let items=[];
+  try { items=await fetchPublishedArticles(); } catch { items=[]; }
+  if(!items.length){
+    const snapshot=JSON.parse(await readFile(new URL("../src/articles-snapshot.json", import.meta.url),"utf8"));
+    items=Array.isArray(snapshot)?snapshot:[];
+  }
   const seen=new Set();
   for(const item of items){
     const name=postSlug(item.title);

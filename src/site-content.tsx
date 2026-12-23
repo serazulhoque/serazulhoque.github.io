@@ -45,7 +45,14 @@ export function useSiteContent(): SiteData {
   const labels = useMemo(() =>
     isLabels(rawLabels) ? rawLabels : {},
   [rawLabels]);
-  return { items, entriesLoaded: fresh, labels, labelsLoaded: fresh };
+  // Snapshot items and labels are already valid public content. Keep them
+  // visible when the live refresh has not completed or the new API is empty.
+  return {
+    items,
+    entriesLoaded: fresh || items.length > 0,
+    labels,
+    labelsLoaded: fresh || Object.keys(labels).length > 0,
+  };
 }
 export function textValue(
   values: Record<string, string>,

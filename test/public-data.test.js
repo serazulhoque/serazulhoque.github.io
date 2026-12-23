@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { requestJSON, readCache, writeCache } from "../src/public-api.ts";
 import { parsePageCopy, aboutIntroductionParagraphs } from "../src/page-copy-utils.ts";
+import { mergeLiveSitePayload, unwrapItems } from "../src/public-content.ts";
 
 const copy = {
   hero_line_one: "Engineering",
@@ -96,6 +97,29 @@ test("unmount cancellation reaches the network request", async (t) => {
   });
   controller.abort();
   await assert.rejects(pending, { name: "AbortError" });
+});
+
+test("empty public API lists keep the static snapshot instead of blanking the page", () => {
+  const fallback = {
+    pageCopy: copy,
+    items: [{ id: "keep-me" }],
+    labels: { blog_title: "Posts", intro_first: "Curiosity by default." },
+    design: { layout_config: { home_blog: true } },
+    settings: { title: "Serazul Hoque", description: "", contact_email: "hello@serazulh.com" },
+  };
+  fallback.pageCopy = { ...copy, version: 11 };
+  const merged = mergeLiveSitePayload({
+    sections: { ...copy, hero_intro: "Seed introduction that should not replace the published copy.", version: 1 },
+    entries: { items: [] },
+    labels: { intro_first: "Curiosity in the details.", homepage_photo_caption: "" },
+    settings: { title: "Serazul Hoque", description: "Engineering Student with a purpose.", contact_email: "" },
+  }, fallback);
+  assert.equal(merged.pageCopy.hero_intro, copy.hero_intro);
+  assert.deepEqual(merged.items, fallback.items);
+  assert.equal(merged.labels.blog_title, "Posts");
+  assert.equal(merged.labels.intro_first, "Curiosity in the details.");
+  assert.equal(merged.settings.contact_email, "hello@serazulh.com");
+  assert.deepEqual(unwrapItems({ items: [], total: 0 }), []);
 });
 
 test("About Me flows in reading order and preserves separately written paragraphs", () => {
