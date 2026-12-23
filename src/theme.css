@@ -120,9 +120,3 @@ html[data-theme="dark"] .closing-section>p:not(.eyebrow){
 #main.contact-page-main>.contact-section:first-child{border-top:0}
 #main.blog-page-main>.section-space:first-child:not(.published-articles)>h1{margin-top:calc(var(--page-heading-label-height) + var(--page-heading-label-gap))}
 @media(max-width:600px){:root{--page-heading-top:24px;--page-heading-label-gap:14px}}
-/* The chat page has a conversation header rather than an editorial title. */
-#main.askme-page{align-items:flex-start;padding-top:var(--page-heading-top)}
-#main.askme-page .portfolio-assistant--standalone .assistant-panel{height:calc(100dvh - 104px - var(--page-heading-top) - 16px)}
-@media(max-width:1000px){#main.askme-page .portfolio-assistant--standalone .assistant-panel{height:calc(100dvh - 76px - var(--page-heading-top) - 16px)}}
-@media(max-width:600px){#main.askme-page .portfolio-assistant--standalone .assistant-panel{height:calc(100dvh - 68px - var(--page-heading-top))}}
-@media(max-width:380px){#main.askme-page .portfolio-assistant--standalone .assistant-panel{height:calc(100dvh - 60px - var(--page-heading-top))}}

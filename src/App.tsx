@@ -721,16 +721,6 @@ export function ContactPage() {
   </>;
 }
 
-export function AskMePage() {
-  return <>
-    <a className="skip-link" href="#main">Skip to content</a>
-    <SiteHeader />
-    <main className="askme-page" id="main" aria-label="Ask Me chatbot">
-      <p className="wrap">This feature is no longer available. <a href="/">Return home</a></p>
-    </main>
-  </>;
-}
-
 export default function App() {
   const [path, setPath] = useState(() => currentPathname());
   useEffect(() => {
@@ -748,8 +738,7 @@ export default function App() {
     <SiteMotion />
     <SiteDesign />
     {/^\/blog(?:\/.*)?$/.test(path)
-      ? <BlogPage /> : /^\/askme\/?$/.test(path)
-      ? <AskMePage /> : ["/gallery", "/gallery/"].includes(path)
+      ? <BlogPage /> : ["/gallery", "/gallery/"].includes(path)
       ? <Gallery /> : ["/aboutme", "/aboutme/"].includes(path)
       ? <AboutPage /> : ["/get-in-touch", "/get-in-touch/"].includes(path)
       ? <ContactPage /> : <Home />}

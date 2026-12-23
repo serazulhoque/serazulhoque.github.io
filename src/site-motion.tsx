@@ -108,7 +108,7 @@ export default function SiteMotion() {
         const target = event.target;
         if (!(target instanceof Element)) return;
         const anchor = target.closest<HTMLAnchorElement>("a[href]");
-        if (!anchor || anchor.origin !== location.origin || !["/","/aboutme","/blog","/gallery","/get-in-touch","/askme"].includes(anchor.pathname.replace(/\/$/, "") || "/") || anchor.search || anchor.hash || anchor.pathname === location.pathname || prepared.has(anchor.href)) return;
+        if (!anchor || anchor.origin !== location.origin || !["/","/aboutme","/blog","/gallery","/get-in-touch"].includes(anchor.pathname.replace(/\/$/, "") || "/") || anchor.search || anchor.hash || anchor.pathname === location.pathname || prepared.has(anchor.href)) return;
         prepared.add(anchor.href);
         const link = document.createElement("link");
         link.rel = "prefetch"; link.href = anchor.href;
@@ -121,7 +121,7 @@ export default function SiteMotion() {
     }
     const rules = document.createElement("script");
     rules.type = "speculationrules";
-    rules.textContent = JSON.stringify({prefetch:[{where:{selector_matches:["a[href=\"/\"]","a[href=\"/aboutme\"]","a[href=\"/blog\"]","a[href=\"/gallery\"]","a[href=\"/get-in-touch\"]","a[href=\"/askme\"]"].join(",")},eagerness:"moderate"}]});
+    rules.textContent = JSON.stringify({prefetch:[{where:{selector_matches:["a[href=\"/\"]","a[href=\"/aboutme\"]","a[href=\"/blog\"]","a[href=\"/gallery\"]","a[href=\"/get-in-touch\"]"].join(",")},eagerness:"moderate"}]});
     document.head.appendChild(rules);
     return () => rules.remove();
   }, []);

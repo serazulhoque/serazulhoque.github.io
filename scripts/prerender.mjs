@@ -1,5 +1,5 @@
 import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
-import { render, renderAskMe, renderBlog, renderAbout, renderGallery, renderContact } from "../.prerender/entry-server.js";
+import { render, renderBlog, renderAbout, renderGallery, renderContact } from "../.prerender/entry-server.js";
 const file = new URL("../dist/index.html", import.meta.url);
 const html = await readFile(file, "utf8");
 const placeholder = '<div id="root"></div>';
@@ -81,14 +81,6 @@ for (const [name, renderPage] of [["about.html",renderAbout],["gallery.html",ren
   }
   await writeFile(path,withStyles.replace(placeholder,()=>'<div id="root">'+rendered+'</div>'));
 }
-await mkdir(new URL("../dist/askme/", import.meta.url), {recursive:true});
-const chatHtml = applySeo(html.replace(placeholder, () => '<div id="root">' + renderAskMe() + '</div>'), {
-  title: "Ask Me — Serazul Hoque",
-  description: "This page is no longer available.",
-  canonical: "https://serazulh.com/askme/"
-}).replace("</head>", '<meta name="robots" content="noindex,nofollow" /></head>');
-await writeFile(new URL("../dist/askme/index.html", import.meta.url), chatHtml);
-
 // An unknown route (including an unpublished /blog/post-title) must render
 // from the actual browser URL. Reusing homepage SSR markup causes React
 // hydration mismatches on Blog routes and can leave stale homepage elements.
