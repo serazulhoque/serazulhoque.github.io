@@ -120,7 +120,7 @@ test("direct URLs serve prerendered HTML, old HTML output is removed, and contac
 
 test("dashboard entry redirects to the existing authenticated Vercel login", async () => {
   const html = readFileSync(join(process.cwd(), "dist", "hoquepapamama", "index.html"), "utf8");
-  const destination = "https://serazul-admin-serazulhoque.vercel.app/admin.html?entry=portfolio";
+  const destination = "https://manage.serazulh.com/";
   expect(html).toContain('http-equiv="refresh"');
   expect(html).toContain(destination);
   expect(html).toContain('rel="noreferrer"');

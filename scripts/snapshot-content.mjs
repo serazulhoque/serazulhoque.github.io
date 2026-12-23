@@ -1,30 +1,44 @@
 import {readFile,writeFile} from "node:fs/promises";
-import {fetchPublishedArticles} from "./supabase-public.mjs";
+import {fetchPublishedArticles, publicJSON} from "./manage-public.mjs";
 
 // Generate the initial visible page text at build time. The public browser
 // API remains the authority for edits made after the latest deployment.
-const base="https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1";
-const headers={apikey:"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N"};
-async function load(path){
-  const response=await fetch(base+path,{headers,signal:AbortSignal.timeout(12000),cache:"no-store"});
-  if(!response.ok)throw new Error("Cannot snapshot public content: "+response.status+" "+path);
-  const data=await response.json();
-  if(!Array.isArray(data))throw new Error("Invalid public content response: "+path);
-  return data;
-}
 const file=new URL("../src/site-snapshot.json",import.meta.url);
 const articlesFile=new URL("../src/articles-snapshot.json",import.meta.url);
+
+function asRecord(value){
+  return value && typeof value==="object" && !Array.isArray(value) ? value : null;
+}
+function unwrapItems(value){
+  if(Array.isArray(value)) return value;
+  return value && Array.isArray(value.items) ? value.items : [];
+}
+function hasPageCopy(value){
+  return asRecord(value) && typeof value.hero_line_one==="string" && value.hero_line_one.trim();
+}
+
 try {
-  const [pageRows,labelsRows,entryRows,layoutRows]=await Promise.all([
-    load("/page_sections?select=*&id=eq.1"),
-    load("/site_editable_text?select=key,value&limit=100"),
-    load("/site_content_entries?select=id,section,kind,title,subtitle,body,date_label,sort_order&is_published=eq.true&order=sort_order.asc,created_at.asc&limit=300"),
-    load("/site_design_settings?select=layout_config&id=eq.1")
+  const backup=JSON.parse(await readFile(file,"utf8"));
+  const [sections,entries,labels,settings]=await Promise.all([
+    publicJSON("/sections").catch(()=>null),
+    publicJSON("/content-entries").catch(()=>null),
+    publicJSON("/content-text").catch(()=>null),
+    publicJSON("/settings").catch(()=>null)
   ]);
-  if(!pageRows[0] || typeof pageRows[0].hero_line_one!=="string")
+  if(!hasPageCopy(sections) && !unwrapItems(entries).length && !asRecord(labels) && !asRecord(settings))
     throw new Error("Published page copy is missing");
-  const labels=Object.fromEntries(labelsRows.filter(x=>typeof x.key==="string"&&typeof x.value==="string").map(x=>[x.key,x.value]));
-  const snapshot={pageCopy:pageRows[0],labels,items:entryRows,layout:layoutRows[0]?.layout_config||{}};
+  const nextItems=unwrapItems(entries);
+  // Keep the committed page copy and labels as the static fallback. The new
+  // database currently returns seed defaults, and empty lists must not blank
+  // the already published homepage, About, or contact text.
+  const snapshot={
+    pageCopy: backup.pageCopy,
+    labels: backup.labels || {},
+    items: nextItems.length ? nextItems : backup.items,
+    layout: backup.layout || {}
+  };
+  if(!snapshot?.pageCopy?.hero_line_one || !Array.isArray(snapshot.items))
+    throw new Error("Published snapshot is incomplete");
   await writeFile(file,JSON.stringify(snapshot));
   console.log("Loaded current published website text into initial HTML");
 } catch(error) {
@@ -37,6 +51,7 @@ try {
 
 try {
   const published=await fetchPublishedArticles();
+  if(!published.length) throw new Error("No published articles returned");
   await writeFile(articlesFile,JSON.stringify(published));
   console.log("Loaded "+published.length+" published blog post(s) into initial snapshot");
 } catch(error) {

@@ -21,7 +21,7 @@
 <meta name="theme-color" content="#f7f6ef" />
 <link rel="icon" data-profile-favicon href="/profile-icon.png" type="image/png" sizes="128x128" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-<link rel="preconnect" href="https://krtnmzfucyfgalxvnuwj.supabase.co" crossorigin />
+<link rel="preconnect" href="https://manage.serazulh.com" crossorigin />
 <script>
 (function(){
   try{
@@ -34,10 +34,11 @@
   try{
     var ctrl=typeof AbortController==="function"?new AbortController():null;
     var timer=ctrl?setTimeout(function(){ctrl.abort();},7000):0;
-    window.__portfolioFreshRequest=fetch(
-      "https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1/rpc/get_portfolio_public_content",
-      {headers:{apikey:"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N"},cache:"no-store",credentials:"omit",signal:ctrl?ctrl.signal:undefined}
-    ).then(function(r){return r.ok?r.json():null;})
+    window.__portfolioFreshRequest=Promise.all(["sections","content-entries","content-text","settings"].map(function(path){
+      return fetch("https://manage.serazulh.com/api/public/"+path,{cache:"no-store",credentials:"omit",signal:ctrl?ctrl.signal:undefined})
+        .then(function(r){return r.ok?r.json():null;})
+        .catch(function(){return null;});
+    })).then(function(parts){return {sections:parts[0],entries:parts[1],labels:parts[2],settings:parts[3]};})
      .catch(function(){return null;})
      .finally(function(){if(timer)clearTimeout(timer);});
   }catch(e){

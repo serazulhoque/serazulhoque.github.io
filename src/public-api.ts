@@ -1,7 +1,8 @@
-// These are public addresses and a publishable key, never admin credentials.
-export const DATA_URL = "https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1";
+// Public API origin for published website content. No admin credentials.
+export const API_BASE = "https://manage.serazulh.com";
+export const PUBLIC_API = API_BASE + "/api/public";
 export const PUBLIC_HEADERS = {
-  apikey: "sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N",
+  Accept: "application/json",
 };
 
 // One place for HTTP errors, timeouts and cancellation. Never retry writes

@@ -43,7 +43,7 @@
   ]
 }
 </script>
-<link rel="preconnect" href="https://krtnmzfucyfgalxvnuwj.supabase.co" crossorigin />
+<link rel="preconnect" href="https://manage.serazulh.com" crossorigin />
 <script>
 (function(){
   try{
@@ -56,10 +56,11 @@
   try{
     var ctrl=typeof AbortController==="function"?new AbortController():null;
     var timer=ctrl?setTimeout(function(){ctrl.abort();},7000):0;
-    window.__portfolioFreshRequest=fetch(
-      "https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1/rpc/get_portfolio_public_content",
-      {headers:{apikey:"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N"},cache:"no-store",credentials:"omit",signal:ctrl?ctrl.signal:undefined}
-    ).then(function(r){return r.ok?r.json():null;})
+    window.__portfolioFreshRequest=Promise.all(["sections","content-entries","content-text","settings"].map(function(path){
+      return fetch("https://manage.serazulh.com/api/public/"+path,{cache:"no-store",credentials:"omit",signal:ctrl?ctrl.signal:undefined})
+        .then(function(r){return r.ok?r.json():null;})
+        .catch(function(){return null;});
+    })).then(function(parts){return {sections:parts[0],entries:parts[1],labels:parts[2],settings:parts[3]};})
      .catch(function(){return null;})
      .finally(function(){if(timer)clearTimeout(timer);});
   }catch(e){
@@ -68,7 +69,7 @@
 })();
 </script>
 <script>try{var d=typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches,t=localStorage.getItem("serazul-theme");document.documentElement.dataset.theme=t==="dark"||t==="light"?t:d?"dark":"light"}catch(e){document.documentElement.dataset.theme=typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.querySelector('meta[name="theme-color"]').setAttribute("content",document.documentElement.dataset.theme==="dark"?"#151e1a":"#f7f6ef")</script>
-<script>if(/^\/blog(?:\/.*)?$/.test(location.pathname)){(function(){var ctrl=typeof AbortController==="function"?new AbortController():null;var timer=ctrl?setTimeout(function(){ctrl.abort();},8000):0;window.__blogMediaRequests={};window.__blogArticlesRequest=fetch("https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1/articles?select=id,title,status,document,published_at&status=eq.published&order=published_at.desc,id.asc",{headers:{apikey:"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N",Authorization:"Bearer sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N"},credentials:"omit",cache:"no-store",signal:ctrl?ctrl.signal:undefined}).then(function(r){if(!r.ok)throw Error("Articles unavailable");return r.json();}).catch(function(){return null;}).finally(function(){if(timer)clearTimeout(timer);});})();}</script>
+<script>if(/^\/blog(?:\/.*)?$/.test(location.pathname)){(function(){var ctrl=typeof AbortController==="function"?new AbortController():null;var timer=ctrl?setTimeout(function(){ctrl.abort();},8000):0;window.__blogMediaRequests={};window.__blogArticlesRequest=fetch("https://manage.serazulh.com/api/public/articles?page=1&limit=50",{credentials:"omit",cache:"no-store",signal:ctrl?ctrl.signal:undefined}).then(function(r){if(!r.ok)throw Error("Articles unavailable");return r.json();}).then(function(data){return Array.isArray(data)?data:(data&&Array.isArray(data.items)?data.items:null);}).catch(function(){return null;}).finally(function(){if(timer)clearTimeout(timer);});})();}</script>
 </head>
 <body>
 <div id="root"></div>

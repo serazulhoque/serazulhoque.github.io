@@ -62,7 +62,7 @@ export default function SiteDesign(){
   useEffect(()=>{
     if(typeof window==="undefined"||window.parent===window||
       !new URLSearchParams(window.location.search).has("customize-preview"))return;
-    const parentOrigin="https://serazul-admin-serazulhoque.vercel.app";
+    const parentOrigin="https://manage.serazulh.com";
     const root=document.documentElement;
     root.classList.add("customize-preview");
     const select=(event:MouseEvent)=>{

@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import "./portfolio-assistant.css";
 import { getProfilePhoto } from "./profile-photo";
-import { createTimeoutSignal, randomId } from "./public-api";
+import { PUBLIC_API, createTimeoutSignal, randomId } from "./public-api";
+import { unwrapItems } from "./public-content";
 
 type Message = { role: "visitor" | "guide"; text: string; id?: string; sources?: {title:string;url:string}[] };
 type PreparedAnswer = {
@@ -11,7 +12,7 @@ type PreparedAnswer = {
 };
 const welcome = "Hi! I’m Serazul Hoque, the virtual version of Serazul on this portfolio. Ask me anything!";
 const fallback = "Hey I am sorry I can’t answer to you right now. Instead, send here ";
-const AI_URL = "";
+const AI_URL = PUBLIC_API + "/ask-ai";
 
 export default function PortfolioAssistant({standalone=false}:{standalone?:boolean}) {
   const [open, setOpen] = useState(standalone);
@@ -33,15 +34,16 @@ export default function PortfolioAssistant({standalone=false}:{standalone?:boole
   useEffect(() => {
     if(!open)return;
     const controller=new AbortController();
-    fetch("https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1/ask_me_answers?select=id,question,answer,keywords,is_suggested,sort_order&is_enabled=eq.true&order=sort_order.asc,created_at.asc&limit=300",{signal:controller.signal,credentials:"omit",cache:"no-store",headers:{apikey:"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N"}})
+    fetch(PUBLIC_API+"/ask-me",{signal:controller.signal,credentials:"omit",cache:"no-store"})
       .then(response=>response.ok?response.json():Promise.reject())
       .then(data=>{
-        if(!controller.signal.aborted && Array.isArray(data)){
-          setEntries(data.filter((item:unknown)=>{
+        const rows=unwrapItems(data);
+        if(!controller.signal.aborted && rows.length){
+          setEntries(rows.filter((item:unknown)=>{
             if(!item||typeof item!=="object")return false;
             const v=item as Record<string,unknown>;
             return typeof v.question==="string"&&typeof v.answer==="string"&&typeof v.keywords==="string";
-          }).slice(0,300));
+          }).slice(0,300) as PreparedAnswer[]);
         }
       }).catch(()=>{/* Show a useful fallback if answers are temporarily unavailable. */});
     return ()=>controller.abort();
@@ -55,9 +57,9 @@ export default function PortfolioAssistant({standalone=false}:{standalone?:boole
   }, [open]);
   function recordQuestion(question:string,answer:string,unanswered:boolean){
     // Preserve the existing admin chat history, including research responses.
-    void fetch("https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1/ask_me_chat_history",{
+    void fetch(PUBLIC_API+"/ask-me",{
       method:"POST",credentials:"omit",
-      headers:{"apikey":"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N","Content-Type":"application/json","Prefer":"return=minimal"},
+      headers:{"Content-Type":"application/json"},
       body:JSON.stringify({conversation_id:conversationId.current,question,answer:answer.slice(0,2500),unanswered})
     }).catch(()=>{/* Chat stays usable when history storage is unavailable. */});
   }

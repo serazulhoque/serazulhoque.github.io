@@ -260,13 +260,21 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
         const prefetched = !limit && win.__blogArticlesRequest ? win.__blogArticlesRequest : null;
         if (prefetched) win.__blogArticlesRequest = undefined;
         const prefetchedData = prefetched ? await prefetched.catch(() => null) : null;
-        const rows = Array.isArray(prefetchedData) ? prefetchedData as PublishedArticle[] : await fetchPublishedArticles(limit, controller.signal);
+        const prefetchedRows = Array.isArray(prefetchedData)
+          ? prefetchedData as PublishedArticle[]
+          : prefetchedData && typeof prefetchedData === "object" && Array.isArray((prefetchedData as {items?:unknown}).items)
+            ? (prefetchedData as {items:PublishedArticle[]}).items
+            : null;
+        const rows = prefetchedRows ?? await fetchPublishedArticles(limit, controller.signal);
         for (const item of rows) {
           if (item && typeof item.id === "string" && typeof item.title === "string")
             all.push(item);
         }
         if (!controller.signal.aborted) {
           const fresh = limit?all.slice(0,limit):all;
+          // An empty published list means the new database has no posts yet.
+          // Keep the static snapshot so existing articles stay visible.
+          if (!fresh.length && hasInitial) return;
           writePublicSession(cacheKey,fresh);
           setArticles(fresh);
           setSelected(selectedPostIndex(fresh));
@@ -400,7 +408,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
 
     `}</style>
     {!(standalone && current) && <>
-      <div className="section-label"><span>{standalone ? "BLOG" : "01 / NOTES ALONG THE WAY"}</span><span className="small-line" /></div>
+      {standalone && <div className="section-label"><span>BLOG</span><span className="small-line" /></div>}
       {standalone
         ? <h1 id="articles-title" data-edit-key="blog_title" style={layout?styleFor(layout,"blog","title"):undefined}>{textValue(labels,"blog_title","Posts")}</h1>
         : <h2 id="articles-title" data-edit-key="blog_title" style={layout?styleFor(layout,"blog","title"):undefined}>{textValue(labels,"blog_title","Posts")}</h2>}
@@ -462,7 +470,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
 function ContactSection({labels,labelsLoaded,layout,pageCopy,standalone=false}:{labels:Record<string,string>;labelsLoaded:boolean;layout:LayoutConfig;pageCopy:ReturnType<typeof useLivePageCopy>;standalone?:boolean}) {
   const Heading = standalone ? "h1" : "h2";
   return <section id="contact" className="contact-section engineering-contact wrap section-space" tabIndex={-1} aria-labelledby="contact-title">
-    <div className="contact-interface-head"><span data-edit-key="contact_label">{standalone ? "CONTACT" : "02 / GET IN TOUCH"}</span><span className="contact-online"><i aria-hidden="true"/>ONLINE</span></div>
+    <div className="contact-interface-head">{standalone ? <span data-edit-key="contact_label">CONTACT</span> : <span />}<span className="contact-online"><i aria-hidden="true"/>ONLINE</span></div>
     <div className="contact-engineering-grid">
       <div className="contact-intro">
         <Heading id="contact-title" data-edit-key="contact_heading" style={styleFor(layout,"contact","title")}>{pageCopy?.contact_heading||"Let's connect."}</Heading>

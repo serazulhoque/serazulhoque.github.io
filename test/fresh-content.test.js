@@ -7,15 +7,16 @@ const source = async (path) => readFile(new URL("../" + path, import.meta.url), 
 test("public HTML entries prefetch fresh content without blocking initial rendering", async () => {
   for (const path of ["index.html", "about.html", "gallery.html"]) {
     const html = await source(path);
-    assert.ok(html.includes("get_portfolio_public_content"), path);
-    assert.ok(html.includes("window.__portfolioFreshRequest=fetch("), path);
+    assert.ok(html.includes("https://manage.serazulh.com/api/public/"), path);
+    assert.ok(html.includes("window.__portfolioFreshRequest=Promise.all("), path);
+    assert.doesNotMatch(html, /supabase\.co|serazul-backend\.vercel\.app|sb_publishable_/, path);
     assert.match(html, /cache:"no-store"/, path);
     assert.match(html, /setTimeout\(function\(\)\{ctrl\.abort\(\);\},7000\)/, path);
     assert.match(html, /signal:ctrl\?ctrl\.signal:undefined/, path);
     assert.match(html, /clearTimeout\(timer\)/, path);
     assert.doesNotMatch(html, /html\[data-site-fresh="loading"\] #root/, path);
     assert.doesNotMatch(html, /Loading the latest website content/i, path);
-    assert.ok(html.indexOf("window.__portfolioFreshRequest=fetch(") < html.indexOf('<div id="root">'), path);
+    assert.ok(html.indexOf("window.__portfolioFreshRequest=Promise.all(") < html.indexOf('<div id="root">'), path);
   }
 });
 
@@ -34,7 +35,9 @@ test("published content and design come from one uncached database refresh", asy
   const provider = await source("src/live-site.tsx");
   for (const key of ["pageCopy", "items", "labels", "design"])
     assert.ok(provider.includes(key), key);
-  assert.match(provider, /get_portfolio_public_content/);
+  assert.match(provider, /fetchLiveSitePayload|mergeLiveSitePayload/);
+  assert.match(await source("src/public-content.ts"), /\/api\/public|PUBLIC_API/);
+  assert.match(await source("src/public-api.ts"), /https:\/\/manage\.serazulh\.com/);
   assert.match(provider, /__portfolioFreshRequest/);
   assert.doesNotMatch(provider, /await Promise\.all\(/);
   assert.doesNotMatch(provider, /site-content-loading/);
@@ -66,6 +69,18 @@ test("blog posts flow directly on the page without a card box or separate backgr
   assert.ok(!app.includes("background:#fffdf6"));
   assert.ok(!theme.includes("background:var(--surface,#1b271f)"));
   assert.ok(!theme.includes("background:var(--raised,#28382c)"));
+});
+
+test("homepage numbered section kickers are removed without dropping the sections", async () => {
+  const app = await source("src/App.tsx");
+  assert.doesNotMatch(app, /01 \/ NOTES ALONG THE WAY/);
+  assert.doesNotMatch(app, /02 \/ GET IN TOUCH/);
+  assert.doesNotMatch(app, /03 \//);
+  assert.match(app, /id="articles-title"/);
+  assert.match(app, /blog_title/);
+  assert.match(app, /One Year Ago Today|published-articles/);
+  assert.match(app, /id="contact-title"/);
+  assert.match(app, /standalone \? "BLOG"|standalone && <div className="section-label"><span>BLOG<\/span>/);
 });
 
 test("home blog follows education and precedes experience without duplication", async () => {

@@ -4,11 +4,7 @@ import SiteHeader from "./site-header";
 import "./gallery.css";
 import {isCachedImageUrlValid} from "./public-api";
 import {readPublicSession,writePublicSession} from "./public-performance";
-import {resolveMediaId} from "./public-content";
-
-const API="https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1/gallery_items";
-const HEADERS={apikey:"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N"};
-type GalleryItem={id:string;title:string;caption:string;media_id:string;url?:string;alt?:string};
+import {fetchGalleryItems,resolveMediaId,type GalleryItem} from "./public-content";
 
 export default function Gallery(){
   const [items,setItems]=useState<GalleryItem[]>([]);
@@ -25,11 +21,7 @@ export default function Gallery(){
       setBusy(!usable.length);
       setError(false);
       try{
-        const response=await fetch(API+"?select=id,title,caption,media_id&is_published=eq.true&order=sort_order.asc,created_at.desc&limit=100",{
-          headers:HEADERS,signal:controller.signal,cache:"no-store"
-        });
-        if(!response.ok)throw new Error("Gallery unavailable");
-        const rows=await response.json() as GalleryItem[];
+        const rows=await fetchGalleryItems(controller.signal);
         if(!Array.isArray(rows))throw new Error("Invalid gallery response");
         // Resolve the first visible batch before the remainder, and avoid duplicate
         // media requests when a gallery entry references the same photo.
@@ -38,6 +30,10 @@ export default function Gallery(){
         for (let offset=0;offset<rows.length;offset+=6) {
           await Promise.all(rows.slice(offset,offset+6).map(async item=>{
             try {
+              if (isCachedImageUrlValid(item.url)) {
+                images.set(item.id, item);
+                return;
+              }
               let task=resolved.get(item.media_id);
               if (!task) {
                 task=resolveMediaId(item.media_id, controller.signal).then(media => media || {});
