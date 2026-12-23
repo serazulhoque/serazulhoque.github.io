@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode} from "react";
+import {useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode} from "react";
 import {useLiveSite} from "./live-site";
 import ContactSocials from "./contact-socials";
 import "./contact-card.css";
@@ -24,9 +24,13 @@ function istanbulTime() {
   }
 }
 
+function prefersReducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function canFollowPointer() {
   if (typeof window === "undefined") return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  if (prefersReducedMotion()) return false;
   if (window.matchMedia("(pointer: coarse)").matches) return false;
   return true;
 }
@@ -34,7 +38,22 @@ function canFollowPointer() {
 function splitConnectHeading(heading: string) {
   const match = heading.match(/^(.*?)(Connect\.?)\s*$/i);
   if (!match) return heading;
-  return <>{match[1]}<em>{match[2]}</em></>;
+  return <>{match[1]}<em className="contact-connect-word">{match[2]}</em></>;
+}
+
+function magnetize(el: HTMLElement | null, event: PointerEvent<HTMLElement>, lift = 2) {
+  if (!el || event.pointerType === "touch" || !canFollowPointer()) return;
+  const box = el.getBoundingClientRect();
+  const dx = (event.clientX - (box.left + box.width / 2)) * 0.12;
+  const dy = (event.clientY - (box.top + box.height / 2)) * 0.22 - lift;
+  el.style.setProperty("--tx", dx.toFixed(1) + "px");
+  el.style.setProperty("--ty", dy.toFixed(1) + "px");
+}
+
+function resetMagnet(el: HTMLElement | null) {
+  if (!el) return;
+  el.style.setProperty("--tx", "0px");
+  el.style.setProperty("--ty", "0px");
 }
 
 const MailIcon = () => (
@@ -75,12 +94,17 @@ export default function ContactCard({
     ? settings.contact_email : "hello@serazulh.com";
   const [time, setTime] = useState("");
   const [topic, setTopic] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [copyMessage, setCopyMessage] = useState("");
   const [hover, setHover] = useState(false);
-  const cardRef = useRef<HTMLDivElement>(null);
+  const [motionReady, setMotionReady] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
   const sayRef = useRef<HTMLAnchorElement>(null);
+  const copyRef = useRef<HTMLButtonElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pickTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setTime(istanbulTime());
@@ -88,32 +112,53 @@ export default function ContactCard({
     return () => window.clearInterval(id);
   }, []);
 
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+    if (pickTimer.current) clearTimeout(pickTimer.current);
+  }, []);
 
-  const onCardMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
-    const card = cardRef.current;
-    if (!card || event.pointerType === "touch" || !canFollowPointer()) return;
-    const box = card.getBoundingClientRect();
-    card.style.setProperty("--mx", (event.clientX - box.left) + "px");
-    card.style.setProperty("--my", (event.clientY - box.top) + "px");
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const revealNow = () => {
+      setMotionReady(false);
+      setRevealed(true);
+    };
+    if (!stage || reduced.matches || !("IntersectionObserver" in window)) {
+      revealNow();
+      return;
+    }
+    setMotionReady(true);
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      setRevealed(true);
+      observer.disconnect();
+    }, {threshold: 0.16, rootMargin: "0px 0px -6% 0px"});
+    observer.observe(stage);
+    const fallback = window.setTimeout(() => setRevealed(true), 1800);
+    const onReduce = () => { if (reduced.matches) revealNow(); };
+    reduced.addEventListener("change", onReduce);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallback);
+      reduced.removeEventListener("change", onReduce);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!revealed) return;
+    const id = window.setTimeout(() => stageRef.current?.classList.add("is-settled"), 1200);
+    return () => window.clearTimeout(id);
+  }, [revealed]);
+
+  const onStageMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
+    const stage = stageRef.current;
+    if (!stage || event.pointerType === "touch" || !canFollowPointer()) return;
+    const aura = stage.querySelector<HTMLElement>(".contact-aura") ?? stage;
+    const box = aura.getBoundingClientRect();
+    stage.style.setProperty("--mx", (event.clientX - box.left) + "px");
+    stage.style.setProperty("--my", (event.clientY - box.top) + "px");
     setHover(true);
-  }, []);
-
-  const onSayMove = useCallback((event: PointerEvent<HTMLAnchorElement>) => {
-    const button = sayRef.current;
-    if (!button || event.pointerType === "touch" || !canFollowPointer()) return;
-    const box = button.getBoundingClientRect();
-    const dx = (event.clientX - (box.left + box.width / 2)) * 0.12;
-    const dy = (event.clientY - (box.top + box.height / 2)) * 0.22 - 2;
-    button.style.setProperty("--tx", dx.toFixed(1) + "px");
-    button.style.setProperty("--ty", dy.toFixed(1) + "px");
-  }, []);
-
-  const onSayLeave = useCallback(() => {
-    const button = sayRef.current;
-    if (!button) return;
-    button.style.setProperty("--tx", "0px");
-    button.style.setProperty("--ty", "0px");
   }, []);
 
   const copyEmail = useCallback(async () => {
@@ -153,67 +198,79 @@ export default function ContactCard({
 
   const selected = TOPICS.find(item => item.id === topic) ?? null;
   const mailto = "mailto:" + email + (selected ? "?subject=" + encodeURIComponent(selected.subject) : "");
+  const stageClass = "contact-stage" + (motionReady ? " contact-motion-ready" : "") + (revealed ? " is-revealed" : "");
 
-  return <div className="contact-frame">
-    <div
-      ref={cardRef}
-      className="contact-card"
-      data-hover={hover ? "true" : "false"}
-      onPointerMove={onCardMove}
-      onPointerEnter={event => { if (event.pointerType !== "touch" && canFollowPointer()) setHover(true); }}
-      onPointerLeave={() => setHover(false)}
-    >
-      <div className="contact-spot" aria-hidden="true"/>
-      <div className="contact-grain" aria-hidden="true"/>
-      <div className="contact-card-inner">
-        <div className="contact-status">
-          <span className="contact-status-dot" aria-hidden="true"/>
-          Online<span className="contact-status-sep" aria-hidden="true">·</span>Istanbul<span className="contact-status-sep" aria-hidden="true">·</span>
-          <span className="contact-status-clock">{time || "--:--"} TRT</span>
-        </div>
-        <Heading id="contact-title" className="contact-card-title" data-edit-key="contact_heading" style={headingStyle}>
-          {splitConnectHeading(heading) as ReactNode}
-        </Heading>
-        <p className="contact-card-note" data-edit-key="contact_paragraph" style={bodyStyle}>{paragraph}</p>
-        <div className="contact-topics" role="group" aria-label="Email topic">
-          {TOPICS.map(item => (
-            <button
-              key={item.id}
-              type="button"
-              className="contact-topic"
-              aria-pressed={topic === item.id}
-              onClick={() => setTopic(current => current === item.id ? null : item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-        <div className="contact-actions-row">
-          <a
-            ref={sayRef}
-            className="contact-say"
-            href={mailto}
-            onPointerMove={onSayMove}
-            onPointerLeave={onSayLeave}
-          >
-            <span className="contact-say-icon"><MailIcon/></span>
-            <span className="contact-say-label">Say hello</span>
-            <span className="contact-say-email">{email}</span>
-            <span className="contact-say-arrow" aria-hidden="true"><span>↗</span><span>↗</span></span>
-          </a>
+  return <div
+    ref={stageRef}
+    className={stageClass}
+    data-hover={hover ? "true" : "false"}
+    onPointerMove={onStageMove}
+    onPointerEnter={event => { if (event.pointerType !== "touch" && canFollowPointer()) setHover(true); }}
+    onPointerLeave={() => setHover(false)}
+  >
+    <div className="contact-aura" aria-hidden="true"/>
+    <div className="contact-open">
+      <div className="contact-status contact-reveal" style={{"--reveal-delay":"0ms"} as CSSProperties}>
+        <span className="contact-status-dot" aria-hidden="true"/>
+        Online<span className="contact-status-sep" aria-hidden="true">·</span>Istanbul<span className="contact-status-sep" aria-hidden="true">·</span>
+        <span className="contact-status-clock">{time || "--:--"} TRT</span>
+      </div>
+      <Heading id="contact-title" className="contact-card-title contact-reveal" data-edit-key="contact_heading" style={{...headingStyle, "--reveal-delay":"90ms"} as CSSProperties}>
+        {splitConnectHeading(heading) as ReactNode}
+      </Heading>
+      <p className="contact-card-note contact-reveal" data-edit-key="contact_paragraph" style={{...bodyStyle, "--reveal-delay":"170ms"} as CSSProperties}>{paragraph}</p>
+      <div className="contact-topics contact-reveal" role="group" aria-label="Email topic" style={{"--reveal-delay":"250ms"} as CSSProperties}>
+        {TOPICS.map((item, index) => (
           <button
+            key={item.id}
             type="button"
-            className="contact-copy-email"
-            data-copied={copied ? "true" : "false"}
-            onClick={copyEmail}
-            aria-label={copied ? "Email copied" : "Copy email address"}
+            className={"contact-topic" + (picked === item.id ? " is-picked" : "")}
+            style={{"--chip-delay": (280 + index * 55) + "ms"} as CSSProperties}
+            aria-pressed={topic === item.id}
+            onClick={() => {
+              setTopic(current => current === item.id ? null : item.id);
+              setPicked(item.id);
+              if (pickTimer.current) clearTimeout(pickTimer.current);
+              pickTimer.current = setTimeout(() => setPicked(null), 420);
+            }}
           >
-            {copied ? <CheckIcon/> : <CopyIcon/>}
-            {copied ? "Copied!" : "Copy email"}
+            {item.label}
           </button>
-        </div>
-        <p className="contact-copy-feedback" aria-live="polite">{copyMessage}</p>
-        <div className="contact-card-rule" aria-hidden="true"/>
+        ))}
+      </div>
+      <div className="contact-actions-row contact-reveal" style={{"--reveal-delay":"360ms"} as CSSProperties}>
+        <a
+          ref={sayRef}
+          className="contact-say"
+          href={mailto}
+          onPointerMove={event => magnetize(sayRef.current, event)}
+          onPointerLeave={() => resetMagnet(sayRef.current)}
+        >
+          <span className="contact-say-icon"><MailIcon/></span>
+          <span className="contact-say-label">Say hello</span>
+          <span className="contact-say-email">{email}</span>
+          <span className="contact-say-arrow" aria-hidden="true"><span>↗</span><span>↗</span></span>
+        </a>
+        <button
+          ref={copyRef}
+          type="button"
+          className="contact-copy-email"
+          data-copied={copied ? "true" : "false"}
+          onClick={copyEmail}
+          onPointerMove={event => magnetize(copyRef.current, event, 1.5)}
+          onPointerLeave={() => resetMagnet(copyRef.current)}
+          aria-label={copied ? "Email copied" : "Copy email address"}
+        >
+          <span className="contact-copy-icons" aria-hidden="true">
+            <span className="contact-copy-glyph" data-show={copied ? "false" : "true"}><CopyIcon/></span>
+            <span className="contact-copy-glyph contact-copy-check" data-show={copied ? "true" : "false"}><CheckIcon/></span>
+          </span>
+          {copied ? "Copied!" : "Copy email"}
+        </button>
+      </div>
+      <p className="contact-copy-feedback" aria-live="polite">{copyMessage}</p>
+      <div className="contact-card-rule contact-reveal" aria-hidden="true" style={{"--reveal-delay":"430ms"} as CSSProperties}/>
+      <div className="contact-socials-reveal contact-reveal" style={{"--reveal-delay":"480ms"} as CSSProperties}>
         <ContactSocials labels={labels}/>
       </div>
     </div>

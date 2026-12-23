@@ -531,7 +531,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
 
 function ContactSection({labels,layout,pageCopy,standalone=false}:{labels:Record<string,string>;labelsLoaded?:boolean;layout:LayoutConfig;pageCopy:ReturnType<typeof useLivePageCopy>;standalone?:boolean}) {
   const Heading = standalone ? "h1" : "h2";
-  return <section id="contact" className="contact-section framed-contact wrap" tabIndex={-1} aria-labelledby="contact-title">
+  return <section id="contact" className="contact-section open-contact wrap" tabIndex={-1} aria-labelledby="contact-title">
     <ContactCard
       labels={labels}
       heading={pageCopy?.contact_heading||"Let’s Connect."}

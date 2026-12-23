@@ -85,18 +85,20 @@ test("homepage numbered section kickers are removed without dropping the section
   assert.match(app, /id="articles-title"/);
   assert.match(app, /blog_title/);
   assert.match(app, /One Year Ago Today|published-articles/);
-  assert.match(app, /framed-contact/);
+  assert.match(app, /open-contact/);
   assert.match(await source("src/contact-card.tsx"), /id="contact-title"/);
   assert.match(app, /standalone \? "BLOG"|standalone && <div className="section-label"><span>BLOG<\/span>/);
 });
 
-test("contact section uses the compact framed card without restored homepage extras", async () => {
+test("contact section is an open animated layout without restored homepage extras", async () => {
   const app = await source("src/App.tsx");
   const card = await source("src/contact-card.tsx");
   const socials = await source("src/contact-socials.tsx");
   const css = await source("src/contact-card.css");
   assert.match(app, /Let’s Connect\.|Let's Connect\./);
   assert.match(app, /Have a question, idea, or something you’d like to discuss with me/);
+  assert.match(app, /open-contact/);
+  assert.doesNotMatch(app, /framed-contact/);
   assert.match(card, /Say hi/);
   assert.match(card, /Project idea/);
   assert.match(card, /Collaboration/);
@@ -107,11 +109,18 @@ test("contact section uses the compact framed card without restored homepage ext
   assert.match(card, /aria-live="polite"/);
   assert.match(card, /Europe\/Istanbul/);
   assert.match(card, /30_000/);
+  assert.match(card, /IntersectionObserver/);
+  assert.match(card, /contact-aura/);
+  assert.match(card, /contact-motion-ready/);
+  assert.doesNotMatch(card, /contact-frame|contact-card"|contact-spot|contact-grain/);
   assert.match(socials, /@serazulhoque/);
   assert.match(socials, /@iamserazulhoque/);
   assert.match(socials, /@Serazul_Hoque/);
   assert.match(css, /max-width:720px|min\(720px/);
   assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /cubic-bezier\(\.22,1,\.36,1\)/);
+  assert.match(css, /contact-aura-breathe/);
+  assert.doesNotMatch(css, /\.contact-frame|\.contact-card\{|box-shadow:0 1px 0 rgba\(255,255,255/);
   assert.doesNotMatch(app, /Share this portfolio/);
   assert.doesNotMatch(app, /Ideas\. Technology\. Possibilities\./);
   assert.doesNotMatch(app, /Always learning\. Always building\./);
