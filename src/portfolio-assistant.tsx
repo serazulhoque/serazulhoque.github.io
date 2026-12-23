@@ -11,7 +11,7 @@ type PreparedAnswer = {
 };
 const welcome = "Hi! I’m Serazul Hoque, the virtual version of Serazul on this portfolio. Ask me anything!";
 const fallback = "Hey I am sorry I can’t answer to you right now. Instead, send here ";
-const AI_URL = "https://serazul-backend.vercel.app/api/public/ask-ai";
+const AI_URL = "";
 
 export default function PortfolioAssistant({standalone=false}:{standalone?:boolean}) {
   const [open, setOpen] = useState(standalone);
@@ -33,11 +33,11 @@ export default function PortfolioAssistant({standalone=false}:{standalone?:boole
   useEffect(() => {
     if(!open)return;
     const controller=new AbortController();
-    fetch("https://serazul-backend.vercel.app/api/public/ask-me",{signal:controller.signal,credentials:"omit",cache:"no-store"})
+    fetch("https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1/ask_me_answers?select=id,question,answer,keywords,is_suggested,sort_order&is_enabled=eq.true&order=sort_order.asc,created_at.asc&limit=300",{signal:controller.signal,credentials:"omit",cache:"no-store",headers:{apikey:"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N"}})
       .then(response=>response.ok?response.json():Promise.reject())
       .then(data=>{
-        if(!controller.signal.aborted && Array.isArray(data.items)){
-          setEntries(data.items.filter((item:unknown)=>{
+        if(!controller.signal.aborted && Array.isArray(data)){
+          setEntries(data.filter((item:unknown)=>{
             if(!item||typeof item!=="object")return false;
             const v=item as Record<string,unknown>;
             return typeof v.question==="string"&&typeof v.answer==="string"&&typeof v.keywords==="string";
@@ -72,6 +72,7 @@ export default function PortfolioAssistant({standalone=false}:{standalone?:boole
     let sources:{title:string;url:string}[]=[];
     const timeout=createTimeoutSignal(60000);
     try {
+      if (!AI_URL) throw new Error("Assistant unavailable");
       const response=await fetch(AI_URL,{
         method:"POST",credentials:"omit",cache:"no-store",
         headers:{"Content-Type":"application/json"},

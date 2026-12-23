@@ -22,7 +22,7 @@ for (const [mode, width, height] of [
     const toggle = island.locator(".island-toggle");
     const drawer = page.locator("#site-island-drawer");
 
-    for (const destination of ["/aboutme", "/blog", "/gallery", "/get-in-touch"]) {
+    for (const destination of ["/aboutme", "/blog", "/get-in-touch"]) {
       await toggle.click();
       await drawer.locator('a[href="' + destination + '"]').click();
       await expect(page).toHaveURL(new RegExp(destination + "/?$"));
@@ -35,7 +35,7 @@ for (const [mode, width, height] of [
     await toggle.click();
     await expect(island).toHaveClass(/is-expanded/);
     await expect(drawer).toBeVisible();
-    for (const href of ["/", "/aboutme", "/blog", "/gallery", "/get-in-touch"]) {
+    for (const href of ["/", "/aboutme", "/blog", "/get-in-touch"]) {
       await expect(drawer.locator('a[href="' + href + '"]')).toBeVisible();
     }
 
@@ -64,7 +64,7 @@ for (const [mode, width, height] of [
     const drawer = page.locator("#site-island-drawer");
     await expect(island).toBeVisible();
 
-    for (const route of ["/aboutme", "/blog", "/gallery", "/get-in-touch"]) {
+    for (const route of ["/aboutme", "/blog", "/get-in-touch"]) {
       await toggle.click();
       await expect(island).toHaveClass(/is-expanded/);
       await drawer.locator('a[href="' + route + '"]').click();
@@ -103,20 +103,11 @@ for (const [mode, width, height] of [
 }
 
 test("direct URLs serve prerendered HTML, old HTML output is removed, and contact email is updated", async ({ page }) => {
-  await page.route("https://serazul-backend.vercel.app/api/public/settings", route =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      headers: { "access-control-allow-origin": "*" },
-      body: JSON.stringify({ contact_email: "hello@serazulh.com" })
-    })
-  );
-
   for (const route of ["/aboutme/", "/blog/", "/gallery/", "/get-in-touch/"]) {
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
     await expect(page.locator("#main")).toBeVisible();
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://serazulh.com" + route.slice(0, -1));
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://serazulh.com" + route);
   }
   await page.getByRole("button",{name:"Send a message"}).click();
   await expect(page.locator('#contact-mail-panel')).toBeVisible();
@@ -164,7 +155,7 @@ for (const [mode, width, height] of [
     }
     const homeAbout = await start.locator(".about-main").innerText();
     await page.goto("/aboutme/");
-    await expect(page.locator(".about-main h2")).toBeVisible();
+    await expect(page.locator(".about-main h1")).toBeVisible();
     expect(await page.locator(".about-main").innerText()).toBe(homeAbout);
     if (width <= 390) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);

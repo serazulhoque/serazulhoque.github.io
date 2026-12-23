@@ -2,12 +2,12 @@ import SiteFooter from "./site-footer";
 import {useEffect,useState} from "react";
 import SiteHeader from "./site-header";
 import "./gallery.css";
-import {isCachedImageUrlValid,requestJSON} from "./public-api";
+import {isCachedImageUrlValid} from "./public-api";
 import {readPublicSession,writePublicSession} from "./public-performance";
+import {resolveMediaId} from "./public-content";
 
 const API="https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1/gallery_items";
 const HEADERS={apikey:"sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N"};
-const MEDIA="https://serazul-backend.vercel.app/api/public/media/";
 type GalleryItem={id:string;title:string;caption:string;media_id:string;url?:string;alt?:string};
 
 export default function Gallery(){
@@ -40,7 +40,7 @@ export default function Gallery(){
             try {
               let task=resolved.get(item.media_id);
               if (!task) {
-                task=requestJSON<{url?:string;alt?:string}>(MEDIA+encodeURIComponent(item.media_id),{signal:controller.signal},12000);
+                task=resolveMediaId(item.media_id, controller.signal).then(media => media || {});
                 resolved.set(item.media_id,task);
               }
               const data=await task;

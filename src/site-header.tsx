@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import "./profile-photo-viewer.css";
 import { getCachedProfilePhoto, getProfilePhoto } from "./profile-photo";
 import { onMediaQueryChange, safeMatchMedia } from "./public-api";
+import { galleryHasPublishedItems } from "./public-content";
+import { currentPathname } from "./ssr-path";
 
 function CloseIcon() {
   return <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M8 8 20 20M20 8 8 20" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>;
@@ -21,10 +23,11 @@ export default function SiteHeader() {
   const [islandScrolling, setIslandScrolling] = useState(false);
   const [islandExpanded, setIslandExpanded] = useState(false);
   const [showTopAction, setShowTopAction] = useState(false);
-  const [pathname, setPathname] = useState("/");
+  const [pathname, setPathname] = useState(() => currentPathname());
   const islandRef = useRef<HTMLDivElement>(null);
   // Render the deployed portrait in the first HTML, then refresh the live selection.
   const [profilePhoto, setProfilePhoto] = useState("/profile-icon.png");
+  const [showGallery, setShowGallery] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -49,7 +52,7 @@ export default function SiteHeader() {
     };
   }, []);
 
-  const isAboutPage = typeof window !== "undefined" && ["/aboutme","/aboutme/"].includes(window.location.pathname);
+  const isAboutPage = ["/aboutme","/aboutme/"].includes(currentPathname());
 
   function openPhoto() {
     if (!profilePhoto || !photoDialog.current || photoDialog.current.open ||
@@ -77,7 +80,7 @@ export default function SiteHeader() {
       className="brand-mark brand-avatar profile-photo-button" onClick={openPhoto}
       disabled={!profilePhoto} aria-label="View Serazul Hoque’s profile picture"
       aria-haspopup="dialog" aria-controls="profile-photo-viewer">
-    <img src={profilePhoto} alt="" decoding="sync" fetchPriority="high" referrerPolicy="no-referrer"
+    <img src={profilePhoto} alt="" width={52} height={52} decoding="sync" fetchPriority="high" referrerPolicy="no-referrer"
       onError={() => { if (profilePhoto !== "/profile-icon.png") setProfilePhoto("/profile-icon.png"); }} />
   </button><a className="brand-name" href="/" onClick={follow} aria-label="Serazul Hoque home"><span className="brand-name-text">Serazul Hoque</span>
     <svg className="brand-check" viewBox="0 0 24 24" role="img" aria-label="Blue check decoration">
@@ -85,6 +88,14 @@ export default function SiteHeader() {
       <path d="m7.2 12.2 3.1 3.1 6.6-6.7" stroke="white" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </svg>
   </a></>;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void galleryHasPublishedItems(controller.signal).then(hasItems => {
+      if (!controller.signal.aborted) setShowGallery(hasItems);
+    }).catch(() => { if (!controller.signal.aborted) setShowGallery(false); });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const syncPath = () => setPathname(window.location.pathname || "/");
@@ -270,7 +281,7 @@ export default function SiteHeader() {
                 { href: "/", label: "Home" },
                 { href: "/aboutme", label: "About" },
                 { href: "/blog", label: "Blog" },
-                { href: "/gallery", label: "Gallery" },
+                ...(showGallery ? [{ href: "/gallery", label: "Gallery" }] : []),
                 { href: "/get-in-touch", label: "Contact" },
               ].map(item => {
                 const active = item.href === "/"
@@ -302,7 +313,7 @@ export default function SiteHeader() {
       aria-labelledby="profile-photo-title" onClose={finishPhotoClose}
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="profile-photo-toolbar">
-        <h2 id="profile-photo-title">Serazul Hoque <span>Profile picture</span></h2>
+        <p id="profile-photo-title">Serazul Hoque <span>Profile picture</span></p>
         <button type="button" className="profile-photo-close" autoFocus
           aria-label="Close profile picture" onClick={() => photoDialog.current?.close()}>
           <CloseIcon />

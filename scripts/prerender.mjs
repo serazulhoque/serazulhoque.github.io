@@ -3,6 +3,25 @@ import { render, renderAskMe, renderBlog, renderAbout, renderGallery, renderCont
 const file = new URL("../dist/index.html", import.meta.url);
 const html = await readFile(file, "utf8");
 const placeholder = '<div id="root"></div>';
+const escapeAttr=text=>String(text).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+function upsertTag(html, pattern, tag) {
+  return pattern.test(html) ? html.replace(pattern, tag) : html.replace("</head>", tag+"</head>");
+}
+function applySeo(source, {title, description, canonical, type="website", keepJsonLd=false}) {
+  let page=source
+    .replace(/<title>[^<]*<\/title>/, "<title>"+escapeAttr(title)+"</title>");
+  page=upsertTag(page, /<meta name="description" content="[^"]*"\s*\/>/, '<meta name="description" content="'+escapeAttr(description)+'" />');
+  page=upsertTag(page, /<link rel="canonical" href="[^"]*"\s*\/>/, '<link rel="canonical" href="'+canonical+'" />');
+  page=upsertTag(page, /<meta property="og:title" content="[^"]*"\s*\/>/, '<meta property="og:title" content="'+escapeAttr(title)+'" />');
+  page=upsertTag(page, /<meta property="og:description" content="[^"]*"\s*\/>/, '<meta property="og:description" content="'+escapeAttr(description)+'" />');
+  page=upsertTag(page, /<meta property="og:type" content="[^"]*"\s*\/>/, '<meta property="og:type" content="'+type+'" />');
+  page=upsertTag(page, /<meta property="og:url" content="[^"]*"\s*\/>/, '<meta property="og:url" content="'+canonical+'" />');
+  page=upsertTag(page, /<meta property="og:site_name" content="[^"]*"\s*\/>/, '<meta property="og:site_name" content="Serazul Hoque" />');
+  page=upsertTag(page, /<meta name="twitter:title" content="[^"]*"\s*\/>/, '<meta name="twitter:title" content="'+escapeAttr(title)+'" />');
+  page=upsertTag(page, /<meta name="twitter:description" content="[^"]*"\s*\/>/, '<meta name="twitter:description" content="'+escapeAttr(description)+'" />');
+  if(!keepJsonLd) page=page.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/, "");
+  return page;
+}
 if (!html.includes(placeholder)) throw new Error("Missing prerender root.");
 const renderedHome=render();
 const snapshot=JSON.parse(await readFile(new URL("../src/site-snapshot.json",import.meta.url),"utf8"));
@@ -37,7 +56,12 @@ const rules=Object.entries(snapshot.layout?.styles||{})
     return selector+'{'+declarations+'}'+darkRule;
   }).filter(Boolean).join("\n");
 const preparedHtml=rules?html.replace("</head>",'<style id="site-custom-field-styles">'+rules+"</style></head>"):html;
-const output = preparedHtml.replace(placeholder, () => '<div id="root">' + renderedHome + '</div>');
+const output = applySeo(preparedHtml.replace(placeholder, () => '<div id="root">' + renderedHome + '</div>'), {
+  title: "Serazul Hoque | Software Engineering Student & AI Enthusiast",
+  description: "Explore the portfolio of Serazul Hoque, a Software Engineering student at Istanbul Sabahattin Zaim University, interested in AI, technology, and software development.",
+  canonical: "https://serazulh.com/",
+  keepJsonLd: true
+});
 await writeFile(file, output);
 for (const [name, renderPage] of [["about.html",renderAbout],["gallery.html",renderGallery]]) {
   const path=new URL("../dist/"+name,import.meta.url);
@@ -58,51 +82,53 @@ for (const [name, renderPage] of [["about.html",renderAbout],["gallery.html",ren
   await writeFile(path,withStyles.replace(placeholder,()=>'<div id="root">'+rendered+'</div>'));
 }
 await mkdir(new URL("../dist/askme/", import.meta.url), {recursive:true});
-const chatHtml = html.replace(placeholder, () => '<div id="root">' + renderAskMe() + '</div>')
-  .replace(/<title>[^<]*<\/title>/,'<title>Ask Me — Serazul Hoque</title>')
-  .replace(/<meta name="description" content="[^"]*"\s*\/>/,
-    '<meta name="description" content="Ask questions and chat with Serazul Hoque’s website assistant." />')
-  .replace("</head>", '<link rel="canonical" href="https://serazulh.com/askme" /></head>');
+const chatHtml = applySeo(html.replace(placeholder, () => '<div id="root">' + renderAskMe() + '</div>'), {
+  title: "Ask Me — Serazul Hoque",
+  description: "This page is no longer available.",
+  canonical: "https://serazulh.com/askme/"
+}).replace("</head>", '<meta name="robots" content="noindex,nofollow" /></head>');
 await writeFile(new URL("../dist/askme/index.html", import.meta.url), chatHtml);
 
 // An unknown route (including an unpublished /blog/post-title) must render
 // from the actual browser URL. Reusing homepage SSR markup causes React
 // hydration mismatches on Blog routes and can leave stale homepage elements.
-const fallbackHtml=html.replace(/<title>[^<]*<\/title>/,
-  "<title>Serazul Hoque — Portfolio</title>");
+const fallbackHtml=applySeo(html, {
+  title: "Page not found — Serazul Hoque",
+  description: "This page could not be found on Serazul Hoque’s website.",
+  canonical: "https://serazulh.com/"
+}).replace("</head>", '<meta name="robots" content="noindex,nofollow" /></head>');
 if(!fallbackHtml.includes(placeholder))throw new Error("404 page is missing its empty root");
 await writeFile(new URL("../dist/404.html", import.meta.url), fallbackHtml);
 await mkdir(new URL("../dist/blog", import.meta.url), {recursive:true});
-const blogHtml=preparedHtml.replace(placeholder,()=>'<div id="root">'+renderBlog()+'</div>')
-  .replace(/<title>[^<]*<\/title>/,'<title>Blog — Serazul Hoque</title>')
-  .replace(/<meta name="description" content="[^"]*"\s*\/>/,
-    '<meta name="description" content="Read Serazul Hoque’s blog posts, writing, and reflections." />')
-  .replace("</head>",'<link rel="canonical" href="https://serazulh.com/blog" /></head>');
+const blogHtml=applySeo(preparedHtml.replace(placeholder,()=>'<div id="root">'+renderBlog()+'</div>'), {
+  title: "Blog — Serazul Hoque",
+  description: "Read Serazul Hoque’s blog posts, writing, and reflections.",
+  canonical: "https://serazulh.com/blog/"
+});
 await writeFile(new URL("../dist/blog/index.html", import.meta.url),blogHtml);
 
-for (const [slug, sourceFile, title] of [
-  ["aboutme", "about.html", "About Me — Serazul Hoque"],
-  ["gallery", "gallery.html", "Gallery — Serazul Hoque"]
+for (const [slug, sourceFile] of [
+  ["aboutme", "about.html"],
+  ["gallery", "gallery.html"]
 ]) {
   // Reuse intermediate Vite HTML with its asset tags for the clean URL.
   const source=await readFile(new URL("../dist/"+sourceFile,import.meta.url),"utf8");
-  const canonical="https://serazulh.com/"+slug;
-  const page=source.replace("</head>",'<link rel="canonical" href="'+canonical+'" /></head>');
   const folder=new URL("../dist/"+slug+"/",import.meta.url);
   await mkdir(folder,{recursive:true});
-  await writeFile(new URL("index.html",folder),page);
+  await writeFile(new URL("index.html",folder),source);
 }
 const contactFolder=new URL("../dist/get-in-touch/",import.meta.url);
 await mkdir(contactFolder,{recursive:true});
-const contactHtml=preparedHtml
-  .replace(placeholder,()=>'<div id="root">'+renderContact()+'</div>')
-  .replace("<title>Serazul Hoque — Engineering Student with a purpose</title>","<title>Get in Touch — Serazul Hoque</title>")
-  .replace("</head>",'<link rel="canonical" href="https://serazulh.com/get-in-touch" /></head>');
+const contactHtml=applySeo(preparedHtml
+  .replace(placeholder,()=>'<div id="root">'+renderContact()+'</div>'), {
+  title: "Get in Touch — Serazul Hoque",
+  description: "Contact Serazul Hoque with a question, idea, or collaboration.",
+  canonical: "https://serazulh.com/get-in-touch/"
+});
 await writeFile(new URL("index.html",contactFolder),contactHtml);
 
 // Keep the HTML entry templates in source for Vite, but never publish the old URLs.
 await Promise.all(["about.html","gallery.html"].map(name =>
   rm(new URL("../dist/"+name, import.meta.url), { force: true })
 ));
-await rm(new URL("../.prerender", import.meta.url), { recursive: true, force: true });
 console.log("Static HTML generated. Ready to deploy dist/.");

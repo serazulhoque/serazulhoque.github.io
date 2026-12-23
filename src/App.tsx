@@ -1,11 +1,13 @@
 "use client";
 import SiteFooter from "./site-footer";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import {useLivePageCopy} from "./page-copy";
 import {aboutIntroductionParagraphs} from "./page-copy-utils";
 import {useSiteLayout,sectionOrder,styleFor,type LayoutConfig} from "./site-layout";
-import {API_URL,readCache,requestJSON,writeCache} from "./public-api";
+import {readCache,writeCache} from "./public-api";
 import {readPublicSession,writePublicSession} from "./public-performance";
+import {fetchPublishedArticles,resolveMediaId,type PublishedArticle} from "./public-content";
+import {currentPathname} from "./ssr-path";
 import articlesSnapshot from "./articles-snapshot.json" with { type: "json" };
 import SiteHeader from "./site-header";
 import AboutNeuralNetwork, {AboutTerminal, AboutTechnologyLabels} from "./about-ai";
@@ -23,37 +25,6 @@ function Arrow({ diagonal = false }: { diagonal?: boolean }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={diagonal ? "M6 18 18 6M6 6h12v12" : "M4 12h15m-6-6 6 6-6 6"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 }
 
-type HeroPhotoData = {url:string;alt:string;caption:string};
-function HeroPhoto() {
-  const [photo,setPhoto]=useState<HeroPhotoData|null>(()=>readPublicSession<HeroPhotoData>("homepage-photo"));
-  useEffect(()=>{
-    const controller=new AbortController();
-    const early=(window as Window & {__homepagePhotoRequest?:Promise<unknown>}).__homepagePhotoRequest;
-    const fetchPhoto=()=>requestJSON<HeroPhotoData>(API_URL+"/homepage-photo",{signal:controller.signal},10000);
-    const request=early ? Promise.race([early.catch(()=>null), new Promise<null>(resolve=>setTimeout(()=>resolve(null),3000))]).then(data=>data || fetchPhoto()) : fetchPhoto();
-    request.then((data:any)=>{
-      if(controller.signal.aborted)return;
-      if(typeof data?.url==="string" && /^https:\/\//.test(data.url)){
-        const next={url:data.url,alt:typeof data.alt==="string"?data.alt:"Portrait of Serazul Hoque",caption:typeof data.caption==="string"?data.caption.trim():""};
-        writePublicSession("homepage-photo",next);setPhoto(next);
-      }else if(data && data.url===null){setPhoto(null);writePublicSession("homepage-photo",null);
-      }
-    }).catch(()=>{/* Show the neutral photo placeholder when no image is available. */});
-    return ()=>controller.abort();
-  },[]);
-  return <figure style={{margin:0,minWidth:0}}><div className="hero-photo">
-    {photo
-      ? <img src={photo.url} alt={photo.alt} decoding="async" fetchPriority="high" referrerPolicy="no-referrer" onError={()=>setPhoto(null)} />
-      : <div className="hero-photo-placeholder" role="img" aria-label="A personal photo will appear here">
-          <span className="hero-photo-placeholder-mark" aria-hidden="true">SH.</span>
-          <span className="hero-photo-placeholder-note">A PERSONAL PORTRAIT</span>
-        </div>}
-  </div>{photo?.caption&&<figcaption style={{font:"italic 14px/1.5 Cardo, Georgia, serif",color:"var(--muted)",textAlign:"center",marginTop:6}}>{photo.caption}</figcaption>}</figure>;
-}
-
-// Public content needs no password, Supabase key or admin token.
-const ARTICLES_API = API_URL + "/articles";
-type PublishedArticle = { id: string; title: string; document: unknown; published_at: string | null };
 type BlogMedia = { url: string; alt: string };
 const BLOG_MEDIA_CACHE_TTL = 30 * 60_000;
 const blogMediaPromises = new Map<string, Promise<BlogMedia | null>>();
@@ -101,10 +72,7 @@ function resolveBlogMedia(mediaId: string): Promise<BlogMedia | null> {
     ? prefetched.catch(() => null)
     : Promise.resolve(null)
   ).then(async (prefetchedData) => {
-    const data = prefetchedData || await fetch(API_URL + "/media/" + encodeURIComponent(mediaId), { cache: "default" }).then(r => {
-      if (!r.ok) throw Error("Image unavailable");
-      return r.json();
-    });
+    const data = (prefetchedData && typeof prefetchedData === "object" ? prefetchedData as {url?:unknown;alt?:unknown} : null) || await resolveMediaId(mediaId);
     if (data && typeof data.url === "string" && /^https:\/\//.test(data.url)) {
       const next: BlogMedia = { url: data.url, alt: typeof data.alt === "string" ? data.alt : "" };
       writeCachedBlogMedia(mediaId, next);
@@ -177,7 +145,7 @@ function postUrl(article:PublishedArticle){
   return "/blog/"+postSlug(article.title);
 }
 function selectedPostIndex(articles:PublishedArticle[]){
-  const match=window.location.pathname.match(/^\/blog\/([^/]+)\/?$/);
+  const match=currentPathname().match(/^\/blog\/([^/]+)\/?$/);
   if(!match)return null;
   // Malformed URL escapes are possible in external links; never crash the page.
   let slug: string;
@@ -188,86 +156,84 @@ function selectedPostIndex(articles:PublishedArticle[]){
 }
 
 
-function ArticleDocument({ content, layout, articleId }: { content: unknown;layout?:LayoutConfig;articleId?:string }) {
-  const container = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!container.current) return;
-    const tags = new Set(["p", "div", "span", "strong", "b", "em", "i", "br", "ul", "ol", "li", "h2", "h3", "blockquote"]);
-    const fonts = ["system-ui, sans-serif", "Arial, sans-serif", "Georgia, serif", "Times New Roman, serif", "Verdana, sans-serif", "Courier New, monospace", "Inter, system-ui, sans-serif", "Roboto, Arial, sans-serif", "Playfair Display, Georgia, serif", "Open Sans, Arial, sans-serif", "Montserrat, Arial, sans-serif", "Cardo, Georgia, serif", "Bricolage Grotesque, sans-serif", "IBM Plex Mono, monospace"];
-    const normalize = (value: string) => value.replace(/["'\s]/g, "").toLowerCase();
-    let nodes = 0, characters = 0, imageIndex = 0;
-    function append(parent: Node, item: unknown, depth: number) {
-      if (nodes >= 3000 || depth > 20 || !item || typeof item !== "object" || Array.isArray(item)) return;
-      nodes++;
-      const node = item as Record<string, unknown>;
-      if (node.type === "text") {
-        const text = typeof node.text === "string" ? node.text.slice(0, Math.max(0, 20000 - characters)) : "";
-        characters += text.length;
-        parent.appendChild(document.createTextNode(text));
-        return;
-      }
-      if (node.type === "image" && typeof node.media_id === "string" && /^[0-9a-f-]{36}$/i.test(node.media_id)) {
-        const currentImageIndex = imageIndex++;
-        const figure=document.createElement("figure");
-        figure.style.cssText="margin:1.5em 0;max-width:100%;text-align:center";
-        const img=document.createElement("img");
-        img.alt="";
-        img.loading=currentImageIndex===0?"eager":"lazy";
-        img.decoding="async";
-        if(currentImageIndex===0)img.fetchPriority="high";
-        img.style.cssText="display:block;max-width:100%;height:auto;margin:auto";
-        figure.append(img);
-        if(typeof node.caption==="string" && node.caption.trim()){const caption=document.createElement("figcaption");caption.textContent=node.caption.trim();caption.style.cssText="font:italic 14px/1.5 Cardo,Georgia,serif;color:var(--muted);margin-top:6px";figure.append(caption);}
-        parent.appendChild(figure);
-        const cached=readCachedBlogMedia(node.media_id);
-        if(cached){img.src=cached.url;img.alt=cached.alt;}
-        void resolveBlogMedia(node.media_id).then(next=>{
-          if(next){
-            if(img.src!==next.url)img.src=next.url;
-            if(img.alt!==next.alt)img.alt=next.alt;
-          }else if(!cached){
-            figure.remove();
-          }
-        });
-        return;
-      }
-      if (typeof node.type !== "string" || !tags.has(node.type)) return;
-      const element = document.createElement(node.type);
-      if (node.styles && typeof node.styles === "object" && !Array.isArray(node.styles)) {
-        const styles = node.styles as Record<string, unknown>;
-        // Deliberately copy only these style properties. No raw HTML, CSS or URLs.
-        if (typeof styles.fontFamily === "string") {
-          const normalized = normalize(styles.fontFamily);
-          if (normalized !== "bricolagegrotesque,sans-serif") {
-            const family = fonts.find(font => normalize(font) === normalized);
-            if (family) element.style.fontFamily = family;
-          }
-        }
-        if (typeof styles.fontSize === "string" && /^\d+(\.\d+)?px$/.test(styles.fontSize) && parseFloat(styles.fontSize) >= 8 && parseFloat(styles.fontSize) <= 96) element.style.fontSize = styles.fontSize;
-        if (typeof styles.fontWeight === "string" && ["normal", "bold", "400", "700"].includes(styles.fontWeight)) element.style.fontWeight = styles.fontWeight;
-        if (typeof styles.fontStyle === "string" && ["normal", "italic"].includes(styles.fontStyle)) element.style.fontStyle = styles.fontStyle;
-        if (typeof styles.textAlign === "string" && ["left", "center", "right", "justify"].includes(styles.textAlign)) element.style.textAlign = styles.textAlign;
-        if (typeof styles.color === "string") {
-          const rgb = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(styles.color);
-          if (/^#[\da-f]{6}$/i.test(styles.color) || (rgb && rgb.slice(1).every(value => Number(value) <= 255))) element.style.color = styles.color;
-        }
-      }
-      if (node.type !== "br" && Array.isArray(node.children)) {
-        for (const child of node.children) { if (nodes >= 3000) break; append(element, child, depth + 1); }
-      }
-      parent.appendChild(element);
+const ARTICLE_TAGS = new Set(["p", "div", "span", "strong", "b", "em", "i", "br", "ul", "ol", "li", "h2", "h3", "blockquote"]);
+const ARTICLE_FONTS = ["system-ui, sans-serif", "Arial, sans-serif", "Georgia, serif", "Times New Roman, serif", "Verdana, sans-serif", "Courier New, monospace", "Inter, system-ui, sans-serif", "Roboto, Arial, sans-serif", "Playfair Display, Georgia, serif", "Open Sans, Arial, sans-serif", "Montserrat, Arial, sans-serif", "Cardo, Georgia, serif", "Bricolage Grotesque, sans-serif", "IBM Plex Mono, monospace"];
+const normalizeFont = (value: string) => value.replace(/["'\s]/g, "").toLowerCase();
+
+function articleStyle(styles: unknown): CSSProperties | undefined {
+  if (!styles || typeof styles !== "object" || Array.isArray(styles)) return undefined;
+  const source = styles as Record<string, unknown>;
+  const next: Record<string, string> = {};
+  if (typeof source.fontFamily === "string") {
+    const normalized = normalizeFont(source.fontFamily);
+    if (normalized !== "bricolagegrotesque,sans-serif") {
+      const family = ARTICLE_FONTS.find(font => normalizeFont(font) === normalized);
+      if (family) next.fontFamily = family;
     }
-    const fragment = document.createDocumentFragment();
-    for (const item of Array.isArray(content) ? content : [content]) { if (nodes >= 3000) break; append(fragment, item, 0); }
-    container.current.replaceChildren(fragment);
-  }, [content]);
-  return <div ref={container} className="published-article-body" data-edit-key={articleId?"article:"+articleId+":body":"blog_body"} style={layout?styleFor(layout,"article:"+articleId,"body"):undefined} />;
+  }
+  if (typeof source.fontSize === "string" && /^\d+(\.\d+)?px$/.test(source.fontSize) && parseFloat(source.fontSize) >= 8 && parseFloat(source.fontSize) <= 96) next.fontSize = source.fontSize;
+  if (typeof source.fontWeight === "string" && ["normal", "bold", "400", "700"].includes(source.fontWeight)) next.fontWeight = source.fontWeight;
+  if (typeof source.fontStyle === "string" && ["normal", "italic"].includes(source.fontStyle)) next.fontStyle = source.fontStyle;
+  if (typeof source.textAlign === "string" && ["left", "center", "right", "justify"].includes(source.textAlign)) next.textAlign = source.textAlign;
+  if (typeof source.color === "string") {
+    const rgb = /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/.exec(source.color);
+    if (/^#[\da-f]{6}$/i.test(source.color) || (rgb && rgb.slice(1).every(value => Number(value) <= 255))) next.color = source.color;
+  }
+  return Object.keys(next).length ? next : undefined;
+}
+
+function ArticleImage({ mediaId, caption, eager }: { mediaId: string; caption: string; eager: boolean }) {
+  const [media, setMedia] = useState<BlogMedia | null>(null);
+  useEffect(() => {
+    let active = true;
+    const cached = readCachedBlogMedia(mediaId);
+    if (cached) setMedia(cached);
+    void resolveBlogMedia(mediaId).then(next => { if (active && next) setMedia(next); });
+    return () => { active = false; };
+  }, [mediaId]);
+  if (!media) return caption ? <figure style={{margin:"1.5em 0",maxWidth:"100%",textAlign:"center"}}><figcaption style={{font:"italic 14px/1.5 Cardo,Georgia,serif",color:"var(--muted)",marginTop:6}}>{caption}</figcaption></figure> : null;
+  return <figure style={{margin:"1.5em 0",maxWidth:"100%",textAlign:"center"}}>
+    <img src={media.url} alt={media.alt} loading={eager?"eager":"lazy"} decoding="async" fetchPriority={eager?"high":"auto"} style={{display:"block",maxWidth:"100%",height:"auto",margin:"auto"}} />
+    {caption ? <figcaption style={{font:"italic 14px/1.5 Cardo,Georgia,serif",color:"var(--muted)",marginTop:6}}>{caption}</figcaption> : null}
+  </figure>;
+}
+
+function renderArticleNodes(content: unknown, depth: number, counts: {nodes:number;characters:number;images:number}): ReactNode {
+  if (counts.nodes >= 3000 || depth > 20 || !content) return null;
+  if (Array.isArray(content)) return content.map((item, index) => <Fragment key={index}>{renderArticleNodes(item, depth, counts)}</Fragment>);
+  if (typeof content !== "object") return null;
+  counts.nodes++;
+  const node = content as Record<string, unknown>;
+  if (node.type === "text") {
+    const text = typeof node.text === "string" ? node.text.slice(0, Math.max(0, 20000 - counts.characters)) : "";
+    counts.characters += text.length;
+    return text;
+  }
+  if (node.type === "image" && typeof node.media_id === "string" && /^[0-9a-f-]{36}$/i.test(node.media_id)) {
+    const imageIndex = counts.images++;
+    return <ArticleImage mediaId={node.media_id} caption={typeof node.caption === "string" ? node.caption.trim() : ""} eager={imageIndex === 0} />;
+  }
+  if (typeof node.type !== "string" || !ARTICLE_TAGS.has(node.type)) return null;
+  const style = articleStyle(node.styles);
+  if (node.type === "br") return <br style={style} />;
+  const children = Array.isArray(node.children) ? node.children.map((child, index) => <Fragment key={index}>{renderArticleNodes(child, depth + 1, counts)}</Fragment>) : null;
+  // Browsers rewrite invalid nests such as <p><p> before React hydrates.
+  const blockChild = Array.isArray(node.children) && node.children.some(child => child && typeof child === "object" && !Array.isArray(child) && ["p","div","ul","ol","h2","h3","blockquote","image"].includes(String((child as Record<string, unknown>).type)));
+  const Tag = (node.type === "p" && blockChild ? "div" : node.type) as "p" | "div" | "span" | "strong" | "b" | "em" | "i" | "ul" | "ol" | "li" | "h2" | "h3" | "blockquote";
+  return <Tag style={style}>{children}</Tag>;
+}
+
+function ArticleDocument({ content, layout, articleId }: { content: unknown;layout?:LayoutConfig;articleId?:string }) {
+  const counts = {nodes:0, characters:0, images:0};
+  return <div className="published-article-body" data-edit-key={articleId?"article:"+articleId+":body":"blog_body"} style={layout?styleFor(layout,"article:"+articleId,"body"):undefined}>
+    {renderArticleNodes(content, 0, counts)}
+  </div>;
 }
 
 function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record<string,string>;limit?:number;standalone?:boolean;layout?:LayoutConfig}) {
   const initialSnapshot = getSnapshotArticles(limit);
   const [articles, setArticles] = useState<PublishedArticle[]>(initialSnapshot);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(() => selectedPostIndex(initialSnapshot));
   const [loading, setLoading] = useState(initialSnapshot.length === 0);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
@@ -290,21 +256,14 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
     async function load() {
       try {
         const all: PublishedArticle[] = [];
-        for (let page = 1; page <= (limit?1:20); page++) {
-          const url = `${ARTICLES_API}?page=${page}&limit=${limit?Math.max(1,Math.min(50,limit)):50}`;
-          const options = {signal: controller.signal};
-          const win = window as Window & { __blogArticlesRequest?: Promise<unknown> };
-          const prefetched = page === 1 && !limit && win.__blogArticlesRequest ? win.__blogArticlesRequest : null;
-          if (prefetched) win.__blogArticlesRequest = undefined;
-          const fetchPage = () => requestJSON<{items: Array<PublishedArticle & {status:string}>;total:number}>(url, options, 10000).catch(error => { if (controller.signal.aborted) throw error; return requestJSON<{items: Array<PublishedArticle & {status:string}>;total:number}>(url, options, 15000); });
-          const data = (prefetched ? await prefetched.catch(() => null) : null) as {items: Array<PublishedArticle & {status:string}>;total:number} | null || await fetchPage();
-          if (!Array.isArray(data.items) || !Number.isInteger(data.total) || data.total < 0)
-            throw new Error("Invalid article response");
-          for (const item of data.items) {
-            if (item && typeof item.id === "string" && typeof item.title === "string" && item.status === "published")
-              all.push(item as PublishedArticle);
-          }
-          if (all.length >= data.total || (limit && all.length >= limit) || data.items.length === 0) break;
+        const win = window as Window & { __blogArticlesRequest?: Promise<unknown> };
+        const prefetched = !limit && win.__blogArticlesRequest ? win.__blogArticlesRequest : null;
+        if (prefetched) win.__blogArticlesRequest = undefined;
+        const prefetchedData = prefetched ? await prefetched.catch(() => null) : null;
+        const rows = Array.isArray(prefetchedData) ? prefetchedData as PublishedArticle[] : await fetchPublishedArticles(limit, controller.signal);
+        for (const item of rows) {
+          if (item && typeof item.id === "string" && typeof item.title === "string")
+            all.push(item);
         }
         if (!controller.signal.aborted) {
           const fresh = limit?all.slice(0,limit):all;
@@ -361,7 +320,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
   return <section ref={sectionRef} id="articles" className="published-articles wrap section-space" aria-labelledby="articles-title" tabIndex={-1}>
     <style>{`
       .published-articles{border-top:1px solid var(--line)}
-      .published-articles>h2{font-family:var(--font-display);font-size:clamp(36px,5vw,58px);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin:24px 0 12px}
+      .published-articles>:is(h1,h2){font-family:var(--font-display);font-size:clamp(36px,5vw,58px);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin:24px 0 12px}
       .published-articles-intro{color:var(--muted);font-size:16px;line-height:1.5;margin-bottom:18px}
       .published-articles-list{display:grid;gap:0;border-top:1px solid var(--line)}
       .published-articles-list .published-article-title{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);color:inherit;padding:10px 8px;min-height:58px;cursor:pointer;transition:background-color .22s ease,color .22s ease;transform:none}
@@ -393,7 +352,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       }
       .published-article{min-width:0;padding:clamp(22px,3.5vw,32px) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
       .published-article-heading{padding:0 0 clamp(18px,3vw,24px)}
-      .published-article-heading h3{font-family:var(--font-display);font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+      .published-article-heading :is(h1,h2,h3){font-family:var(--font-display);font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.25;overflow-wrap:anywhere}
       .published-article-heading time{display:block;font-family:var(--font-label);font-size:12px;color:var(--muted);margin-top:10px}
       .published-article-body{padding:0;background:transparent;color:var(--ink);font:400 17px/1.65 var(--font-blog-body);overflow-wrap:anywhere;white-space:pre-wrap}
       .published-article-body p,.published-article-body div{margin:0 0 12px}
@@ -420,7 +379,7 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
       .post-back-link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
       .blog-page-main .published-reader .published-article{width:100%;background:transparent;border:0;border-radius:0;box-shadow:none;padding:20px 0 0}
       .blog-page-main .published-reader .published-article-heading{background:transparent;border:0;border-bottom:0;box-shadow:none;padding:0;margin-bottom:28px}
-      .blog-page-main .published-reader .published-article-heading h3{font-family:var(--font-display);font-size:clamp(26px,3.8vw,34px);font-weight:600;letter-spacing:-.025em;line-height:1.2;margin:0;color:var(--ink)}
+      .blog-page-main .published-reader .published-article-heading :is(h1,h2,h3){font-family:var(--font-display);font-size:clamp(26px,3.8vw,34px);font-weight:600;letter-spacing:-.025em;line-height:1.2;margin:0;color:var(--ink)}
       .post-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:14px;font-family:var(--font-label);font-size:12px;color:var(--muted)}
       .post-meta-row time{margin-top:0;font-size:inherit;color:inherit}
       .post-meta-row a{color:inherit;text-underline-offset:3px}
@@ -441,8 +400,10 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
 
     `}</style>
     {!(standalone && current) && <>
-      <div className="section-label"><span>{textValue(labels,"publications_label","03 / NOTES ALONG THE WAY")}</span><span className="small-line" /></div>
-      <h2 id="articles-title" data-edit-key="blog_title" style={layout?styleFor(layout,"blog","title"):undefined}>{textValue(labels,"blog_title","Posts")}</h2>
+      <div className="section-label"><span>{standalone ? "BLOG" : "01 / NOTES ALONG THE WAY"}</span><span className="small-line" /></div>
+      {standalone
+        ? <h1 id="articles-title" data-edit-key="blog_title" style={layout?styleFor(layout,"blog","title"):undefined}>{textValue(labels,"blog_title","Posts")}</h1>
+        : <h2 id="articles-title" data-edit-key="blog_title" style={layout?styleFor(layout,"blog","title"):undefined}>{textValue(labels,"blog_title","Posts")}</h2>}
       <p className="published-articles-intro" data-edit-key="publications_intro">{textValue(labels,"publications_intro","Thoughts, discoveries, and things I’m learning.")}</p>
     </>}
     <div aria-busy={loading}>
@@ -471,7 +432,9 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
             if (Math.abs(dx)>65 && Math.abs(dx)>Math.abs(dy)*1.4) move(dx<0?1:-1);
           }}>
           <header className="published-article-heading">
-            <h3 data-edit-key={"article:"+current.id+":title"} style={layout?styleFor(layout,"article:"+current.id,"title"):undefined}>{current.title}</h3>
+            {standalone
+              ? <h1 data-edit-key={"article:"+current.id+":title"} style={layout?styleFor(layout,"article:"+current.id,"title"):undefined}>{current.title}</h1>
+              : <h2 data-edit-key={"article:"+current.id+":title"} style={layout?styleFor(layout,"article:"+current.id,"title"):undefined}>{current.title}</h2>}
             <div className="post-meta-row">
               {displayDate(current.published_at) && <time>{displayDate(current.published_at)}</time>}
               <span>{estimateReadMinutes(current.document)} min read</span>
@@ -496,16 +459,17 @@ function PublishedArticles({labels,limit,standalone=false,layout}:{labels:Record
 
 
 
-function ContactSection({labels,labelsLoaded,layout,pageCopy}:{labels:Record<string,string>;labelsLoaded:boolean;layout:LayoutConfig;pageCopy:ReturnType<typeof useLivePageCopy>}) {
+function ContactSection({labels,labelsLoaded,layout,pageCopy,standalone=false}:{labels:Record<string,string>;labelsLoaded:boolean;layout:LayoutConfig;pageCopy:ReturnType<typeof useLivePageCopy>;standalone?:boolean}) {
+  const Heading = standalone ? "h1" : "h2";
   return <section id="contact" className="contact-section engineering-contact wrap section-space" tabIndex={-1} aria-labelledby="contact-title">
-    <div className="contact-interface-head"><span data-edit-key="contact_label">{labelsLoaded?textValue(labels,"contact_label","04 / CONTACT_INTERFACE").replace("GET IN TOUCH","CONTACT_INTERFACE"):"04 / CONTACT_INTERFACE"}</span><span className="contact-online"><i aria-hidden="true"/>ONLINE</span></div>
+    <div className="contact-interface-head"><span data-edit-key="contact_label">{standalone ? "CONTACT" : "02 / GET IN TOUCH"}</span><span className="contact-online"><i aria-hidden="true"/>ONLINE</span></div>
     <div className="contact-engineering-grid">
       <div className="contact-intro">
-        <h2 id="contact-title" data-edit-key="contact_heading" style={styleFor(layout,"contact","title")}>{pageCopy?.contact_heading||"Let's connect."}</h2>
+        <Heading id="contact-title" data-edit-key="contact_heading" style={styleFor(layout,"contact","title")}>{pageCopy?.contact_heading||"Let's connect."}</Heading>
         <p className="contact-ideas">Ideas. Technology. Possibilities.</p>
         <p data-edit-key="contact_paragraph" style={styleFor(layout,"contact","body")}>{pageCopy?.contact_paragraph||"Great things often begin with a conversation. Have something in mind?"}</p>
         <div className="contact-networks">
-          <p className="contact-follow-label">01 — SOCIAL NETWORKS</p>
+          <p className="contact-follow-label">SOCIAL NETWORKS</p>
           <ContactSocials labels={labels}/>
         </div>
       </div>
@@ -653,6 +617,7 @@ function JourneyTimeline({entries,entriesLoaded,labels,kind,layout}:{entries:Sit
     short:item.subtitle,detail:item.body,symbol:index===0?"𝒮":index===1?"{ }":index===2?"</>":"↗"
   })):experience?[]:journeyMilestones.map(item=>({...item,id:null}));
   if(!entriesLoaded)return null;
+  if(experience && timeline.length===0)return null;
   const id=experience?"experience":"education";
   return <section className={"journey-section journey-inline wrap section-space"+(experience?" experience-section":"")} id={id} aria-labelledby={id+"-title"}>
     <div className="section-label"><span>{experience?"EXPERIENCE":textValue(labels,"journey_label","THE PATH SO FAR").replace(/^\s*\d+\s*\/\s*/,"")}</span><span className="small-line" /></div>
@@ -678,7 +643,7 @@ function JourneyTimeline({entries,entriesLoaded,labels,kind,layout}:{entries:Sit
           </div>
         </article>}
       </div>)}
-    </div></div>:<p className="journey-empty">Experience entries will appear here once added.</p>}
+    </div></div>:experience?null:<p className="journey-empty">Education entries will appear here once added.</p>}
   </section>;
 }
 
@@ -692,7 +657,7 @@ function AboutContent({items,entriesLoaded,labels,labelsLoaded,layout,copy,home=
   home?:boolean;
 }) {
   const t=(key:string,fallback:string)=>labelsLoaded?textValue(labels,key,fallback):"";
-  const Heading=home?"h1":"h2";
+  const Heading="h1";
   return <>
       {home ? <HomeIntro layout={layout} /> : (
       <section className="about-section ai-about wrap section-space" id="about" tabIndex={-1}>
@@ -755,7 +720,7 @@ export function ContactPage() {
     <a className="skip-link" href="#main">Skip to content</a>
     <SiteHeader />
     <main id="main" className="contact-page-main" tabIndex={-1}>
-      <ContactSection labels={labels} labelsLoaded={labelsLoaded} layout={layout} pageCopy={pageCopy} />
+      <ContactSection labels={labels} labelsLoaded={labelsLoaded} layout={layout} pageCopy={pageCopy} standalone />
       <div className="journey-return wrap"><a className="subtle-link" href="/">← Back to homepage</a></div>
     </main>
     <SiteFooter />
@@ -773,9 +738,7 @@ export function AskMePage() {
 }
 
 export default function App() {
-  const [path, setPath] = useState(() =>
-    typeof window === "undefined" ? "/" : window.location.pathname
-  );
+  const [path, setPath] = useState(() => currentPathname());
   useEffect(() => {
     // Blog post links update history in place. Back/Forward must also
     // update the displayed page, not just the browser address bar.

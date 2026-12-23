@@ -1,9 +1,10 @@
 import { isCachedImageUrlValid, readCache, writeCache } from "./public-api.ts";
+import { PROFILE_MEDIA_NAME, resolveNamedMedia } from "./public-content.ts";
 
 // The tab icon and the profile photo use the same public image.
-// Sharing this request avoids a second backend call on every page load.
-const PROFILE_URL = "https://serazul-backend.vercel.app/api/public/profile";
+// Sharing this request avoids a second lookup on every page load.
 const PROFILE_CACHE_KEY = "serazul-profile-photo-v1";
+const FALLBACK_PHOTO = "/profile-icon.png";
 let currentPhoto: Promise<string | null> | undefined;
 
 export function getCachedProfilePhoto(): string {
@@ -19,14 +20,10 @@ export function getProfilePhoto(forceRefresh = false): Promise<string | null> {
   if (currentPhoto) return currentPhoto;
   pending = true;
   lastRefresh = Date.now();
-  const request = fetch(PROFILE_URL, {credentials:"omit",cache:"no-store"})
-    .then(response => {
-      if (!response.ok) throw new Error("Profile photo unavailable");
-      return response.json();
-    })
-    .then(data => {
-      const url = typeof data?.url === "string" && /^https:\/\//.test(data.url) ? data.url as string : null;
-      if (url) writeCache(PROFILE_CACHE_KEY,url);
+  const request = resolveNamedMedia(PROFILE_MEDIA_NAME)
+    .then(media => {
+      const url = media?.url && /^https:\/\//.test(media.url) ? media.url : null;
+      if (url) writeCache(PROFILE_CACHE_KEY, url);
       return url;
     })
     .catch(() => null)
@@ -41,7 +38,8 @@ export function getProfilePhoto(forceRefresh = false): Promise<string | null> {
 
 export async function updateTabIcon(): Promise<void> {
   const url = await getProfilePhoto();
-  if (!url) return;
   const icon = document.querySelector<HTMLLinkElement>("link[data-profile-favicon]");
-  if (icon) icon.href = url;
+  if (icon) icon.href = url || FALLBACK_PHOTO;
 }
+
+export { FALLBACK_PHOTO };
