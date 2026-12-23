@@ -71,6 +71,12 @@ test("blog posts flow directly on the page without a card box or separate backgr
   assert.ok(!theme.includes("background:var(--raised,#28382c)"));
 });
 
+test("snapshot education stays available before a live refresh finishes", async () => {
+  const content = await source("src/site-content.tsx");
+  assert.match(content, /entriesLoaded: fresh \|\| items\.length > 0/);
+  assert.match(content, /labelsLoaded: fresh \|\| Object\.keys\(labels\)\.length > 0/);
+});
+
 test("homepage numbered section kickers are removed without dropping the sections", async () => {
   const app = await source("src/App.tsx");
   assert.doesNotMatch(app, /01 \/ NOTES ALONG THE WAY/);
