@@ -35,6 +35,9 @@ if(!renderedHome.includes('class="home-intro') ||
    !renderedHome.includes('serazul hoque,') ||
    !renderedHome.includes('data-edit-key="hero_intro"'))
   throw new Error("Homepage introduction was not included in initial HTML");
+if(!renderedHome.includes('class="home-about-portrait wrap"') ||
+   !renderedHome.includes('class="hero-photo"'))
+  throw new Error("Homepage portrait was not included in initial HTML");
 if(renderedHome.includes('data-edit-key="about_introduction"'))
   throw new Error("About Me introduction must not appear on the homepage");
 // Embed published custom text sizes/colors in the initial HTML. Otherwise

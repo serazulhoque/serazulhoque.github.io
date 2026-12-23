@@ -10,7 +10,7 @@ test("public HTML entries prefetch fresh content without blocking initial render
     assert.ok(html.includes("https://manage.serazulh.com/api/public/"), path);
     assert.ok(html.includes("window.__portfolioFreshRequest=Promise.all("), path);
     assert.doesNotMatch(html, /supabase\.co|serazul-backend\.vercel\.app|sb_publishable_/, path);
-    assert.match(html, /cache:"no-store"/, path);
+    assert.match(html, /cache:"default"/, path);
     assert.match(html, /setTimeout\(function\(\)\{ctrl\.abort\(\);\},7000\)/, path);
     assert.match(html, /signal:ctrl\?ctrl\.signal:undefined/, path);
     assert.match(html, /clearTimeout\(timer\)/, path);
@@ -48,7 +48,7 @@ test("published content and design come from one uncached database refresh", asy
   assert.match(provider, /if \(active && !controller\.signal\.aborted\)/);
   assert.match(provider, /catch\s*\{\s*\/\* Keep prerendered or cached content visible when refresh fails\. \*\/\s*\}/);
   assert.match(provider, /visibilitychange/);
-  assert.match(await source("src/public-api.ts"), /cache: "no-store"/);
+  assert.match(await source("src/public-api.ts"), /cache: "default"/);
   assert.match(await source("src/site-design.tsx"), /useLayoutEffect/);
   assert.doesNotMatch(await source("src/site-layout.ts"), /refreshAfterFirstPaint/);
   assert.doesNotMatch(await source("src/site-content.tsx"), /refreshAfterFirstPaint/);
@@ -108,6 +108,24 @@ test("motion is progressively enhanced and native navigation remains available",
   assert.match(css, /@view-transition\s*\{\s*navigation: auto/);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /published-article-title::after/);
+});
+
+test("homepage portrait is restored after the introduction and cached for repeat visits", async () => {
+  const app = await source("src/App.tsx");
+  const html = await source("index.html");
+  const header = await source("src/site-header.tsx");
+  assert.match(app, /home \? <><HomeIntro layout=\{layout\} \/><div className="home-about-portrait wrap"><HeroPhoto \/><\/div><\/>/);
+  assert.match(app, /PUBLIC_API \+ "\/homepage-photo"/);
+  assert.match(app, /serazul-homepage-photo-v1/);
+  assert.match(app, /loading="eager"/);
+  assert.match(app, /fetchPriority="high"/);
+  assert.match(app, /width=\{1200\} height=\{1600\}/);
+  assert.match(html, /ukpw3pwadmhlqf8i\.public\.blob\.vercel-storage\.com/);
+  assert.match(html, /window\.__homepagePhotoRequest=fetch\("https:\/\/manage\.serazulh\.com\/api\/public\/homepage-photo"/);
+  assert.match(html, /rel="preload"|link\.rel="preload"/);
+  assert.match(html, /window\.__blogArticlesRequest=fetch\("https:\/\/manage\.serazulh\.com\/api\/public\/articles\?page=1&limit=50"/);
+  assert.doesNotMatch(header, /galleryHasPublishedItems/);
+  assert.doesNotMatch(header, /\/api\/public\/gallery/);
 });
 
 test("public content uses short-lived session caches and gallery loads in bounded batches", async () => {

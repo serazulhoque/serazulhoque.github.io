@@ -44,6 +44,7 @@
 }
 </script>
 <link rel="preconnect" href="https://manage.serazulh.com" crossorigin />
+<link rel="preconnect" href="https://ukpw3pwadmhlqf8i.public.blob.vercel-storage.com" crossorigin />
 <script>
 (function(){
   try{
@@ -57,7 +58,7 @@
     var ctrl=typeof AbortController==="function"?new AbortController():null;
     var timer=ctrl?setTimeout(function(){ctrl.abort();},7000):0;
     window.__portfolioFreshRequest=Promise.all(["sections","content-entries","content-text","settings"].map(function(path){
-      return fetch("https://manage.serazulh.com/api/public/"+path,{cache:"no-store",credentials:"omit",signal:ctrl?ctrl.signal:undefined})
+      return fetch("https://manage.serazulh.com/api/public/"+path,{cache:"default",credentials:"omit",signal:ctrl?ctrl.signal:undefined})
         .then(function(r){return r.ok?r.json():null;})
         .catch(function(){return null;});
     })).then(function(parts){return {sections:parts[0],entries:parts[1],labels:parts[2],settings:parts[3]};})
@@ -69,7 +70,40 @@
 })();
 </script>
 <script>try{var d=typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches,t=localStorage.getItem("serazul-theme");document.documentElement.dataset.theme=t==="dark"||t==="light"?t:d?"dark":"light"}catch(e){document.documentElement.dataset.theme=typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.querySelector('meta[name="theme-color"]').setAttribute("content",document.documentElement.dataset.theme==="dark"?"#151e1a":"#f7f6ef")</script>
-<script>if(/^\/blog(?:\/.*)?$/.test(location.pathname)){(function(){var ctrl=typeof AbortController==="function"?new AbortController():null;var timer=ctrl?setTimeout(function(){ctrl.abort();},8000):0;window.__blogMediaRequests={};window.__blogArticlesRequest=fetch("https://manage.serazulh.com/api/public/articles?page=1&limit=50",{credentials:"omit",cache:"no-store",signal:ctrl?ctrl.signal:undefined}).then(function(r){if(!r.ok)throw Error("Articles unavailable");return r.json();}).then(function(data){return Array.isArray(data)?data:(data&&Array.isArray(data.items)?data.items:null);}).catch(function(){return null;}).finally(function(){if(timer)clearTimeout(timer);});})();}</script>
+<script>
+(function(){
+  var home=location.pathname==="/"||location.pathname==="";
+  var blog=/^\/blog(?:\/.*)?$/.test(location.pathname);
+  function preloadPhoto(url){
+    if(!url||typeof url!=="string"||url.indexOf("https://")!==0)return;
+    var existing=document.querySelector('link[rel="preload"][as="image"][href="'+url.replace(/"/g,"")+'"]');
+    if(existing)return;
+    var link=document.createElement("link");
+    link.rel="preload";link.as="image";link.href=url;link.fetchPriority="high";link.referrerPolicy="no-referrer";
+    document.head.appendChild(link);
+  }
+  function rememberPhoto(data){
+    if(!data||typeof data.url!=="string"||data.url.indexOf("https://")!==0)return data||null;
+    var next={url:data.url,alt:typeof data.alt==="string"&&data.alt.trim()?data.alt:"Portrait of Serazul Hoque",caption:typeof data.caption==="string"?data.caption.trim():""};
+    try{localStorage.setItem("serazul-homepage-photo-v1",JSON.stringify(next));}catch(e){}
+    preloadPhoto(next.url);
+    return next;
+  }
+  if(home){
+    try{
+      var cached=JSON.parse(localStorage.getItem("serazul-homepage-photo-v1")||"null");
+      if(cached)rememberPhoto(cached);
+    }catch(e){}
+    window.__homepagePhotoRequest=fetch("https://manage.serazulh.com/api/public/homepage-photo",{credentials:"omit",cache:"default"}).then(function(r){if(!r.ok)throw Error("Photo unavailable");return r.json();}).then(rememberPhoto).catch(function(){return null;});
+  }
+  if(home||blog){
+    var ctrl=typeof AbortController==="function"?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},8000):0;
+    window.__blogMediaRequests={};
+    window.__blogArticlesRequest=fetch("https://manage.serazulh.com/api/public/articles?page=1&limit=50",{credentials:"omit",cache:"default",signal:ctrl?ctrl.signal:undefined}).then(function(r){if(!r.ok)throw Error("Articles unavailable");return r.json();}).then(function(data){return Array.isArray(data)?data:(data&&Array.isArray(data.items)?data.items:null);}).catch(function(){return null;}).finally(function(){if(timer)clearTimeout(timer);});
+  }
+})();
+</script>
 </head>
 <body>
 <div id="root"></div>

@@ -26,7 +26,7 @@ export async function requestJSON<T>(
   try {
     const response = await fetch(url, {
       credentials: "omit",
-      cache: "no-store",
+      cache: "default",
       ...options,
       signal: controller.signal,
     });
