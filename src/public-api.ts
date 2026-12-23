@@ -1,5 +1,4 @@
 // These are public addresses and a publishable key, never admin credentials.
-export const API_URL = "https://serazul-backend.vercel.app/api/public";
 export const DATA_URL = "https://krtnmzfucyfgalxvnuwj.supabase.co/rest/v1";
 export const PUBLIC_HEADERS = {
   apikey: "sb_publishable_JBm0UjGe5L4S2FfLxwimGw_E0PTjx0N",

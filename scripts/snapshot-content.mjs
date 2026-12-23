@@ -1,4 +1,5 @@
 import {readFile,writeFile} from "node:fs/promises";
+import {fetchPublishedArticles} from "./supabase-public.mjs";
 
 // Generate the initial visible page text at build time. The public browser
 // API remains the authority for edits made after the latest deployment.
@@ -35,14 +36,7 @@ try {
 }
 
 try {
-  const response=await fetch("https://serazul-backend.vercel.app/api/public/articles?page=1&limit=50",{
-    signal:AbortSignal.timeout(12000),
-    cache:"no-store"
-  });
-  if(!response.ok)throw new Error("Cannot snapshot articles: "+response.status);
-  const data=await response.json();
-  if(!Array.isArray(data?.items))throw new Error("Invalid articles response");
-  const published=data.items.filter(x=>x&&typeof x.id==="string"&&typeof x.title==="string"&&x.status==="published");
+  const published=await fetchPublishedArticles();
   await writeFile(articlesFile,JSON.stringify(published));
   console.log("Loaded "+published.length+" published blog post(s) into initial snapshot");
 } catch(error) {

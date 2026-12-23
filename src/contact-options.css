@@ -1,7 +1,7 @@
 .contact-mail-honey{display:none!important}
 
 /* Open contact section: no outer card. Shared by the homepage and contact page. */
-.contact-section.engineering-contact{--ct-bg:color-mix(in srgb,var(--lime) 46%,var(--paper));--ct-panel:color-mix(in srgb,var(--lime) 28%,var(--paper));--ct-line:var(--line);--ct-text:var(--ink);--ct-muted:var(--muted);--ct-accent:#5f7d3c;--ct-action:var(--ink);--ct-action-ink:#f7f8f1;border:0;border-radius:0;box-shadow:none;margin-block:0;padding-inline:0;background:transparent;color:var(--ct-text);isolation:isolate}
+.contact-section.engineering-contact{--ct-bg:color-mix(in srgb,var(--lime) 46%,var(--paper));--ct-panel:color-mix(in srgb,var(--lime) 28%,var(--paper));--ct-line:var(--line);--ct-text:var(--ink);--ct-muted:var(--muted);--ct-accent:#3f5a28;--ct-action:var(--ink);--ct-action-ink:#f7f8f1;border:0;border-radius:0;box-shadow:none;margin-block:0;padding-inline:0;background:transparent;color:var(--ct-text);isolation:isolate}
 html[data-theme="dark"] .contact-section.engineering-contact{--ct-bg:color-mix(in srgb,var(--lime) 14%,var(--paper));--ct-panel:color-mix(in srgb,var(--lime) 12%,var(--surface));--ct-line:var(--line);--ct-text:var(--ink);--ct-muted:var(--muted);--ct-accent:var(--accent-text);--ct-action:var(--lime);--ct-action-ink:#172d20;background:transparent}
 .engineering-contact .contact-interface-head,.engineering-contact .contact-interface-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font:400 clamp(10px,1.3vw,12px)/1.5 var(--font-label);letter-spacing:.08em;color:var(--ct-muted)}
 .engineering-contact .contact-interface-head{padding-bottom:0;border-bottom:0}
@@ -9,9 +9,9 @@ html[data-theme="dark"] .contact-section.engineering-contact{--ct-bg:color-mix(i
 .contact-online i{width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px #86ba6b22;animation:contact-pulse 2.6s ease-in-out infinite}
 .engineering-contact .contact-engineering-grid{display:grid;gap:18px;margin-block:19px}
 .engineering-contact .contact-intro{min-width:0}
-.engineering-contact #contact-title{color:var(--ct-text);font-family:var(--font-display);font-weight:800;font-size:clamp(42px,5.4vw,72px);line-height:1.02;letter-spacing:-.045em;margin:14px 0 16px}
+.engineering-contact :is(h1,h2)#contact-title{color:var(--ct-text);font-family:var(--font-display);font-weight:800;font-size:clamp(42px,5.4vw,72px);line-height:1.02;letter-spacing:-.045em;margin:14px 0 16px}
 .engineering-contact .contact-intro p{color:var(--ct-muted);font-size:clamp(15px,1.5vw,18px);line-height:1.6;max-width:36ch;margin:0;overflow-wrap:anywhere}
-.engineering-contact .contact-intro .contact-ideas{padding:0;border:0;font-family:var(--font-display);font-style:italic;font-size:clamp(18px,2vw,24px);letter-spacing:-.02em;color:#75845c;margin:0 0 12px}
+.engineering-contact .contact-intro .contact-ideas{padding:0;border:0;font-family:var(--font-display);font-style:italic;font-size:clamp(18px,2vw,24px);letter-spacing:-.02em;color:#3f5a28;margin:0 0 12px}
 html[data-theme="dark"] .engineering-contact .contact-intro .contact-ideas{color:#b5cb98}
 .engineering-contact .contact-options{min-width:0;padding:18px 0 0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .contact-terminal-head,.contact-email-row{display:flex;align-items:center;gap:10px;min-width:0}

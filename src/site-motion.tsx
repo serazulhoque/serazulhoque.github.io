@@ -11,7 +11,7 @@ export default function SiteMotion() {
       ".about-main :is(h1,h2)", ".about-columns p", ".journey-intro",
       ".journey-entry", ".extra-story",
       ".closing-section",
-      ".published-articles > h2", ".published-articles-intro", ".gallery-page > h1", ".contact-section > h2",
+      ".published-articles > :is(h1,h2)", ".published-articles-intro", ".gallery-page > h1", ".contact-section :is(h1,h2)",
     ].join(",");
     let intersection: IntersectionObserver | null = null;
     let mutation: MutationObserver | null = null;

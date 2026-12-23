@@ -95,7 +95,7 @@ export default function HomeIntro({layout}: {layout: LayoutConfig}) {
             type="button"
             className="home-intro-badge"
             aria-expanded={showTime}
-            aria-label="Show Istanbul local time"
+            aria-label="IST, show Istanbul local time"
             onClick={() => setShowTime(prev => !prev)}
           >
             IST
